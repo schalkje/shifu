@@ -10,7 +10,7 @@ The new spec's header:
 - **Prefix:** `FIGURE`
 - **Implemented by:** `app/src/math/`, `app/src/skeleton/`,
   `app/src/animation/`, `app/src/movements/`, `app/src/render/`,
-  `app/src/ui/`, `app/src/main.ts`.
+  `app/src/ui/`, `app/src/main.tsx`.
 - **Decisions:** [ADR 0006](../../../../adr/0006-web-technology-stack.md).
 
 Shifu shows an articulated 3D figure, Stick+, performing movements that you
@@ -94,8 +94,10 @@ Every bone SHALL keep its rest length in every pose.
 
 ### Requirement FIGURE-5: Joint limits
 
-Each joint SHALL have per-axis rotation limits, and a rotation outside them
-SHALL be clamped to the limit.
+Each joint SHALL have per-axis rotation limits, and an interpolated rotation
+outside them SHALL be clamped to the limit. Angles that a plant constraint
+solves are not clamped, because clamping would pull the foot off its target;
+a movement SHALL keep them within the limits.
 
 #### Scenario FIGURE-5.1: Out-of-range rotations clamp
 
@@ -106,6 +108,11 @@ SHALL be clamped to the limit.
 
 - **WHEN** a pose asks a joint for an angle within its limits
 - **THEN** the joint takes exactly that angle
+
+#### Scenario FIGURE-5.3: Planted legs stay within limits
+
+- **WHEN** the Wuji to Qi Shi movement is sampled every 10 ms
+- **THEN** every hip, knee and ankle angle the plant constraints solve is within that joint's limits
 
 ### Requirement FIGURE-6: Smooth interpolation
 
