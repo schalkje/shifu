@@ -54,7 +54,7 @@ Do not reformat or fix source files; T3 does that.
 - **Complexity:** low
 - **Owns:** `app/src/main.ts`, `app/src/figure/model.ts`, `app/src/figure/render.ts`, `app/src/figure/colors.ts`, `app/src/figure/model.test.ts`, `app/e2e/figure.spec.ts`, `app/vite.config.ts`, `app/playwright.config.ts`, `app/tsconfig.json`, `app/index.html`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Run `npm run format`, then fix what `npm run lint` reports, without changing
 behaviour. Afterwards `npm run lint`, `npm run format:check`,
