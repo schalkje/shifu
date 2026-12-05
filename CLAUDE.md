@@ -1,0 +1,103 @@
+# Shifu
+
+Shifu is a Tai Chi app: your personal Tai Chi master. It guides practice from
+easy to advanced and teaches through a graphical interface, starting with stick
+figures. All work on Shifu follows the Gimli development lifecycle described in
+`docs/lifecycle.md`, copied from [Gimli](https://github.com/schalkje/Gimli) as
+recorded in `docs/gimli-adoption.md`.
+
+## How work happens here
+
+- Every change starts as a GitHub issue created from the work item template.
+  Do not start implementation from an informal request; create or refine an
+  issue first.
+- Follow the stages in `docs/lifecycle.md` in order: Refine, Plan, Build, Test,
+  Evidence, Assess, Review, Merge. Each stage has entry and exit criteria.
+  Do not skip a stage or declare one complete without meeting its exit criteria.
+- Assess risk using `docs/risk-assessment.md`. Every change gets an AI review;
+  the risk tier decides what human review it needs on top of that.
+- Mark a pull request ready for review only when the Evidence stage is
+  complete: marking it ready starts the AI review on GitHub
+  (`.github/workflows/claude-code-review.yml`). It reviews a pull request
+  once; if that review skipped, did not finish, or predates later commits,
+  run `/code-review <pr>` on the final diff.
+  `@claude` in a comment asks Claude for an explanation or a fix.
+- Use the `gh` CLI for all GitHub interaction: reading and updating issues,
+  commenting, creating pull requests, applying labels.
+- Move issues between stages with `scripts/stage.sh <issue> <stage> [note]`,
+  and set the risk tier with `scripts/risk.sh <issue> <tier> [note]`, never by
+  editing `stage:*` or `risk:*` labels directly. See `scripts/README.md`.
+- `main` accepts changes only through a squash-merged pull request: the
+  ruleset `protect-main` enforces it, with no bypass for anyone. See
+  `docs/repository-settings.md`. Everything else in Review, including human
+  approval, is a process rule GitHub does not check.
+- Merge a `risk:medium` or higher pull request only on the owner's explicit
+  instruction in that session, and record it in a pull request comment first:
+  `Human approval: <owner> instructed the merge on <date>.`
+- Do not change, disable or delete the ruleset or the repository's merge
+  settings unless the owner asks in that session. The admin credentials Claude
+  runs with could; that is why this rule exists.
+- Record decisions and evidence in GitHub, not only in the conversation. Plans
+  go on the issue as a `## Plan` comment, which for a large change links to its
+  change folder in `docs/changes/`; test evidence goes in the pull request body.
+
+## Repository layout
+
+- `README.md`: what Shifu is, and the documentation map.
+- `docs/gimli-adoption.md`: which Gimli version was copied and what was
+  changed or left out.
+- `docs/lifecycle.md`, `docs/risk-assessment.md`: the lifecycle and risk tiers.
+- `docs/documentation-model.md`: the documentation layers and where a new
+  document goes.
+- `docs/specs/`, `docs/architecture/`, `docs/adr/`, `docs/changes/`: Shifu's
+  capability specs, architecture, decisions and change folders.
+- `docs/ai-review.md`, `docs/workflow-dependencies.md`,
+  `docs/repository-settings.md`: the AI review, its pins, and the ruleset.
+- `scripts/`: the lifecycle helper scripts, documented in `scripts/README.md`.
+- `.claude/skills/`, `.claude/agents/`: the stage skills and task agents.
+- `.github/`: the work item and pull request templates, and the AI review
+  workflows.
+- `.claude-plugin/` and `vendor/claude-plugins/`: the vendored `code-review`
+  plugin. Never edit it by hand.
+
+The lifecycle files above are Gimli's. Change them here only when Shifu needs
+it, and record every change in `docs/gimli-adoption.md`.
+
+## Conventions
+
+- Branch names: `<type>/<short-description>`, for example `feature/refine-skill`
+  or `fix/issue-template-typo`. Reference the issue number in the pull request.
+- Commit messages: imperative mood, one logical change per commit.
+- Pull requests target `main` and use `.github/PULL_REQUEST_TEMPLATE.md`.
+  Build, or Plan for a change with a change folder, opens the draft with only
+  the Summary and linked issue filled; every
+  section is filled by the Evidence and Assess stages, which the template
+  implements.
+- Documentation is the specification. When behaviour and `docs/` disagree,
+  fix one of them in the same change, following the documentation rule in
+  `docs/lifecycle.md`.
+
+## Working style
+
+- One change is one issue and one pull request. A large change gets a change
+  folder at Plan instead of being split; work that is really several changes
+  becomes children of a parent issue (`docs/lifecycle.md`, Parent issues).
+- When a stage cannot be completed as specified, say so explicitly in the issue
+  or pull request rather than silently adapting the process.
+- Fix small review findings in the current change and drop nits. A follow-up
+  issue is only for an important finding that does not fit the change.
+
+## Lessons for Gimli
+
+Shifu is Gimli's second user. When the lifecycle, a skill, a script or a
+template gets in the way here, or works well in a way worth keeping, file it
+in Gimli:
+
+```sh
+gh issue create -R schalkje/Gimli --label lesson --title "[Work item]: <lesson>" --body-file <path>
+```
+
+The body uses the headings of Gimli's work item template
+(`.github/ISSUE_TEMPLATE/work-item.yml`) and links the Shifu issue or pull
+request the lesson came from. Do not fix the lifecycle files here instead of
+filing the lesson.
