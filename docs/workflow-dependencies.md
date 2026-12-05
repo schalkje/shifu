@@ -3,7 +3,7 @@
 Part of the [Shifu documentation](../README.md#documentation).
 
 The workflows in `.github/workflows/` run code from outside this
-repository: three GitHub Actions and, in the Claude workflows, the
+repository: four GitHub Actions and, in the Claude workflows, the
 `code-review` plugin. Each is pinned, so
 an upstream change cannot alter how pull requests are checked and reviewed,
 or what the review is allowed to do, without a reviewed pull request here, except what
@@ -18,6 +18,7 @@ pull request through the lifecycle (`lifecycle.md`).
 |---|---|---|
 | `actions/checkout` | `claude-code-review.yml`, `claude.yml`, `app-ci.yml` | Commit SHA, version in a trailing comment |
 | `actions/setup-node` | `app-ci.yml` | Commit SHA, version in a trailing comment |
+| `actions/upload-artifact` | `app-ci.yml` | Commit SHA, version in a trailing comment |
 | `anthropics/claude-code-action` | `claude-code-review.yml`, `claude.yml` | Commit SHA, version in a trailing comment |
 | `code-review` plugin | `vendor/claude-plugins/code-review/` | A verbatim copy of an upstream commit, recorded in `vendor/claude-plugins/README.md` |
 
@@ -167,7 +168,7 @@ it is a setting outside this repository and is not changed here.
    always names a tag that points at the pinned SHA.
 
    Repeat for each action in the table: `anthropics/claude-code-action` with
-   `v1`, and `actions/setup-node` with `v7`. For a
+   `v1`, and `actions/setup-node` and `actions/upload-artifact` with `v7`. For a
    new major version, read its release notes first; that is a change in what
    the workflow does, not only a pin.
 2. Replace the SHA and the trailing version comment in every workflow that
