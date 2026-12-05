@@ -125,3 +125,4 @@ ADDED, MODIFIED and REMOVED.
 
 | Change folder | Issue |
 |---|---|
+| [2-technology-stack](2-technology-stack/design.md) | [#2](https://github.com/schalkje/shifu/issues/2) |
