@@ -94,7 +94,10 @@ export interface ControlsLike {
  * Creates the controls for the camera, listening on the canvas. The default
  * creates `OrbitControls` from `three/addons`.
  */
-export type ControlsFactory = (camera: PerspectiveCamera, canvas: HTMLCanvasElement) => ControlsLike;
+export type ControlsFactory = (
+  camera: PerspectiveCamera,
+  canvas: HTMLCanvasElement,
+) => ControlsLike;
 
 // ---------------------------------------------------------------------------
 // Injected environment (decision 10)

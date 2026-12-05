@@ -366,7 +366,13 @@ export type StickPlusJointName = (typeof STICK_PLUS_JOINTS)[number];
  * - `leftFoot`, `rightFoot`: the toe direction, attached to the ankle, along
  *   the toe's rest offset: forward and down to the ground.
  */
-export const STICK_PLUS_DIRECTIONS = ['face', 'leftPalm', 'rightPalm', 'leftFoot', 'rightFoot'] as const;
+export const STICK_PLUS_DIRECTIONS = [
+  'face',
+  'leftPalm',
+  'rightPalm',
+  'leftFoot',
+  'rightFoot',
+] as const;
 
 /** A Stick+ direction name. */
 export type StickPlusDirectionName = (typeof STICK_PLUS_DIRECTIONS)[number];
