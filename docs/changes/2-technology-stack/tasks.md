@@ -40,7 +40,7 @@ Add the row to the index in `docs/adr/README.md`.
 - **Complexity:** medium
 - **Owns:** `app/package.json`, `app/package-lock.json`, `app/tsconfig.json`, `app/vite.config.ts`, `app/index.html`, `app/src/main.ts`, `app/src/figure/model.ts`, `app/src/figure/render.ts`, `app/.gitignore`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Create the Vite + TypeScript app in `app/` with the versions in `design.md`,
 `engines.node` set to `>=26`, and npm scripts `dev`, `build`, `test` (Vitest,
