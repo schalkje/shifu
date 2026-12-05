@@ -75,7 +75,7 @@ fail.
 - **Complexity:** medium
 - **Owns:** `app/playwright.config.ts`, `app/e2e/figure.spec.ts`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Configure Playwright with Chromium and a `webServer` that starts the Vite
 dev server. The test loads the page and checks that a canvas with role `img`
