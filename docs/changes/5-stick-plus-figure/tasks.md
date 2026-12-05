@@ -217,7 +217,7 @@ fallback message. Lay out the canvas and a control bar in `index.html`.
 - **Complexity:** medium
 - **Owns:** `app/src/render/*.test.ts`
 - **Covers:** FIGURE-1.1, FIGURE-2.2, FIGURE-10.1, FIGURE-10.2, FIGURE-10.3, FIGURE-12.2, FIGURE-15.1, FIGURE-15.2, FIGURE-15.3
-- **Status:** todo
+- **Status:** done
 
 Implement these `test-design.md` cases against `createView`, using the stub
 renderer factory and the manual frame scheduler:
