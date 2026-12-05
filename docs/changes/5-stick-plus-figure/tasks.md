@@ -81,7 +81,7 @@ Name the trial break for each test file.
 - **Complexity:** high
 - **Owns:** `app/src/math/vec3.ts`, `app/src/math/quat.ts`, `app/src/skeleton/skeleton.ts`, `app/src/skeleton/limits.ts`, `app/src/skeleton/ik.ts`, `app/src/skeleton/stickplus.ts`
 - **Covers:** FIGURE-1.2, FIGURE-2.1, FIGURE-3.1, FIGURE-3.2, FIGURE-4.1, FIGURE-5.1, FIGURE-5.2, FIGURE-14.1
-- **Status:** todo
+- **Status:** done
 
 Write the following, with no Three.js or DOM imports:
 
