@@ -238,7 +238,7 @@ Break each test once on purpose before committing.
 - **Complexity:** high
 - **Owns:** `app/e2e/figure.spec.ts` (deleted), `app/e2e/stickplus.spec.ts`, `app/e2e/playback.spec.ts`, `app/e2e/camera.spec.ts`, `app/e2e/density.spec.ts`, `app/e2e/helpers.ts`, `app/playwright.config.ts`
 - **Covers:** FIGURE-1.1, FIGURE-2.2, FIGURE-9.1, FIGURE-9.2, FIGURE-9.3, FIGURE-9.4, FIGURE-9.5, FIGURE-9.6, FIGURE-10.1, FIGURE-10.2, FIGURE-10.3, FIGURE-12.1, FIGURE-12.2, FIGURE-15.1, FIGURE-15.2
-- **Status:** todo
+- **Status:** done
 
 Replace the walking skeleton's e2e test. Implement the `test-design.md` cases
 with Playwright:
