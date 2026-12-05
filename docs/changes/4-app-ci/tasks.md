@@ -21,7 +21,7 @@ its status in the commit that completes it. The format is in
 - **Complexity:** medium
 - **Owns:** `docs/adr/0007-lint-and-format-with-biome.md`, `docs/adr/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write ADR 0007 from `docs/adr/template.md`, status `Accepted`, from decision 1
 in `design.md`. Give Biome's version, release date and licence, the
