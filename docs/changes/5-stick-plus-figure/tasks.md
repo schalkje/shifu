@@ -189,7 +189,7 @@ Move `colors.ts` here with the new palette. Delete `app/src/figure/`.
 - **Complexity:** medium
 - **Owns:** `app/src/ui/Controls.tsx`, `app/src/ui/playback-store.ts`, `app/src/main.ts` (deleted), `app/src/main.tsx`, `app/index.html`, `app/package.json`, `app/package-lock.json`, `app/tsconfig.json`, `app/vite.config.ts`
 - **Covers:** FIGURE-9.1 to FIGURE-9.6, FIGURE-10.1, FIGURE-10.2
-- **Status:** todo
+- **Status:** done
 
 Add React at the versions in ADR 0008. `npm install` updates
 `package.json` and the lockfile. Add `"jsx": "react-jsx"` to `tsconfig.json`
