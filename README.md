@@ -13,6 +13,11 @@ goes through Refine, Plan, Build, Test, Evidence, Assess, Review and Merge
 (`docs/lifecycle.md`). The copied Gimli version and what was adapted are in
 [`docs/gimli-adoption.md`](docs/gimli-adoption.md).
 
+## Running Shifu
+
+The app is in [`app/`](app/). It needs Node.js 26 LTS. Its commands, and how to
+run its unit and e2e tests, are in [`app/README.md`](app/README.md).
+
 ## Documentation
 
 ### Specification and architecture
@@ -48,6 +53,7 @@ The documentation is layered: start here and follow the links down. The
 
 | Document | What it covers |
 |---|---|
+| [`app/README.md`](app/README.md) | The Shifu web app: prerequisites, commands to run it and its unit and e2e tests, and its layout. |
 | [`scripts/README.md`](scripts/README.md) | `stage.sh`, `risk.sh`, `guard.sh`, `route.sh`, `trace.sh`, `protect-main.sh`, the shared `lib.sh` and the tests: usage, behaviour and exit codes. |
 | [`.claude/skills/_shared/preamble.md`](.claude/skills/_shared/preamble.md) | The steps every stage skill starts with: argument parsing, interactive or not, stage check, and the duplicate guard. |
 | [`.claude/skills/refine/SKILL.md`](.claude/skills/refine/SKILL.md) | The `/refine` skill. |

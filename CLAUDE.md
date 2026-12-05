@@ -44,6 +44,7 @@ recorded in `docs/gimli-adoption.md`.
 ## Repository layout
 
 - `README.md`: what Shifu is, and the documentation map.
+- `app/`: the Shifu web app, its unit and e2e tests; see `app/README.md`.
 - `docs/gimli-adoption.md`: which Gimli version was copied and what was
   changed or left out.
 - `docs/lifecycle.md`, `docs/risk-assessment.md`: the lifecycle and risk tiers.

@@ -10,8 +10,17 @@ changes are reviewed against. What Shifu does is in the
 
 ## Parts
 
-None yet. The app's technology stack is decided by its first work item, with
-an ADR. The development tooling copied from Gimli is described in
+The web app is in [`app/`](../../app/README.md), built with the stack in
+[ADR 0006](../adr/0006-web-technology-stack.md). Its parts are:
+
+- the figure model, [`app/src/figure/model.ts`](../../app/src/figure/model.ts):
+  pure data, joints with 3D positions, with no rendering imports;
+- the renderer, [`app/src/figure/render.ts`](../../app/src/figure/render.ts):
+  Three.js, with an orthographic camera now. The 3D view comes later without
+  changing the model;
+- the entry point, [`app/src/main.ts`](../../app/src/main.ts).
+
+The development tooling copied from Gimli is described in
 [agents](agents.md), [`scripts/README.md`](../../scripts/README.md) and
 [`ai-review.md`](../ai-review.md).
 

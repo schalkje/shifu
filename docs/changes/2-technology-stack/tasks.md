@@ -92,7 +92,7 @@ screenshot comparison.
 - **Complexity:** low
 - **Owns:** `app/README.md`, `README.md`, `docs/architecture/README.md`, `CLAUDE.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write `app/README.md`: prerequisites (Node 26 LTS), `npm ci`, `npm run dev`,
 `npm test`, `npx playwright install chromium` and `npm run test:e2e`. In
