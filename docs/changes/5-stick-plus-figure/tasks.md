@@ -102,7 +102,7 @@ Write the following, with no Three.js or DOM imports:
 - **Complexity:** high
 - **Owns:** `app/src/animation/interpolate.ts`, `app/src/animation/evaluate.ts`, `app/src/animation/playback.ts`
 - **Covers:** FIGURE-6.1, FIGURE-9.1 to FIGURE-9.6, FIGURE-11.1, FIGURE-13.1, FIGURE-14.1
-- **Status:** todo
+- **Status:** done
 
 Write the following:
 
