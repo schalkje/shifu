@@ -59,7 +59,7 @@ with the header and requirements in
 - **Complexity:** medium
 - **Owns:** `docs/changes/5-stick-plus-figure/test-design.md`
 - **Covers:** FIGURE-1.1 to FIGURE-15.3
-- **Status:** todo
+- **Status:** done
 
 Write `test-design.md`: the cases for every FIGURE scenario, with exact
 expected values and tolerances. Shared conventions:
@@ -141,8 +141,8 @@ T7 tests pass.
 - **Depends on:** T3, T4, T5, T6
 - **Kind:** test-unit
 - **Complexity:** high
-- **Owns:** `app/src/math/*.test.ts`, `app/src/skeleton/*.test.ts`, `app/src/animation/*.test.ts`, `app/src/movements/*.test.ts`, `app/src/movements/test-wave.ts`, `app/src/layers.test.ts`
-- **Covers:** FIGURE-1.2, FIGURE-2.1, FIGURE-3.1, FIGURE-3.2, FIGURE-4.1, FIGURE-5.1, FIGURE-5.2, FIGURE-6.1, FIGURE-6.2, FIGURE-7.1, FIGURE-7.2, FIGURE-7.3, FIGURE-8.1, FIGURE-9.4, FIGURE-9.6, FIGURE-11.1, FIGURE-13.1, FIGURE-14.1
+- **Owns:** `app/src/math/*.test.ts`, `app/src/skeleton/*.test.ts`, `app/src/animation/*.test.ts`, `app/src/movements/*.test.ts`, `app/src/movements/test-wave.ts`, `app/src/layers.test.ts`, `app/src/testing/helpers.ts`
+- **Covers:** FIGURE-1.2, FIGURE-2.1, FIGURE-3.1, FIGURE-3.2, FIGURE-4.1, FIGURE-5.1, FIGURE-5.2, FIGURE-5.3, FIGURE-6.1, FIGURE-6.2, FIGURE-7.1, FIGURE-7.2, FIGURE-7.3, FIGURE-8.1, FIGURE-9.1, FIGURE-9.2, FIGURE-9.3, FIGURE-9.4, FIGURE-9.6, FIGURE-11.1, FIGURE-13.1, FIGURE-14.1
 - **Status:** todo
 
 Implement the `test-design.md` cases for these scenarios with Vitest:
@@ -216,7 +216,7 @@ fallback message. Lay out the canvas and a control bar in `index.html`.
 - **Kind:** test-unit
 - **Complexity:** medium
 - **Owns:** `app/src/render/*.test.ts`
-- **Covers:** FIGURE-10.3, FIGURE-12.2, FIGURE-15.1, FIGURE-15.2, FIGURE-15.3
+- **Covers:** FIGURE-1.1, FIGURE-2.2, FIGURE-10.1, FIGURE-10.2, FIGURE-10.3, FIGURE-12.2, FIGURE-15.1, FIGURE-15.2, FIGURE-15.3
 - **Status:** todo
 
 Implement these `test-design.md` cases against `createView`, using the stub
@@ -237,7 +237,7 @@ Break each test once on purpose before committing.
 - **Kind:** test-e2e
 - **Complexity:** high
 - **Owns:** `app/e2e/figure.spec.ts` (deleted), `app/e2e/stickplus.spec.ts`, `app/e2e/playback.spec.ts`, `app/e2e/camera.spec.ts`, `app/e2e/density.spec.ts`, `app/e2e/helpers.ts`, `app/playwright.config.ts`
-- **Covers:** FIGURE-1.1, FIGURE-2.2, FIGURE-9.1, FIGURE-9.2, FIGURE-9.3, FIGURE-9.5, FIGURE-10.1, FIGURE-10.2, FIGURE-10.3, FIGURE-12.1
+- **Covers:** FIGURE-1.1, FIGURE-2.2, FIGURE-9.1, FIGURE-9.2, FIGURE-9.3, FIGURE-9.4, FIGURE-9.5, FIGURE-9.6, FIGURE-10.1, FIGURE-10.2, FIGURE-10.3, FIGURE-12.1, FIGURE-12.2, FIGURE-15.1, FIGURE-15.2
 - **Status:** todo
 
 Replace the walking skeleton's e2e test. Implement the `test-design.md` cases
