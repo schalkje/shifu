@@ -20,7 +20,7 @@ its status in the commit that completes it. The format is in
 - **Complexity:** medium
 - **Owns:** `docs/adr/0006-web-technology-stack.md`, `docs/adr/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write ADR 0006 from `docs/adr/template.md`, status `Accepted`, from the
 decisions in `design.md`. For each of language, build tooling, rendering,
