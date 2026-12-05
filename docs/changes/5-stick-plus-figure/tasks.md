@@ -122,7 +122,7 @@ The engine names no movement.
 - **Complexity:** medium
 - **Owns:** `app/src/movements/wuji-qishi.ts`
 - **Covers:** FIGURE-7.1, FIGURE-7.2, FIGURE-7.3, FIGURE-8.1
-- **Status:** todo
+- **Status:** done
 
 Write the movement as data. The keyframes are:
 
