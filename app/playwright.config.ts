@@ -13,6 +13,7 @@ export default defineConfig({
   webServer: {
     command: `npm run dev -- --port ${PORT} --strictPort`,
     url: BASE_URL,
-    reuseExistingServer: !process.env.CI,
+    // Always start this app's own server, so a stale server on the port is never tested.
+    reuseExistingServer: false,
   },
 });

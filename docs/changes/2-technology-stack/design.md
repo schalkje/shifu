@@ -23,9 +23,10 @@ The figure is split into a model and a renderer, so the 3D path in the
 requirements is built in from the start:
 
 - `app/src/figure/model.ts`: a pure data model, a set of named joints with
-  3D positions (z = 0 for now) and the bones that join them, giving six
-  parts: head, torso, left arm, right arm, left leg, right leg. No rendering
-  imports, so it is unit tested without a browser.
+  3D positions (z = 0 for now) and six parts: head, torso, left arm, right
+  arm, left leg, right leg. A part is an ordered list of joints, with a bone
+  between each pair of consecutive joints, or one joint with a radius for
+  the head. No rendering imports, so it is unit tested without a browser.
 - `app/src/figure/render.ts`: draws the model with Three.js, using an
   orthographic camera facing the figure, so it looks 2D today. Moving to 3D
   later means a perspective camera and solid limbs, not a new model or

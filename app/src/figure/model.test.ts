@@ -28,6 +28,12 @@ describe('stick figure model', () => {
       for (const joint of part.joints) {
         expect(jointNames.has(joint), `${part.name} references ${joint}`).toBe(true);
       }
+      // A part is either a circle around one joint or at least one bone.
+      if (part.radius !== undefined) {
+        expect(part.joints, `${part.name} is a circle around one joint`).toHaveLength(1);
+      } else {
+        expect(part.joints.length, `${part.name} has at least one bone`).toBeGreaterThanOrEqual(2);
+      }
       // Consecutive joints are joined by a bone; each bone has two ends.
       for (let i = 0; i + 1 < part.joints.length; i++) {
         expect(part.joints[i]).not.toBe(part.joints[i + 1]);

@@ -18,9 +18,6 @@ const VIEW_HEIGHT = 2;
 const CENTER_Y = 0.9;
 
 export function renderFigure(canvas: HTMLCanvasElement, figure: StickFigure): void {
-  const renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
-  renderer.setClearColor(new Color(BACKGROUND_COLOR));
-
   const scene = new Scene();
   const material = new LineBasicMaterial({ color: FIGURE_COLOR });
   const byName = new Map(figure.joints.map((j) => [j.name, new Vector3(j.x, j.y, j.z)]));
@@ -43,6 +40,10 @@ export function renderFigure(canvas: HTMLCanvasElement, figure: StickFigure): vo
       scene.add(new Line(new BufferGeometry().setFromPoints(points), material));
     }
   }
+
+  // Created only after the scene is built, so a model error leaks no WebGL context.
+  const renderer = new WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.setClearColor(new Color(BACKGROUND_COLOR));
 
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 10);
   camera.position.set(0, CENTER_Y, 5);
@@ -67,4 +68,7 @@ export function renderFigure(canvas: HTMLCanvasElement, figure: StickFigure): vo
 
   draw();
   window.addEventListener('resize', draw);
+  // A mobile browser can drop the WebGL context, for example in a background
+  // tab; Three.js restores it but does not redraw.
+  canvas.addEventListener('webglcontextrestored', draw);
 }
