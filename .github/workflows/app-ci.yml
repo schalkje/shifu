@@ -3,6 +3,9 @@
 # main. It installs the dependencies and runs, in order, lint, the formatting
 # check, the type check and build, the unit tests and the end-to-end tests.
 # Each check is its own named step, so a failure shows which check failed.
+# When a run fails, the Playwright HTML report, with the trace and screenshot
+# of a failing test, is uploaded as the artifact playwright-report and kept
+# for 14 days (issue #8).
 # These are the same npm scripts that run locally; see app/README.md.
 #
 # This is not a required check: the protect-main ruleset is unchanged (see
@@ -68,3 +71,15 @@ jobs:
 
       - name: End-to-end tests
         run: npm run test:e2e
+
+      # upload-artifact resolves path from the workspace root, not from the
+      # job's working-directory. A run that failed before the e2e tests has
+      # no report, and the step then uploads nothing.
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: app/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
