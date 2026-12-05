@@ -55,7 +55,7 @@ describe('stick figure model', () => {
 
   it('labels the figure with exactly the part names', () => {
     expect(figureLabel(createStickFigure())).toBe(
-      'Stick figure: TEMPORARY BREAK for AC6',
+      'Stick figure: head, torso, left arm, right arm, left leg, right leg',
     );
   });
 
