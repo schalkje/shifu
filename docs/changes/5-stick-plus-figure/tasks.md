@@ -322,7 +322,7 @@ principles, and report gaps as deviations.
 - **Complexity:** medium
 - **Owns:** `docs/adr/0008-ui-framework-react.md`, `docs/adr/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write the ADR from `docs/adr/template.md`, status `Accepted`, from
 `design.md` decision 11. It gives:

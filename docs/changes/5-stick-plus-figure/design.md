@@ -170,7 +170,7 @@ frames were drawn ([FIGURE-11](specs/figure-animation/delta.md)).
 11. **React for the controls, decided in ADR 0008.** *The owner chose at
     Plan to decide the UI framework in this change, not to defer it.*
 
-    The recommendation is React 19.3.1 (released 2026-12-04), with
+    The recommendation is React 19.3.1 (released 2026-10-14), with
     `react-dom` 19.3.1, `@types/react` 19.3.3 and `@vitejs/plugin-react`
     6.3.1, versions checked on 2026-12-05.
 
