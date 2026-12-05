@@ -56,8 +56,8 @@ recorded in `docs/gimli-adoption.md`.
   `docs/repository-settings.md`: the AI review, its pins, and the ruleset.
 - `scripts/`: the lifecycle helper scripts, documented in `scripts/README.md`.
 - `.claude/skills/`, `.claude/agents/`: the stage skills and task agents.
-- `.github/`: the work item and pull request templates, and the AI review
-  workflows.
+- `.github/`: the work item and pull request templates, the AI review
+  workflows, and the app's CI workflow `app-ci.yml`.
 - `.claude-plugin/` and `vendor/claude-plugins/`: the vendored `code-review`
   plugin. Never edit it by hand.
 

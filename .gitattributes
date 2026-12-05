@@ -1,2 +1,4 @@
 *.sh text eol=lf
 vendor/claude-plugins/*/** -text
+# app/ is checked out with LF because Biome checks LF (ADR 0007)
+app/** text=auto eol=lf

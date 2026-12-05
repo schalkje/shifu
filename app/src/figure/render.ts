@@ -33,7 +33,9 @@ export function renderFigure(canvas: HTMLCanvasElement, figure: StickFigure): vo
       const circle: Vector3[] = [];
       for (let i = 0; i <= 64; i++) {
         const a = (i / 64) * Math.PI * 2;
-        circle.push(new Vector3(c.x + Math.cos(a) * part.radius, c.y + Math.sin(a) * part.radius, c.z));
+        circle.push(
+          new Vector3(c.x + Math.cos(a) * part.radius, c.y + Math.sin(a) * part.radius, c.z),
+        );
       }
       scene.add(new Line(new BufferGeometry().setFromPoints(circle), material));
     } else {
