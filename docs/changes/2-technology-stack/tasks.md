@@ -59,7 +59,7 @@ the part names. `app/.gitignore` ignores `node_modules/`, `dist/`,
 - **Complexity:** low
 - **Owns:** `app/src/figure/model.test.ts`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 With Vitest, check that the model has exactly the parts head, torso, left
 arm, right arm, left leg and right leg; that every bone joins two joints that
