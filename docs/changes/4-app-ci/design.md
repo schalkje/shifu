@@ -43,7 +43,9 @@ Build re-checks them when it writes the ADR.
    Prettier 3.10 (two tools, and the TypeScript 7 peer conflict above), and
    oxlint 1.96 plus oxfmt 0.81 (fast and promising, but the formatter is
    still below 1.0). ADR 0007. The owner chose Biome at Plan.
-2. **Scripts.** `lint` runs `biome lint .`, `format:check` runs
+2. **Scripts.** `lint` runs `biome lint --error-on-warnings .` (added at
+   Build: without the flag, warnings such as unused variables exit 0),
+   `format:check` runs
    `biome format .`, and `format` runs `biome format --write .`. `biome.json`
    uses the recommended lint rules, two-space indentation, single quotes and
    a line width of 100, close to the current code, so the reformatting stays

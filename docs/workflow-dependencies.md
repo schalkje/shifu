@@ -2,10 +2,11 @@
 
 Part of the [Shifu documentation](../README.md#documentation).
 
-The Claude workflows in `.github/workflows/` run code from outside this
-repository: two GitHub Actions and the `code-review` plugin. Each is pinned, so
-an upstream change cannot alter how pull requests are reviewed, or what the
-review is allowed to do, without a reviewed pull request here, except what
+The workflows in `.github/workflows/` run code from outside this
+repository: three GitHub Actions and, in the Claude workflows, the
+`code-review` plugin. Each is pinned, so
+an upstream change cannot alter how pull requests are checked and reviewed,
+or what the review is allowed to do, without a reviewed pull request here, except what
 the pinned action downloads at run time (see the limits under What the
 review loads). The cost is that
 fixes upstream are not picked up automatically; every update is a deliberate
@@ -165,7 +166,8 @@ it is a setting outside this repository and is not changed here.
    `releases/latest`, which can be a new major version. The trailing comment
    always names a tag that points at the pinned SHA.
 
-   Use `anthropics/claude-code-action` and `v1` for the other action. For a
+   Repeat for each action in the table: `anthropics/claude-code-action` with
+   `v1`, and `actions/setup-node` with `v7`. For a
    new major version, read its release notes first; that is a change in what
    the workflow does, not only a pin.
 2. Replace the SHA and the trailing version comment in every workflow that

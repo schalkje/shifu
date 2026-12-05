@@ -58,7 +58,10 @@ The commands, the configuration and the line-ending rule are in the
 
 ## Consequences
 
-- The same commands run locally and in CI.
+- The same commands run locally and in CI. `npm run lint` runs
+  `biome lint --error-on-warnings`, because the recommended preset reports
+  some rules, such as unused variables, as warnings, which Biome otherwise
+  lets pass with exit code 0.
 - The existing code is formatted once, in this change.
 - Biome does not do type-aware linting the way typescript-eslint does.
   `tsc --noEmit`, run by `npm run build`, remains the type check.

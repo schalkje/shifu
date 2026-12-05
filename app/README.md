@@ -22,7 +22,7 @@ Run all commands from `app/`.
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium` | One-time download of the browser the e2e tests use. On Linux, add `--with-deps`. |
 | `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199. The HTML report goes to `playwright-report/`. |
-| `npm run lint` | Lints the code with Biome. |
+| `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
 | `npm run format` | Formats the code with Biome, writing the changes. |
 

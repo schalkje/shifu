@@ -104,7 +104,7 @@ Update each document as "Where it lands" in `design.md` says.
 - **Complexity:** medium
 - **Owns:** none
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 On a fresh clone of the branch on Windows, run `npm ci`, `npm run lint`,
 `npm run format:check`, `npm run build`, `npm test` and `npm run test:e2e`,

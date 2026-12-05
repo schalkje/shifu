@@ -100,7 +100,7 @@ recorded here.
 | File | Change | Why |
 |---|---|---|
 | `.gitattributes` | Adds `app/** text=auto eol=lf` | Biome checks LF line endings, and Git on Windows with `core.autocrlf=true` checks files out with CRLF (#4, [ADR 0007](adr/0007-lint-and-format-with-biome.md)) |
-| `docs/workflow-dependencies.md` | Lists `app-ci.yml` under `actions/checkout`, pins `actions/setup-node`, and "Update an action pin" names every workflow that uses an action, not "both" | Shifu's app CI workflow (#4) |
+| `docs/workflow-dependencies.md` | Lists `app-ci.yml` under `actions/checkout`, pins `actions/setup-node`, says the workflows use three actions, and "Update an action pin" covers every action and every workflow that uses it | Shifu's app CI workflow (#4) |
 
 ## Lessons for Gimli
 
