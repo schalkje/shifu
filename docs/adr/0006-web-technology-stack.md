@@ -91,8 +91,8 @@ camera and solid limbs, not a new model or renderer.
 | Modern and future-proof | Every tool is at its latest stable major version on 2026-12-05, each released within the past year (dates in the table, the oldest is 2026-07-08), widely adopted, and built on web standards: ES modules, WebGL with WebGPU to come, and browser automation. No deprecated or declining option was chosen. |
 | Free and open source | Every tool is MIT or Apache-2.0 licensed, and none needs a paid service. |
 | Windows and Linux | Node.js, Vite, Vitest and Playwright run on both. Commands are npm scripts, with no shell-specific syntax. |
-| Rendering | Three.js animates 2D figures through an orthographic camera at the display refresh rate. The model and renderer are separate, so 3D is a camera and limb change, not a rewrite. |
-| Minimal skeleton | One figure model, one renderer, one unit test and one end-to-end test prove the stack. No UI framework, linter or formatter is added. |
+| Rendering | Three.js draws the 2D figure through an orthographic camera; the skeleton draws it once and on resize, and animating it is a render loop over the same scene, which Three.js runs at the display refresh rate. The model and renderer are separate, so 3D is a camera and limb change, not a rewrite. |
+| Minimal skeleton | One figure model, one renderer, one unit test file and one end-to-end test prove the stack. No UI framework, linter or formatter is added. |
 
 ## Why each tool is expected to stay viable
 

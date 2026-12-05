@@ -30,6 +30,8 @@ Run all commands from `app/`.
   six named parts.
 - `src/figure/render.ts`: draws the model with Three.js through an orthographic
   camera.
+- `src/figure/colors.ts`: the background and figure colours, shared with the
+  e2e test.
 - `src/figure/model.test.ts`: unit tests for the model.
 - `e2e/figure.spec.ts`: the e2e test.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and

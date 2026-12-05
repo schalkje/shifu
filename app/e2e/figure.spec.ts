@@ -1,8 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-// Source of truth: app/src/figure/render.ts (not imported, to keep Three.js out of the Node test process).
-const BACKGROUND_COLOR = 0xf5f5f0;
-const FIGURE_COLOR = 0x1a1a1a;
+import { BACKGROUND_COLOR } from '../src/figure/colors';
 
 const LABEL = 'Stick figure: head, torso, left arm, right arm, left leg, right leg';
 
@@ -16,7 +13,7 @@ test('stick figure canvas is visible and not blank', async ({ page }) => {
   await expect
     .poll(async () => {
       const counts = await canvas.evaluate(
-        (el, colors) => {
+        (el, background) => {
           const source = el as HTMLCanvasElement;
           const copy = document.createElement('canvas');
           copy.width = source.width;
@@ -25,19 +22,20 @@ test('stick figure canvas is visible and not blank', async ({ page }) => {
           if (!ctx) throw new Error('No 2D context');
           ctx.drawImage(source, 0, 0);
           const { data } = ctx.getImageData(0, 0, copy.width, copy.height);
-          const near = (i: number, c: number) =>
-            Math.abs(data[i] - ((c >> 16) & 0xff)) <= 24 &&
-            Math.abs(data[i + 1] - ((c >> 8) & 0xff)) <= 24 &&
-            Math.abs(data[i + 2] - (c & 0xff)) <= 24;
-          let background = 0;
-          let figure = 0;
+          // Anti-aliased line pixels blend into the background, so a figure
+          // pixel is any pixel clearly darker than the background.
+          const luminance = (r: number, g: number, b: number) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+          const bg = luminance((background >> 16) & 0xff, (background >> 8) & 0xff, background & 0xff);
+          let backgroundPixels = 0;
+          let figurePixels = 0;
           for (let i = 0; i < data.length; i += 4) {
-            if (near(i, colors.background)) background++;
-            else if (near(i, colors.figure)) figure++;
+            const l = luminance(data[i], data[i + 1], data[i + 2]);
+            if (Math.abs(l - bg) <= 8) backgroundPixels++;
+            else if (l < bg / 2) figurePixels++;
           }
-          return { background, figure };
+          return { background: backgroundPixels, figure: figurePixels };
         },
-        { background: BACKGROUND_COLOR, figure: FIGURE_COLOR },
+        BACKGROUND_COLOR,
       );
       return counts.background > 1000 && counts.figure > 50;
     })

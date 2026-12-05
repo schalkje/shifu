@@ -8,12 +8,13 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three';
+import { BACKGROUND_COLOR, FIGURE_COLOR } from './colors';
 import type { StickFigure } from './model';
 
-export const BACKGROUND_COLOR = 0xf5f5f0;
-export const FIGURE_COLOR = 0x1a1a1a;
-
-const FIGURE_HEIGHT = 2; // world units shown vertically (figure spans about 0 to 1.85)
+// The world area that must stay visible: the figure spans about x -0.4 to 0.4
+// and y 0 to 1.85, with a margin.
+const VIEW_WIDTH = 1.2;
+const VIEW_HEIGHT = 2;
 const CENTER_Y = 0.9;
 
 export function renderFigure(canvas: HTMLCanvasElement, figure: StickFigure): void {
@@ -52,8 +53,10 @@ export function renderFigure(canvas: HTMLCanvasElement, figure: StickFigure): vo
     const height = Math.max(canvas.clientHeight, 1);
     renderer.setPixelRatio(window.devicePixelRatio);
     renderer.setSize(width, height, false);
-    const halfH = FIGURE_HEIGHT / 2;
-    const halfW = halfH * (width / height);
+    // Fit the whole view area on both axes, whatever the aspect ratio.
+    const aspect = width / height;
+    const halfH = Math.max(VIEW_HEIGHT, VIEW_WIDTH / aspect) / 2;
+    const halfW = halfH * aspect;
     camera.left = -halfW;
     camera.right = halfW;
     camera.top = halfH;
