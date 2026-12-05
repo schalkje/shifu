@@ -164,7 +164,7 @@ Break each test once on purpose before committing.
 - **Complexity:** high
 - **Owns:** `app/src/render/colors.ts`, `app/src/render/figure.ts`, `app/src/render/view.ts`, `app/src/figure/` (deleted)
 - **Covers:** FIGURE-1.1, FIGURE-2.2, FIGURE-10.1, FIGURE-10.2, FIGURE-10.3, FIGURE-12.1, FIGURE-12.2, FIGURE-15.1, FIGURE-15.2, FIGURE-15.3
-- **Status:** todo
+- **Status:** done
 
 Write the following:
 

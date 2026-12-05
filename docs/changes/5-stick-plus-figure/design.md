@@ -140,8 +140,9 @@ frames were drawn ([FIGURE-11](specs/figure-animation/delta.md)).
    The e2e tests take Playwright element screenshots instead. Those come
    from the compositor and do not need the buffer kept.
 8. **Camera and orbit.**
-   - **Camera:** a `PerspectiveCamera` looking at the chest, on a circle
-     around the figure.
+   - **Camera:** a `PerspectiveCamera` on a circle around the figure,
+     looking at the middle of the framed space (y = 1.025 m), so the whole
+     figure with raised arms stays in view at any aspect ratio.
    - **Orbit:** `OrbitControls` from `three/addons`, with the polar angle
      fixed, gives horizontal drag orbit through 360 degrees.
    - **Rotation slider:** an azimuth slider (0 to 359) gives the same
