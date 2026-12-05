@@ -43,6 +43,9 @@ number first, the later pull request renumbers its ADR, and the links to it,
 before it merges. A number on `main` is never reused, not even for an ADR that
 is superseded or deprecated.
 
+Shifu's ADRs start at 0006. Numbers 0001 to 0005 are Gimli's ADRs, which the
+copied lifecycle documents cite, so "ADR 0001" always means one decision.
+
 ## Status
 
 | Status | Meaning |

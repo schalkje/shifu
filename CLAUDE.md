@@ -60,8 +60,11 @@ recorded in `docs/gimli-adoption.md`.
 - `.claude-plugin/` and `vendor/claude-plugins/`: the vendored `code-review`
   plugin. Never edit it by hand.
 
-The lifecycle files above are Gimli's. Change them here only when Shifu needs
-it, and record every change in `docs/gimli-adoption.md`.
+The files `docs/gimli-adoption.md` lists as copied or adjusted are Gimli's;
+`README.md`, `CLAUDE.md` and the content of `docs/specs/`, `docs/architecture/`,
+`docs/adr/` and `docs/changes/` are Shifu's own. A problem with a Gimli file is
+filed as a lesson (below). Change the file here as well only when Shifu cannot
+wait for Gimli, and record the change in `docs/gimli-adoption.md`.
 
 ## Conventions
 
@@ -84,8 +87,10 @@ it, and record every change in `docs/gimli-adoption.md`.
   becomes children of a parent issue (`docs/lifecycle.md`, Parent issues).
 - When a stage cannot be completed as specified, say so explicitly in the issue
   or pull request rather than silently adapting the process.
-- Fix small review findings in the current change and drop nits. A follow-up
-  issue is only for an important finding that does not fit the change.
+- Fix small review findings in the current change. Dismiss a nit with a
+  one-line reason in the `## AI review` comment rather than fixing it or
+  filing a follow-up. A follow-up issue is only for an important finding that
+  does not fit the change.
 
 ## Lessons for Gimli
 
@@ -99,5 +104,5 @@ gh issue create -R schalkje/Gimli --label lesson --title "[Work item]: <lesson>"
 
 The body uses the headings of Gimli's work item template
 (`.github/ISSUE_TEMPLATE/work-item.yml`) and links the Shifu issue or pull
-request the lesson came from. Do not fix the lifecycle files here instead of
+request the lesson came from. A local change to a Gimli file never replaces
 filing the lesson.

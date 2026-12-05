@@ -43,7 +43,18 @@ copied commit; breadcrumbs say "Shifu documentation".
 | `docs/adr/README.md`, `docs/adr/template.md` | Index emptied of Gimli's five ADRs; "Gimli" → "Shifu"; ADR links point to Gimli | Shifu's decisions are its own |
 | `docs/changes/README.md` | Index emptied of Gimli's five change folders; spec and ADR links point to Gimli; adding a task kind is a lesson for Gimli | Shifu's change folders are its own; the routing table lives in Gimli |
 | `docs/architecture/agents.md` | Spec and ADR links point to Gimli | It describes the copied agents; their specs stay in Gimli |
-| `scripts/README.md` | Spec and ADR links point to Gimli; `route_test.sh` removed from the Tests section | Same; the test is not copied |
+| `scripts/README.md` | Breadcrumb "Shifu documentation"; spec and ADR links point to Gimli; `route_test.sh` removed from the Tests section | Same; the test is not copied |
+| `docs/adr/README.md` | Also: Shifu's ADRs start at 0006 | ADR 0001 to 0005 in the copied documents are Gimli's |
+
+### Kept as Gimli's on purpose
+
+- "The Gimli lifecycle" in `docs/lifecycle.md`, `docs/repository-settings.md`,
+  the skills, agents and the issue template: Shifu runs that lifecycle.
+- `docs/ai-review.md` cites Gimli's workflow runs as examples of how the
+  review behaves; they are Gimli's runs, not Shifu's.
+- The capability prefixes `STAGE`, `ROUTE` and `TRACE` are Gimli's. The copied
+  `scripts/tests/trace_test.sh` prints `ok TRACE-…` lines, so a Shifu spec must
+  not use those prefixes.
 
 ## Written for Shifu
 
@@ -75,6 +86,11 @@ Not files, but part of the copy:
   colours and descriptions.
 - The `CLAUDE_CODE_OAUTH_TOKEN` secret is set by the owner; it cannot be
   copied.
+- The AI review cannot run on the pull request that adds its workflow: the
+  action runs only when the workflow file matches the one on `main`, and loads
+  the plugin marketplace from `main`. The setup pull request was reviewed
+  locally with `/code-review` instead; the workflow runs from the next pull
+  request on.
 
 ## Lessons for Gimli
 
