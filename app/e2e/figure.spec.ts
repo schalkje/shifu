@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { BACKGROUND_COLOR } from '../src/figure/colors';
 
-const LABEL = 'Stick figure: head, torso, left arm, right arm, left leg, right hat';
+const LABEL = 'Stick figure: head, torso, left arm, right arm, left leg, right leg';
 
 test('stick figure canvas is visible and not blank', async ({ page }) => {
   await page.goto('/');
