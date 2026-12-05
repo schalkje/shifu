@@ -143,7 +143,7 @@ T7 tests pass.
 - **Complexity:** high
 - **Owns:** `app/src/math/*.test.ts`, `app/src/skeleton/*.test.ts`, `app/src/animation/*.test.ts`, `app/src/movements/*.test.ts`, `app/src/movements/test-wave.ts`, `app/src/layers.test.ts`, `app/src/testing/helpers.ts`
 - **Covers:** FIGURE-1.2, FIGURE-2.1, FIGURE-3.1, FIGURE-3.2, FIGURE-4.1, FIGURE-5.1, FIGURE-5.2, FIGURE-5.3, FIGURE-6.1, FIGURE-6.2, FIGURE-7.1, FIGURE-7.2, FIGURE-7.3, FIGURE-8.1, FIGURE-9.1, FIGURE-9.2, FIGURE-9.3, FIGURE-9.4, FIGURE-9.6, FIGURE-11.1, FIGURE-13.1, FIGURE-14.1
-- **Status:** todo
+- **Status:** done
 
 Implement the `test-design.md` cases for these scenarios with Vitest:
 
