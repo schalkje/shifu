@@ -11,7 +11,7 @@ describe('stick figure model', () => {
   it('has exactly the parts head, torso, left arm, right arm, left leg and right leg', () => {
     const figure = createStickFigure();
     expect(figure.parts.map((p) => p.name)).toEqual([
-      'hat',
+      'head',
       'torso',
       'left arm',
       'right arm',
