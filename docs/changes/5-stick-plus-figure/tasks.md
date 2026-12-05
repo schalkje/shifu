@@ -260,7 +260,7 @@ FIGURE-2.2 also saves the front, side and rear screenshots that T14 uses.
 - **Complexity:** medium
 - **Owns:** `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply `design.md` "Where it lands":
 
