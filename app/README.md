@@ -22,6 +22,15 @@ Run all commands from `app/`.
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium` | One-time download of the browser the e2e tests use. On Linux, add `--with-deps`. |
 | `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199. The HTML report goes to `playwright-report/`. |
+| `npm run lint` | Lints the code with Biome. |
+| `npm run format:check` | Checks the formatting with Biome without changing files. |
+| `npm run format` | Formats the code with Biome, writing the changes. |
+
+Linting and formatting use Biome, decided in [ADR 0007](../docs/adr/0007-lint-and-format-with-biome.md). Its configuration is in `biome.json`. Markdown files are not formatted.
+
+## Continuous integration
+
+The workflow [`.github/workflows/app-ci.yml`](../.github/workflows/app-ci.yml) runs on every pull request to `main`, drafts included, and on every push to `main`. On Linux with Node 26, it runs `npm ci`, `npm run lint`, `npm run format:check`, `npm run build`, `npm test`, installs Chromium with `npx playwright install --with-deps chromium`, and runs `npm run test:e2e`: the same commands as above. It is not a required check.
 
 ## Layout
 
@@ -36,3 +45,6 @@ Run all commands from `app/`.
 - `e2e/figure.spec.ts`: the e2e test.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and
   TypeScript configuration.
+- `biome.json`: lint and format configuration (Biome). `app/` is checked out
+  with LF line endings on every platform (`.gitattributes`), because Biome
+  checks LF.

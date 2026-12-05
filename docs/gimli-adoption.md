@@ -92,6 +92,16 @@ Not files, but part of the copy:
   locally with `/code-review` instead; the workflow runs from the next pull
   request on.
 
+## Changed in Shifu since the copy
+
+Gimli files that Shifu changed after the copy, for its own needs; each is
+recorded here.
+
+| File | Change | Why |
+|---|---|---|
+| `.gitattributes` | Adds `app/** text=auto eol=lf` | Biome checks LF line endings, and Git on Windows with `core.autocrlf=true` checks files out with CRLF (#4, [ADR 0007](adr/0007-lint-and-format-with-biome.md)) |
+| `docs/workflow-dependencies.md` | Lists `app-ci.yml` under `actions/checkout`, pins `actions/setup-node`, and "Update an action pin" names every workflow that uses an action, not "both" | Shifu's app CI workflow (#4) |
+
 ## Lessons for Gimli
 
 A lesson from Shifu becomes an issue in Gimli with the `lesson` label, as

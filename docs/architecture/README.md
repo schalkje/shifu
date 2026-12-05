@@ -20,6 +20,12 @@ The web app is in [`app/`](../../app/README.md), built with the stack in
   changing the model;
 - the entry point, [`app/src/main.ts`](../../app/src/main.ts).
 
+The app is linted and formatted with Biome
+([ADR 0007](../adr/0007-lint-and-format-with-biome.md)), and the workflow
+[`app-ci.yml`](../../.github/workflows/app-ci.yml) runs its lint, format
+check, build, unit tests and end-to-end tests on every pull request and push
+to `main`.
+
 The development tooling copied from Gimli is described in
 [agents](agents.md), [`scripts/README.md`](../../scripts/README.md) and
 [`ai-review.md`](../ai-review.md).

@@ -92,7 +92,7 @@ what the workflow does.
 - **Complexity:** low
 - **Owns:** `app/README.md`, `docs/workflow-dependencies.md`, `docs/gimli-adoption.md`, `docs/architecture/README.md`, `CLAUDE.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Update each document as "Where it lands" in `design.md` says.
 
