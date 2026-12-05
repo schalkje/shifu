@@ -109,7 +109,7 @@ Parts in `docs/architecture/README.md` with the app's parts, linking to ADR
 - **Complexity:** medium
 - **Owns:** none
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 In a fresh clone of the branch on Windows, follow `app/README.md` exactly:
 install, start the app, run `npm test` and `npm run test:e2e`, and keep the

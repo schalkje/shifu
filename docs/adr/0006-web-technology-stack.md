@@ -48,6 +48,8 @@ from the lifecycle tooling at the repository root.
 | Runtime and packages | Node.js, LTS line "Lithium", with npm | 26.14.0 | 2026-11-30 | MIT | Node 24, pnpm |
 
 `engines` requires Node `>=26`. The committed `package-lock.json` pins exact
+versions. The dev dependencies `@types/three` 0.187.0 and `@types/node`
+26.6.11 are type definitions for Three.js and Node.js and follow their
 versions. The skeleton uses no UI framework, no linter and no formatter.
 
 The stick figure is a pure data model (`app/src/figure/model.ts`): named joints
@@ -118,6 +120,10 @@ camera and solid limbs, not a new model or renderer.
   A follow-up adds CI that runs the unit and end-to-end suites on Linux, and
   linting and formatting go in alongside it.
 - Requiring Node `>=26` means contributors need that version installed.
+- Three.js makes the production bundle about 530 kB (130 kB gzipped), so
+  `npm run build` warns that a chunk is larger than 500 kB. The warning is
+  expected; splitting the bundle is a later concern, when there is more code
+  to split.
 - Tool versions drift. The lockfile pins them, and moving to a new major
   version is a normal change that updates this stack, with an ADR only if the
   tool itself changes.
