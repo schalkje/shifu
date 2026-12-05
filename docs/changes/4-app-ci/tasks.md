@@ -69,7 +69,7 @@ the formatting and the lint fixes separately if both are non-trivial.
 - **Complexity:** medium
 - **Owns:** `.github/workflows/app-ci.yml`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write `.github/workflows/app-ci.yml` as `design.md` describes:
 - triggers on `pull_request` to `main`, drafts included, and on `push` to
