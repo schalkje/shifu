@@ -1,0 +1,300 @@
+# Figure animation
+
+Part of the [Shifu specs](../README.md).
+
+- **Prefix:** `FIGURE`
+- **Implemented by:** `app/src/math/`, `app/src/skeleton/`,
+  `app/src/animation/`, `app/src/movements/`, `app/src/render/`,
+  `app/src/ui/`, `app/src/main.tsx`.
+- **Decisions:** [ADR 0006](../../adr/0006-web-technology-stack.md).
+
+Shifu shows an articulated 3D figure, Stick+, performing movements that you
+can play, pause, scrub and watch from any side. Movements are data played by
+a reusable engine. The Wuji to Qi Shi opening is the first movement.
+
+## Requirements
+
+### Requirement FIGURE-1: Stick+ figure
+
+The app SHALL draw the Stick+ figure on a ground plane. Stick+ is made of
+solid body segments of uniform thickness and round joint markers in a
+lighter colour than the segments. It has:
+
+- an oval head;
+- a neck and a spine;
+- shoulder and pelvis bars;
+- upper and lower arms, and hands;
+- upper and lower legs, and feet.
+
+Its segment lengths are in human proportions.
+
+#### Scenario FIGURE-1.1: The figure is drawn
+
+- **WHEN** the app opens
+- **THEN** a canvas with role `img` and label "Stick+ figure performing Wuji to Qi Shi" is visible
+- **AND** it shows pixels of the segment colour, the joint colour and the ground grid colour on the background colour
+
+#### Scenario FIGURE-1.2: Human proportions
+
+- **GIVEN** the Stick+ skeleton at rest, 1.70 m tall
+- **WHEN** each segment's length is divided by the height
+- **THEN** each of head and neck, upper arm, forearm, hand, thigh, shank and foot is within 15 % of its Drillis and Contini ratio
+
+### Requirement FIGURE-2: Facing directions
+
+The figure SHALL show which way the head, each palm and each foot faces:
+
+- the head has a face marker;
+- each hand's palm side is coloured differently from its back;
+- each foot points towards its toe.
+
+The direction vectors in the model follow the rotations of their joints.
+
+#### Scenario FIGURE-2.1: Directions follow joint rotations
+
+- **GIVEN** the skeleton at rest
+- **WHEN** the neck is rotated 90 degrees about the vertical axis, a forearm 90 degrees about its own axis, or an ankle 30 degrees about its hinge axis
+- **THEN** the face, palm or toe direction vector, respectively, is rotated by the same angle about the same axis, within 1e-6
+
+#### Scenario FIGURE-2.2: Directions are visible from the presets
+
+- **WHEN** the figure is viewed from the front, side and rear presets
+- **THEN** the face marker, the palm side of each hand and the toe of each foot can be told apart in each view
+
+### Requirement FIGURE-3: Hierarchical joints
+
+Each joint SHALL rotate relative to its parent, carrying its descendants.
+Left and right limbs SHALL rotate independently.
+
+#### Scenario FIGURE-3.1: A rotation moves only descendants
+
+- **GIVEN** the skeleton at rest
+- **WHEN** any one joint is rotated
+- **THEN** the world positions of that joint's descendants change, unless they lie on the rotation axis
+- **AND** the world positions of every other joint are unchanged
+
+#### Scenario FIGURE-3.2: Left and right are independent
+
+- **WHEN** the left shoulder is rotated
+- **THEN** no joint of the right arm moves
+
+### Requirement FIGURE-4: Constant bone lengths
+
+Every bone SHALL keep its rest length in every pose.
+
+#### Scenario FIGURE-4.1: Lengths hold through a movement
+
+- **WHEN** the Wuji to Qi Shi movement and the test movement are sampled every 10 ms
+- **THEN** in every sample, every bone's length equals its rest length within 1e-6 m
+
+### Requirement FIGURE-5: Joint limits
+
+Each joint SHALL have per-axis rotation limits, and an interpolated rotation
+outside them SHALL be clamped to the limit. Angles that a plant constraint
+solves are not clamped, because clamping would pull the foot off its target;
+a movement SHALL keep them within the limits.
+
+#### Scenario FIGURE-5.1: Out-of-range rotations clamp
+
+- **WHEN** a pose asks a joint for an angle beyond its limit on an axis
+- **THEN** the joint takes the limit angle on that axis
+
+#### Scenario FIGURE-5.2: In-range rotations are kept
+
+- **WHEN** a pose asks a joint for an angle within its limits
+- **THEN** the joint takes exactly that angle
+
+#### Scenario FIGURE-5.3: Planted legs stay within limits
+
+- **WHEN** the Wuji to Qi Shi movement is sampled every 10 ms
+- **THEN** every hip, knee and ankle angle the plant constraints solve is within that joint's limits
+
+### Requirement FIGURE-6: Smooth interpolation
+
+Playback SHALL interpolate between keyframes with joint positions and
+velocities continuous, and without sudden jumps.
+
+#### Scenario FIGURE-6.1: Continuous at keyframes
+
+- **WHEN** a movement is evaluated 0.001 ms before and after each inner keyframe
+- **THEN** every joint's world position differs by less than 1e-5 m between the two samples
+- **AND** every joint's velocity, by finite differences, differs by less than 1 % of the movement's peak joint speed
+
+#### Scenario FIGURE-6.2: No jumps between samples
+
+- **WHEN** the Wuji to Qi Shi movement is sampled every 1 ms at speed 1
+- **THEN** no joint moves more than 2 mm between consecutive samples
+
+### Requirement FIGURE-7: Grounded feet
+
+A foot under a plant constraint SHALL keep its ground contact points still,
+and no part of the figure SHALL go below the ground plane. The pelvis SHALL
+be able to lower while the feet stay planted.
+
+#### Scenario FIGURE-7.1: Planted feet do not slide
+
+- **WHEN** the Wuji to Qi Shi movement is sampled every 10 ms
+- **THEN** each ankle and toe stays within 1 mm of its position at time 0
+
+#### Scenario FIGURE-7.2: Nothing below the ground
+
+- **WHEN** the Wuji to Qi Shi movement is sampled every 10 ms
+- **THEN** no joint is lower than y = -1e-6 m
+
+#### Scenario FIGURE-7.3: The body lowers with bent knees
+
+- **WHEN** the end of the knee bend is compared with time 0
+- **THEN** the pelvis is lower and both knees are bent further
+
+### Requirement FIGURE-8: Wuji to Qi Shi demonstration
+
+The app SHALL include a movement from Wuji to Qi Shi in four phases:
+
+1. neutral standing with relaxed arms;
+2. both arms rising in front of the body towards shoulder height;
+3. both arms lowering while the knees bend;
+4. a relaxed, stable finish.
+
+#### Scenario FIGURE-8.1: The phases happen in order
+
+- **WHEN** the movement is evaluated at its phase boundaries
+- **THEN** at time 0 both hands are beside the body, below the hips
+- **AND** at the peak both hands are in front of the chest and within 10 cm of shoulder height
+- **AND** at the end of the lowering both hands are below the chest and both knees are bent at least 10 degrees more than at time 0
+- **AND** at the end every joint's velocity is zero
+
+### Requirement FIGURE-9: Playback controls
+
+The app SHALL let the user play, pause, resume and restart the movement. It
+SHALL offer speeds of 0.25x, 0.5x, 1x and 2x and a scrubbable timeline. The
+shown pose always matches the playback time.
+
+#### Scenario FIGURE-9.1: Play advances time
+
+- **WHEN** the user presses Play
+- **THEN** the time readout increases and the figure moves
+
+#### Scenario FIGURE-9.2: Pause and resume
+
+- **GIVEN** the movement is playing
+- **WHEN** the user presses Pause
+- **THEN** the time readout and the figure stay still
+- **AND** pressing Play again continues from the paused time
+
+#### Scenario FIGURE-9.3: Restart
+
+- **WHEN** the user presses Restart
+- **THEN** playback time returns to 0 and the movement plays
+
+#### Scenario FIGURE-9.4: Speed
+
+- **GIVEN** speed 0.5x is selected
+- **WHEN** one second of real time passes while playing
+- **THEN** playback time advances 0.5 s, within one frame
+
+#### Scenario FIGURE-9.5: Scrub
+
+- **WHEN** the user moves the timeline to time t
+- **THEN** the time readout shows t and the figure shows the pose at t
+- **AND** two scrubs to the same t draw the same image
+
+#### Scenario FIGURE-9.6: End of the movement
+
+- **WHEN** playback reaches the movement's duration
+- **THEN** playback stops at the final pose, and Play restarts it from 0
+
+### Requirement FIGURE-10: Camera
+
+The user SHALL be able to orbit the camera through 360 degrees horizontally
+and jump to the front, side and rear presets, also during playback. The
+camera SHALL NOT change the figure's pose or orientation.
+
+#### Scenario FIGURE-10.1: Horizontal orbit
+
+- **WHEN** the user drags on the canvas or moves the rotation slider through its range
+- **THEN** the camera circles the figure through 360 degrees at a fixed height, looking at it
+
+#### Scenario FIGURE-10.2: Presets
+
+- **WHEN** the user presses Front, Side or Rear
+- **THEN** the camera looks at the figure from azimuth 0, 90 or 180 degrees
+
+#### Scenario FIGURE-10.3: The camera leaves the figure alone
+
+- **GIVEN** the movement is playing
+- **WHEN** the camera orbits or changes preset
+- **THEN** the playback time keeps advancing
+- **AND** the pose evaluated for that time is the same as without the camera change
+
+### Requirement FIGURE-11: Frame-rate independence
+
+The pose at playback time t SHALL depend only on t, not on the frame steps
+that reached it.
+
+#### Scenario FIGURE-11.1: Same pose at any frame rate
+
+- **WHEN** playback is advanced to the same time t in steps of 1000/30, 1000/60 and 1000/144 ms
+- **THEN** the poses at t are identical, within 1e-9
+
+### Requirement FIGURE-12: Display density
+
+The figure SHALL look the same on standard and high-DPI displays, and SHALL
+stay sharp when the pixel ratio changes.
+
+#### Scenario FIGURE-12.1: Same width in CSS pixels
+
+- **WHEN** the same paused frame is drawn at device pixel ratio 1 and 2 with the same CSS size
+- **THEN** a shank segment's width, measured in CSS pixels, differs by at most 1 px
+
+#### Scenario FIGURE-12.2: Pixel ratio change without resize
+
+- **WHEN** the device pixel ratio changes and the canvas's CSS size does not
+- **THEN** the drawing buffer is resized to the new ratio and a frame is drawn
+
+### Requirement FIGURE-13: Reusable engine
+
+The animation engine SHALL play any movement definition. It SHALL contain
+no movement-specific behaviour.
+
+#### Scenario FIGURE-13.1: A second movement plays
+
+- **WHEN** a test movement unrelated to Tai Chi (an arm wave with one foot planted) is played
+- **THEN** it plays, scrubs and stops at its end like Wuji to Qi Shi, with no change to engine code
+
+### Requirement FIGURE-14: Rendering-independent model
+
+The math, skeleton, animation and movement layers SHALL import neither
+Three.js nor DOM APIs.
+
+#### Scenario FIGURE-14.1: Layers stay pure
+
+- **WHEN** the sources under `app/src/math/`, `app/src/skeleton/`, `app/src/animation/` and `app/src/movements/` are checked
+- **THEN** none imports `three` or uses `window`, `document` or `HTMLElement`
+- **AND** their tests pass in Vitest's `node` environment
+
+### Requirement FIGURE-15: Render loop lifecycle
+
+The view SHALL draw frames continuously only while something moves. When
+disposed, it SHALL release everything it holds.
+
+#### Scenario FIGURE-15.1: Idle draws nothing
+
+- **GIVEN** playback is paused and the camera is still
+- **WHEN** one second passes
+- **THEN** no frame is drawn
+
+#### Scenario FIGURE-15.2: Changes draw one frame
+
+- **GIVEN** the view is idle
+- **WHEN** a scrub, a preset or a resize happens
+- **THEN** exactly one frame is drawn
+
+#### Scenario FIGURE-15.3: Dispose releases resources
+
+- **WHEN** the view is disposed
+- **THEN** no further frame is scheduled
+- **AND** every geometry, material and the controls are disposed, its event listeners and observers are removed, and the renderer is disposed and its context released
+
+## Retired scenario IDs
+
+None.

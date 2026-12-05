@@ -44,7 +44,7 @@ the figure facing +z.
 - **Complexity:** low
 - **Owns:** `docs/specs/figure-animation/spec.md`, `docs/specs/README.md`
 - **Covers:** FIGURE-1.1 to FIGURE-15.3
-- **Status:** todo
+- **Status:** done
 
 Create `docs/specs/figure-animation/spec.md` from `docs/specs/_template/spec.md`,
 with the header and requirements in
