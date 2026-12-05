@@ -39,7 +39,7 @@ row to the index in `docs/adr/README.md`.
 - **Complexity:** medium
 - **Owns:** `app/package.json`, `app/package-lock.json`, `app/biome.json`, `.gitattributes`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Install `@biomejs/biome` 2.6.10 as an exact devDependency. Add the scripts
 `lint`, `format:check` and `format`, and `app/biome.json` as decision 2 in
