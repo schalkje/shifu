@@ -20,7 +20,7 @@ its status in the commit that completes it. The format is in
 - **Complexity:** high
 - **Owns:** `app/src/skeleton/types.ts`, `app/src/animation/types.ts`, `app/src/render/types.ts`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write the TypeScript types and function signatures every other task builds
 on, from `design.md` decisions 1, 3, 4, 5 and 9:
