@@ -34,7 +34,7 @@ reword the FIGURE-6 requirement and add FIGURE-6.3 after FIGURE-6.2, with a
 - **Complexity:** medium
 - **Owns:** `docs/changes/10-monotone-interpolation/test-design.md`
 - **Covers:** FIGURE-6.1, FIGURE-6.3
-- **Status:** todo
+- **Status:** done
 
 Write `test-design.md` from the template, with exact expected values from
 `design.md` decision 1. For FIGURE-6.3 it covers issue #10's AC1, AC2 and
