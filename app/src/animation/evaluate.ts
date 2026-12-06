@@ -1,0 +1,137 @@
+/**
+ * Evaluating a movement into a pose (decisions 3 and 4 of
+ * `docs/changes/5-stick-plus-figure/design.md`; FIGURE-6, 7, 11 and 13).
+ *
+ * Units follow `skeleton/types.ts`: metres and degrees, y up, the figure
+ * facing +z; time in seconds. The engine works for any skeleton and any
+ * movement: it reads channels and constraints from the data and names no
+ * joint and no movement.
+ */
+
+import { quatFromEulerDeg } from '../math/quat';
+import { ZERO_VEC3 } from '../math/vec3';
+import { solveTwoBoneIk } from '../skeleton/ik';
+import { clampToLimits } from '../skeleton/limits';
+import { forwardKinematics } from '../skeleton/skeleton';
+import type {
+  Axis,
+  EulerDeg,
+  Pose,
+  Quat,
+  Skeleton,
+  Vec3,
+  WorldTransforms,
+} from '../skeleton/types';
+import { interpolateChannel } from './interpolate';
+import type { ChannelKey, EvaluateFn, Keyframe, Movement, PlantConstraint } from './types';
+
+/** The keys of one channel: the keyframes that key it, in keyframe order. */
+function channelKeys<J extends string>(
+  keyframes: readonly Keyframe<J>[],
+  read: (keyframe: Keyframe<J>) => number | undefined,
+): ChannelKey[] {
+  const keys: ChannelKey[] = [];
+  for (const keyframe of keyframes) {
+    const value = read(keyframe);
+    if (value !== undefined) {
+      keys.push({ time: keyframe.time, value });
+    }
+  }
+  return keys;
+}
+
+/** The rotations of the rest pose: no joint rotated. */
+const REST_ROTATIONS: Readonly<Partial<Record<string, EulerDeg>>> = Object.freeze({});
+
+/** `t` limited to `[0, duration]`; `NaN` counts as 0. */
+function clampTime(t: number, duration: number): number {
+  if (!(t > 0)) {
+    return 0;
+  }
+  return Math.min(t, duration);
+}
+
+/**
+ * The interpolated, unclamped pose at `t`: every channel on its own, with
+ * every joint of the skeleton present (unkeyed angles 0, their rest value).
+ */
+function interpolatePose<J extends string>(
+  movement: Movement<J>,
+  skeleton: Skeleton<J>,
+  t: number,
+): Pose<J> {
+  const { keyframes } = movement;
+  const rootAt = (axis: Axis): number =>
+    interpolateChannel(
+      channelKeys(keyframes, (k) => k.root?.[axis]),
+      t,
+    );
+  const root: Vec3 = { x: rootAt('x'), y: rootAt('y'), z: rootAt('z') };
+
+  const rotations: Partial<Record<J, EulerDeg>> = {};
+  for (const joint of skeleton.joints) {
+    const angleAt = (axis: Axis): number =>
+      interpolateChannel(
+        channelKeys(keyframes, (k) => k.rotations?.[joint.name]?.[axis]),
+        t,
+      );
+    rotations[joint.name] = { x: angleAt('x'), y: angleAt('y'), z: angleAt('z') };
+  }
+  return { root, rotations };
+}
+
+/**
+ * Solves one `plant` constraint on `pose`. The target `'rest'` is the end
+ * joint's world position in the rest pose (`restWorld`). The orientation is
+ * the constraint's Euler angles taken as a world orientation, or, when
+ * omitted, the end joint's rest world orientation (the identity: the foot
+ * flat, the toe towards +z). The pole is the constraint's world direction.
+ */
+function applyPlant<J extends string>(
+  skeleton: Skeleton<J>,
+  pose: Pose<J>,
+  constraint: PlantConstraint<J>,
+  restWorld: () => WorldTransforms<J>,
+): Pose<J> {
+  const { chain } = constraint;
+  const target: Vec3 =
+    constraint.target === 'rest' ? restWorld()[chain.end].position : constraint.target;
+  const endRotation: Quat =
+    constraint.orientation === undefined
+      ? restWorld()[chain.end].rotation
+      : quatFromEulerDeg(constraint.orientation);
+  return solveTwoBoneIk(skeleton, pose, { chain, target, pole: constraint.pole, endRotation });
+}
+
+/**
+ * The pose of `movement` at `t` seconds on `skeleton` (see `EvaluateFn` in
+ * `types.ts`). `t` is clamped to `[0, duration]` (`NaN` counts as 0). Each
+ * channel is interpolated (`interpolateChannel`), the angles are clamped to
+ * the joint limits (`clampToLimits`), then each `plant` constraint is solved
+ * in order (`solveTwoBoneIk`); the solved angles are not clamped again.
+ *
+ * Every joint of the skeleton is present in the result. Channels that name a
+ * joint the skeleton lacks are ignored. The result depends only on the
+ * arguments, which are not mutated (FIGURE-11).
+ */
+export const evaluate: EvaluateFn = <J extends string>(
+  movement: Movement<J>,
+  skeleton: Skeleton<J>,
+  t: number,
+): Pose<J> => {
+  const time = clampTime(t, movement.duration);
+  let pose = clampToLimits(skeleton, interpolatePose(movement, skeleton, time));
+
+  // The rest pose's world transforms, computed once and only if a constraint needs them.
+  let rest: WorldTransforms<J> | undefined;
+  const restWorld = (): WorldTransforms<J> => {
+    rest ??= forwardKinematics(skeleton, { root: ZERO_VEC3, rotations: REST_ROTATIONS });
+    return rest;
+  };
+  for (const constraint of movement.constraints ?? []) {
+    if (constraint.type === 'plant') {
+      pose = applyPlant(skeleton, pose, constraint, restWorld);
+    }
+  }
+  return pose;
+};

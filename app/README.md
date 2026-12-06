@@ -2,8 +2,27 @@
 
 Part of the [Shifu documentation](../README.md#documentation).
 
-The Shifu web app is a walking skeleton: it renders one static stick figure in
-the browser. The stack is decided in [ADR 0006](../docs/adr/0006-web-technology-stack.md).
+The Shifu web app shows Stick+, an articulated 3D figure, playing the Wuji to
+Qi Shi opening, with playback and camera controls. The stack is decided in
+[ADR 0006](../docs/adr/0006-web-technology-stack.md), and React for the
+controls in [ADR 0008](../docs/adr/0008-ui-framework-react.md). How it is built
+is in the [architecture overview](../docs/architecture/README.md#parts).
+
+## Using the app
+
+Run `npm run dev` and open the URL it prints. The controls are below the
+canvas:
+
+- **Play / Pause** starts and stops the movement. **Restart** goes back to the
+  start.
+- **Speed** sets the playback speed: 0.25x, 0.5x, 1x or 2x.
+- **Timeline** scrubs through the movement; the readout next to it shows the
+  time and the duration in seconds.
+- **Rotation** turns the camera around the figure. Dragging the canvas does the
+  same: the camera orbits horizontally only.
+- **Front**, **Side** and **Rear** put the camera at 0, 90 and 180 degrees.
+
+The camera never changes the figure's pose.
 
 ## Prerequisites
 
@@ -18,10 +37,10 @@ Run all commands from `app/`.
 |---|---|
 | `npm ci` | Installs the exact dependencies from `package-lock.json`. |
 | `npm run dev` | Starts the Vite dev server. Open the URL it prints (default http://localhost:5173). |
-| `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences)). |
+| `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js and React ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences), [ADR 0008](../docs/adr/0008-ui-framework-react.md#consequences)). |
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium` | One-time download of the browser the e2e tests use. On Linux, add `--with-deps`. |
-| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). |
+| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199. It runs two projects: `chromium`, and `chromium-dpr2`, which runs the density tests at device pixel ratio 2. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the FIGURE-2.2 screenshots to `docs/changes/5-stick-plus-figure/evidence/`. |
 | `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
 | `npm run format` | Formats the code with Biome, writing the changes. |
@@ -36,15 +55,22 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
 
 ## Layout
 
-- `src/main.ts`: mounts the canvas, with role `img` and an accessible label.
-- `src/figure/model.ts`: the figure as pure data: joints with 3D positions and
-  six named parts.
-- `src/figure/render.ts`: draws the model with Three.js through an orthographic
-  camera.
-- `src/figure/colors.ts`: the background and figure colours, shared with the
-  e2e test.
-- `src/figure/model.test.ts`: unit tests for the model.
-- `e2e/figure.spec.ts`: the e2e test.
+- `src/main.tsx`: wires the layers: the movement, playback, the view and the
+  controls.
+- `src/math/`: vectors and quaternions.
+- `src/skeleton/`: the Stick+ figure, pose limits, forward and inverse
+  kinematics.
+- `src/animation/`: keyframes, interpolation, evaluating a movement at a time,
+  and playback.
+- `src/movements/`: the movement data (`wuji-qishi.ts`; `test-wave.ts` is a
+  test fixture).
+- `src/render/`: the Three.js view, figure meshes and colours.
+- `src/ui/`: the React controls and the store that connects them to playback.
+- `src/testing/helpers.ts`: helpers shared by unit tests.
+- Unit tests sit next to their sources (`*.test.ts`). `src/layers.test.ts`
+  checks the dependency rule between the layers.
+- `e2e/`: the Playwright tests: `stickplus.spec.ts`, `playback.spec.ts`,
+  `camera.spec.ts` and `density.spec.ts`, with `helpers.ts`.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and
   TypeScript configuration.
 - `biome.json`: lint and format configuration (Biome). `app/` is checked out

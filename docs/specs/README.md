@@ -71,3 +71,4 @@ A change with a change folder states what it does to a spec in a
 
 | Capability | Prefix | What it covers |
 |---|---|---|
+| [figure-animation](figure-animation/spec.md) | `FIGURE` | The Stick+ figure, its skeleton and keyframe animation, playback and camera controls. |
