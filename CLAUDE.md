@@ -93,6 +93,34 @@ wait for Gimli, and record the change in `docs/gimli-adoption.md`.
   filing a follow-up. A follow-up issue is only for an important finding that
   does not fit the change.
 
+### Parallel sessions and worktrees
+
+Several Claude sessions may work on Shifu at once. Each works in its own git
+worktree, so no session switches branches under another.
+
+- One issue, one worktree, at `.claude/worktrees/<short-description>`, on the
+  branch `<type>/<short-description>` from `origin/main`:
+  `git fetch origin`, then
+  `git worktree add .claude/worktrees/<d> -b <type>/<d> origin/main`, then
+  enter it (Claude Code's worktree tool with `path`). Plan with a change
+  folder, Build, and fixes during Test and Review all happen inside it.
+  `.gitignore` ignores `.claude/worktrees/`.
+- Never `git checkout` or `git switch` in the checkout a session started in.
+  `/plan` and `/build` still create their branch with `git checkout`: create
+  and enter the worktree first, and they then work in it.
+- Update `main` without a checkout: `git fetch origin main:main`.
+- Take a commit SHA from the pull request
+  (`gh pr view <pr> --json headRefOid`) or from the worktree's own `HEAD`,
+  never from another checkout.
+- Leave every branch and worktree that `git worktree list` shows another
+  session using alone: do not check it out, reset, delete, tag or push it.
+- After merge, remove the worktree (`git worktree remove <path>`) and delete
+  its branch with `git branch -D`, but only once the branch tip equals the
+  merged pull request's `headRefOid`.
+- Each worktree runs its own `npm ci` in `app/`. Two worktrees running the e2e
+  tests at once need different ports: set `SHIFU_E2E_PORT` in one
+  (`app/README.md`).
+
 ## Lessons for Gimli
 
 Shifu is Gimli's second user. When the lifecycle, a skill, a script or a
