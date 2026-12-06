@@ -56,7 +56,7 @@ break: putting the Catmull-Rom tangent back makes the FIGURE-6.3 cases fail.
 - **Complexity:** medium
 - **Owns:** `app/src/animation/interpolate.ts`, `app/src/animation/types.ts`, `app/src/movements/wuji-qishi.ts`
 - **Covers:** FIGURE-6.1, FIGURE-6.3
-- **Status:** todo
+- **Status:** done
 
 Replace `tangent()` in `interpolate.ts` with the rule of `design.md`
 decision 1, keeping zero at the first and last key. Rewrite the doc comments

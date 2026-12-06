@@ -98,8 +98,11 @@ export interface ChannelKey {
  * Evaluates one channel at time `t` in seconds (`interpolate.ts`): a cubic
  * Hermite curve through `keys`, sorted by strictly increasing time.
  *
- * - The tangent at an inner key is the non-uniform Catmull-Rom tangent
- *   `(v[i+1] - v[i-1]) / (t[i+1] - t[i-1])`, in units per second.
+ * - The tangent at an inner key is monotone, in units per second: zero at a
+ *   local extreme or next to an equal key, otherwise the weighted harmonic
+ *   mean of the two neighbouring slopes (ADR 0009,
+ *   `docs/adr/0009-monotone-keyframe-interpolation.md`). Between two keys the
+ *   channel stays within the range of their two values.
  * - The tangent at the first and the last key is zero.
  * - Before the first key the value is the first key's; after the last, the
  *   last key's.
