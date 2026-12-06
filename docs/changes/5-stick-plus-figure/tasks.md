@@ -286,7 +286,7 @@ Apply `design.md` "Where it lands":
 - **Complexity:** low
 - **Owns:** `docs/specs/figure-animation/spec.md`
 - **Covers:** FIGURE-1.1 to FIGURE-15.3
-- **Status:** todo
+- **Status:** done
 
 Add a `**Verified by:**` line under each scenario in the spec, linking the
 test file whose test names start with that ID. FIGURE-2.2 links the

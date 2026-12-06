@@ -34,11 +34,15 @@ Its segment lengths are in human proportions.
 - **THEN** a canvas with role `img` and label "Stick+ figure performing Wuji to Qi Shi" is visible
 - **AND** it shows pixels of the segment colour, the joint colour and the ground grid colour on the background colour
 
+**Verified by:** [`stickplus.spec.ts`](../../../app/e2e/stickplus.spec.ts), [`view.test.ts`](../../../app/src/render/view.test.ts), [front](../../changes/5-stick-plus-figure/evidence/figure-front.png), [side](../../changes/5-stick-plus-figure/evidence/figure-side.png), [rear](../../changes/5-stick-plus-figure/evidence/figure-rear.png)
+
 #### Scenario FIGURE-1.2: Human proportions
 
 - **GIVEN** the Stick+ skeleton at rest, 1.70 m tall
 - **WHEN** each segment's length is divided by the height
 - **THEN** each of head and neck, upper arm, forearm, hand, thigh, shank and foot is within 15 % of its Drillis and Contini ratio
+
+**Verified by:** [`stickplus.test.ts`](../../../app/src/skeleton/stickplus.test.ts)
 
 ### Requirement FIGURE-2: Facing directions
 
@@ -56,10 +60,14 @@ The direction vectors in the model follow the rotations of their joints.
 - **WHEN** the neck is rotated 90 degrees about the vertical axis, a forearm 90 degrees about its own axis, or an ankle 30 degrees about its hinge axis
 - **THEN** the face, palm or toe direction vector, respectively, is rotated by the same angle about the same axis, within 1e-6
 
+**Verified by:** [`skeleton.test.ts`](../../../app/src/skeleton/skeleton.test.ts)
+
 #### Scenario FIGURE-2.2: Directions are visible from the presets
 
 - **WHEN** the figure is viewed from the front, side and rear presets
 - **THEN** the face marker, the palm side of each hand and the toe of each foot can be told apart in each view
+
+**Verified by:** [`stickplus.spec.ts`](../../../app/e2e/stickplus.spec.ts), [`view.test.ts`](../../../app/src/render/view.test.ts), [front](../../changes/5-stick-plus-figure/evidence/figure-front.png), [side](../../changes/5-stick-plus-figure/evidence/figure-side.png), [rear](../../changes/5-stick-plus-figure/evidence/figure-rear.png), [front peak](../../changes/5-stick-plus-figure/evidence/figure-front-peak.png), [side peak](../../changes/5-stick-plus-figure/evidence/figure-side-peak.png), [rear peak](../../changes/5-stick-plus-figure/evidence/figure-rear-peak.png)
 
 ### Requirement FIGURE-3: Hierarchical joints
 
@@ -73,10 +81,14 @@ Left and right limbs SHALL rotate independently.
 - **THEN** the world positions of that joint's descendants change, unless they lie on the rotation axis
 - **AND** the world positions of every other joint are unchanged
 
+**Verified by:** [`skeleton.test.ts`](../../../app/src/skeleton/skeleton.test.ts)
+
 #### Scenario FIGURE-3.2: Left and right are independent
 
 - **WHEN** the left shoulder is rotated
 - **THEN** no joint of the right arm moves
+
+**Verified by:** [`skeleton.test.ts`](../../../app/src/skeleton/skeleton.test.ts)
 
 ### Requirement FIGURE-4: Constant bone lengths
 
@@ -86,6 +98,8 @@ Every bone SHALL keep its rest length in every pose.
 
 - **WHEN** the Wuji to Qi Shi movement and the test movement are sampled every 10 ms
 - **THEN** in every sample, every bone's length equals its rest length within 1e-6 m
+
+**Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts), [`test-wave.test.ts`](../../../app/src/movements/test-wave.test.ts), [`skeleton.test.ts`](../../../app/src/skeleton/skeleton.test.ts)
 
 ### Requirement FIGURE-5: Joint limits
 
@@ -99,15 +113,21 @@ a movement SHALL keep them within the limits.
 - **WHEN** a pose asks a joint for an angle beyond its limit on an axis
 - **THEN** the joint takes the limit angle on that axis
 
+**Verified by:** [`limits.test.ts`](../../../app/src/skeleton/limits.test.ts), [`evaluate.test.ts`](../../../app/src/animation/evaluate.test.ts)
+
 #### Scenario FIGURE-5.2: In-range rotations are kept
 
 - **WHEN** a pose asks a joint for an angle within its limits
 - **THEN** the joint takes exactly that angle
 
+**Verified by:** [`limits.test.ts`](../../../app/src/skeleton/limits.test.ts), [`evaluate.test.ts`](../../../app/src/animation/evaluate.test.ts)
+
 #### Scenario FIGURE-5.3: Planted legs stay within limits
 
 - **WHEN** the Wuji to Qi Shi movement is sampled every 10 ms
 - **THEN** every hip, knee and ankle angle the plant constraints solve is within that joint's limits
+
+**Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts), [`test-wave.test.ts`](../../../app/src/movements/test-wave.test.ts)
 
 ### Requirement FIGURE-6: Smooth interpolation
 
@@ -120,10 +140,14 @@ velocities continuous, and without sudden jumps.
 - **THEN** every joint's world position differs by less than 1e-5 m between the two samples
 - **AND** every joint's velocity, by finite differences, differs by less than 1 % of the movement's peak joint speed
 
+**Verified by:** [`interpolate.test.ts`](../../../app/src/animation/interpolate.test.ts), [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts)
+
 #### Scenario FIGURE-6.2: No jumps between samples
 
 - **WHEN** the Wuji to Qi Shi movement is sampled every 1 ms at speed 1
 - **THEN** no joint moves more than 2 mm between consecutive samples
+
+**Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts)
 
 ### Requirement FIGURE-7: Grounded feet
 
@@ -136,15 +160,21 @@ be able to lower while the feet stay planted.
 - **WHEN** the Wuji to Qi Shi movement is sampled every 10 ms
 - **THEN** each ankle and toe stays within 1 mm of its position at time 0
 
+**Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts), [`ik.test.ts`](../../../app/src/skeleton/ik.test.ts)
+
 #### Scenario FIGURE-7.2: Nothing below the ground
 
 - **WHEN** the Wuji to Qi Shi movement is sampled every 10 ms
 - **THEN** no joint is lower than y = -1e-6 m
 
+**Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts)
+
 #### Scenario FIGURE-7.3: The body lowers with bent knees
 
 - **WHEN** the end of the knee bend is compared with time 0
 - **THEN** the pelvis is lower and both knees are bent further
+
+**Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts)
 
 ### Requirement FIGURE-8: Wuji to Qi Shi demonstration
 
@@ -163,6 +193,8 @@ The app SHALL include a movement from Wuji to Qi Shi in four phases:
 - **AND** at the end of the lowering both hands are below the chest and both knees are bent at least 10 degrees more than at time 0
 - **AND** at the end every joint's velocity is zero
 
+**Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts)
+
 ### Requirement FIGURE-9: Playback controls
 
 The app SHALL let the user play, pause, resume and restart the movement. It
@@ -174,6 +206,8 @@ shown pose always matches the playback time.
 - **WHEN** the user presses Play
 - **THEN** the time readout increases and the figure moves
 
+**Verified by:** [`playback.spec.ts`](../../../app/e2e/playback.spec.ts), [`playback.test.ts`](../../../app/src/animation/playback.test.ts)
+
 #### Scenario FIGURE-9.2: Pause and resume
 
 - **GIVEN** the movement is playing
@@ -181,10 +215,14 @@ shown pose always matches the playback time.
 - **THEN** the time readout and the figure stay still
 - **AND** pressing Play again continues from the paused time
 
+**Verified by:** [`playback.spec.ts`](../../../app/e2e/playback.spec.ts), [`playback.test.ts`](../../../app/src/animation/playback.test.ts)
+
 #### Scenario FIGURE-9.3: Restart
 
 - **WHEN** the user presses Restart
 - **THEN** playback time returns to 0 and the movement plays
+
+**Verified by:** [`playback.spec.ts`](../../../app/e2e/playback.spec.ts), [`playback.test.ts`](../../../app/src/animation/playback.test.ts)
 
 #### Scenario FIGURE-9.4: Speed
 
@@ -192,16 +230,22 @@ shown pose always matches the playback time.
 - **WHEN** one second of real time passes while playing
 - **THEN** playback time advances 0.5 s, within one frame
 
+**Verified by:** [`playback.test.ts`](../../../app/src/animation/playback.test.ts), [`playback.spec.ts`](../../../app/e2e/playback.spec.ts)
+
 #### Scenario FIGURE-9.5: Scrub
 
 - **WHEN** the user moves the timeline to time t
 - **THEN** the time readout shows t and the figure shows the pose at t
 - **AND** two scrubs to the same t draw the same image
 
+**Verified by:** [`playback.spec.ts`](../../../app/e2e/playback.spec.ts)
+
 #### Scenario FIGURE-9.6: End of the movement
 
 - **WHEN** playback reaches the movement's duration
 - **THEN** playback stops at the final pose, and Play restarts it from 0
+
+**Verified by:** [`playback.test.ts`](../../../app/src/animation/playback.test.ts), [`playback.spec.ts`](../../../app/e2e/playback.spec.ts)
 
 ### Requirement FIGURE-10: Camera
 
@@ -214,10 +258,14 @@ camera SHALL NOT change the figure's pose or orientation.
 - **WHEN** the user drags on the canvas or moves the rotation slider through its range
 - **THEN** the camera circles the figure through 360 degrees at a fixed height, looking at it
 
+**Verified by:** [`camera.spec.ts`](../../../app/e2e/camera.spec.ts), [`view.test.ts`](../../../app/src/render/view.test.ts)
+
 #### Scenario FIGURE-10.2: Presets
 
 - **WHEN** the user presses Front, Side or Rear
 - **THEN** the camera looks at the figure from azimuth 0, 90 or 180 degrees
+
+**Verified by:** [`camera.spec.ts`](../../../app/e2e/camera.spec.ts), [`view.test.ts`](../../../app/src/render/view.test.ts)
 
 #### Scenario FIGURE-10.3: The camera leaves the figure alone
 
@@ -225,6 +273,8 @@ camera SHALL NOT change the figure's pose or orientation.
 - **WHEN** the camera orbits or changes preset
 - **THEN** the playback time keeps advancing
 - **AND** the pose evaluated for that time is the same as without the camera change
+
+**Verified by:** [`camera.spec.ts`](../../../app/e2e/camera.spec.ts), [`view.test.ts`](../../../app/src/render/view.test.ts)
 
 ### Requirement FIGURE-11: Frame-rate independence
 
@@ -236,6 +286,8 @@ that reached it.
 - **WHEN** playback is advanced to the same time t in steps of 1000/30, 1000/60 and 1000/144 ms
 - **THEN** the poses at t are identical, within 1e-9
 
+**Verified by:** [`playback.test.ts`](../../../app/src/animation/playback.test.ts), [`evaluate.test.ts`](../../../app/src/animation/evaluate.test.ts)
+
 ### Requirement FIGURE-12: Display density
 
 The figure SHALL look the same on standard and high-DPI displays, and SHALL
@@ -246,10 +298,14 @@ stay sharp when the pixel ratio changes.
 - **WHEN** the same paused frame is drawn at device pixel ratio 1 and 2 with the same CSS size
 - **THEN** a shank segment's width, measured in CSS pixels, differs by at most 1 px
 
+**Verified by:** [`density.spec.ts`](../../../app/e2e/density.spec.ts)
+
 #### Scenario FIGURE-12.2: Pixel ratio change without resize
 
 - **WHEN** the device pixel ratio changes and the canvas's CSS size does not
 - **THEN** the drawing buffer is resized to the new ratio and a frame is drawn
+
+**Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts)
 
 ### Requirement FIGURE-13: Reusable engine
 
@@ -260,6 +316,8 @@ no movement-specific behaviour.
 
 - **WHEN** a test movement unrelated to Tai Chi (an arm wave with one foot planted) is played
 - **THEN** it plays, scrubs and stops at its end like Wuji to Qi Shi, with no change to engine code
+
+**Verified by:** [`test-wave.test.ts`](../../../app/src/movements/test-wave.test.ts), [`playback.test.ts`](../../../app/src/animation/playback.test.ts), [`evaluate.test.ts`](../../../app/src/animation/evaluate.test.ts)
 
 ### Requirement FIGURE-14: Rendering-independent model
 
@@ -272,6 +330,8 @@ Three.js nor DOM APIs.
 - **THEN** none imports `three` or uses `window`, `document` or `HTMLElement`
 - **AND** their tests pass in Vitest's `node` environment
 
+**Verified by:** [`layers.test.ts`](../../../app/src/layers.test.ts)
+
 ### Requirement FIGURE-15: Render loop lifecycle
 
 The view SHALL draw frames continuously only while something moves. When
@@ -283,17 +343,23 @@ disposed, it SHALL release everything it holds.
 - **WHEN** one second passes
 - **THEN** no frame is drawn
 
+**Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts), [`playback.spec.ts`](../../../app/e2e/playback.spec.ts)
+
 #### Scenario FIGURE-15.2: Changes draw one frame
 
 - **GIVEN** the view is idle
 - **WHEN** a scrub, a preset or a resize happens
 - **THEN** exactly one frame is drawn
 
+**Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts), [`playback.spec.ts`](../../../app/e2e/playback.spec.ts)
+
 #### Scenario FIGURE-15.3: Dispose releases resources
 
 - **WHEN** the view is disposed
 - **THEN** no further frame is scheduled
 - **AND** every geometry, material and the controls are disposed, its event listeners and observers are removed, and the renderer is disposed and its context released
+
+**Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts)
 
 ## Retired scenario IDs
 
