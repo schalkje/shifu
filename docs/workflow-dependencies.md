@@ -155,20 +155,21 @@ it is a setting outside this repository and is not changed here.
    carries. `--paginate` matters: `claude-code-action` has more than 100 tags.
 
    ```sh
-   gh api repos/actions/checkout/commits/v6 --jq .sha
+   gh api repos/actions/checkout/commits/v7 --jq .sha
    gh api --paginate "repos/actions/checkout/tags?per_page=100" --jq '.[] | select(.commit.sha == "<sha>") | .name'
    ```
 
    If no exact version tag points at that commit, pin the newest release
    within the same major version instead. List the releases with
    `gh api --paginate "repos/<owner>/<repo>/releases?per_page=100" --jq '.[].tag_name'`,
-   take the newest `v1.*` (or `v6.*`) tag, and resolve it with
+   take the newest `v1.*` (or `v7.*`) tag, and resolve it with
    `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`. Do not use
    `releases/latest`, which can be a new major version. The trailing comment
    always names a tag that points at the pinned SHA.
 
    Repeat for each action in the table: `anthropics/claude-code-action` with
-   `v1`, and `actions/setup-node` and `actions/upload-artifact` with `v7`. For a
+   `v1`, and `actions/checkout`, `actions/setup-node` and
+   `actions/upload-artifact` with `v7`. For a
    new major version, read its release notes first; that is a change in what
    the workflow does, not only a pin.
 2. Replace the SHA and the trailing version comment in every workflow that
@@ -176,7 +177,7 @@ it is a setting outside this repository and is not changed here.
    `claude.yml` and `app-ci.yml`), so they stay on the same version:
 
    ```yaml
-   - uses: actions/checkout@<sha> # v6.1.0
+   - uses: actions/checkout@<sha> # v7.0.1
    ```
 
 3. Open a pull request. Record the `gh api` output in its evidence.
