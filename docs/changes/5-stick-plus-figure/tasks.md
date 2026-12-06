@@ -301,7 +301,7 @@ and fix any scenario it reports uncovered.
 - **Complexity:** medium
 - **Owns:** `docs/changes/5-stick-plus-figure/evidence/`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 From a clean `npm ci` in `app/`, run `npm run build`, `npm test`,
 `npm run test:e2e` and `scripts/trace.sh`, and save the output to

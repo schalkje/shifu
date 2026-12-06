@@ -37,7 +37,7 @@ Run all commands from `app/`.
 |---|---|
 | `npm ci` | Installs the exact dependencies from `package-lock.json`. |
 | `npm run dev` | Starts the Vite dev server. Open the URL it prints (default http://localhost:5173). |
-| `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences)). |
+| `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js and React ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences), [ADR 0008](../docs/adr/0008-ui-framework-react.md#consequences)). |
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium` | One-time download of the browser the e2e tests use. On Linux, add `--with-deps`. |
 | `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199. It runs two projects: `chromium`, and `chromium-dpr2`, which runs the density tests at device pixel ratio 2. The HTML report goes to `playwright-report/`. `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the FIGURE-2.2 screenshots to `docs/changes/5-stick-plus-figure/evidence/`. |

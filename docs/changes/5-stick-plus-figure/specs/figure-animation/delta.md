@@ -11,7 +11,8 @@ The new spec's header:
 - **Implemented by:** `app/src/math/`, `app/src/skeleton/`,
   `app/src/animation/`, `app/src/movements/`, `app/src/render/`,
   `app/src/ui/`, `app/src/main.tsx`.
-- **Decisions:** [ADR 0006](../../../../adr/0006-web-technology-stack.md).
+- **Decisions:** [ADR 0006](../../../../adr/0006-web-technology-stack.md),
+  [ADR 0008](../../../../adr/0008-ui-framework-react.md).
 
 Shifu shows an articulated 3D figure, Stick+, performing movements that you
 can play, pause, scrub and watch from any side. Movements are data played by

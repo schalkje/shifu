@@ -54,8 +54,8 @@ meshes in [`render/figure.ts`](../../app/src/render/figure.ts).
   instead of swapping or discarding the buffer, which on tiled mobile GPUs costs
   a full-buffer copy every frame of a continuous loop. The e2e tests take
   Playwright element screenshots instead, which come from the compositor.
-- **Render on demand.** The loop runs only while playback plays or the camera is
-  dragged. Any other change (scrub, preset, resize, rotation slider) requests
+- **Render on demand.** The loop runs only while playback plays. Any other change
+  (scrub, preset, resize, rotation slider, each step of a camera drag) requests
   one frame; when idle nothing is drawn. `createView` returns `dispose()`, which
   stops the loop, removes listeners and the `ResizeObserver`, disposes
   geometries, materials and controls, and releases the WebGL context. The

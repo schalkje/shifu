@@ -12,7 +12,7 @@ Part of the [change folders](../README.md).
 ## Approach
 
 Replace the walking skeleton's static stick figure
-([`app/src/figure/`](../../../app/src/figure/)) with five layers, each a
+(`app/src/figure/`, deleted by this change) with five layers, each a
 folder under `app/src/`. Each layer depends only on the layers above it:
 
 | Layer | Folder | Depends on | Holds |
@@ -25,7 +25,7 @@ folder under `app/src/`. Each layer depends only on the layers above it:
 
 The first four layers import neither Three.js nor the DOM
 ([FIGURE-14](specs/figure-animation/delta.md)), so a later 2D view can reuse
-the same skeleton and movement data. `main.ts` wires the layers together.
+the same skeleton and movement data. `main.tsx` wires the layers together.
 
 A frame works like this:
 1. Playback turns elapsed real time into movement time.
@@ -152,8 +152,8 @@ frames were drawn ([FIGURE-11](specs/figure-animation/delta.md)).
    The camera never touches the pose
    ([FIGURE-10](specs/figure-animation/delta.md)).
 9. **Render on demand.** The loop runs `requestAnimationFrame` only while
-   playback is playing or the camera is moving; otherwise a change requests
-   one frame ([FIGURE-15](specs/figure-animation/delta.md)).
+   playback is playing; any other change, including each step of a camera
+   drag, requests one frame ([FIGURE-15](specs/figure-animation/delta.md)).
 
    `createView` returns `dispose()`, which:
    - stops the loop;
