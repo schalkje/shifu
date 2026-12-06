@@ -1,0 +1,3 @@
+# Git worktrees for parallel Claude sessions; see "Parallel sessions and
+# worktrees" in CLAUDE.md.
+.claude/worktrees/
