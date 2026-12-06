@@ -881,6 +881,25 @@ describe('FIGURE-15.1: idle draws nothing', () => {
     }
   });
 
+  it('FIGURE-15.1 g: an error in onFrame does not stop a running loop', () => {
+    const h = createIdleHarness();
+    h.view.setAnimating(true);
+    h.sched.tick();
+    const frames = h.frames.length;
+    const original = h.hooks.onFrame;
+    h.hooks.onFrame = () => {
+      h.hooks.onFrame = original;
+      throw new Error('bad frame');
+    };
+    expect(() => h.sched.tick()).toThrow('bad frame');
+    expect(h.sched.pendingCount).toBe(1);
+    const renders = h.stub.renders();
+    h.sched.tick();
+    expect(h.frames.length).toBe(frames + 2);
+    expect(h.stub.renders()).toBe(renders + 1);
+    expect(h.sched.pendingCount).toBe(1);
+  });
+
   it('FIGURE-15.1 d: stopping the animation lets the pending frame draw and nothing more', () => {
     const h = createIdleHarness();
     h.view.setAnimating(true);

@@ -263,10 +263,18 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     if (disposed || renderer === null) return;
     const dtMs = lastFrameTime === null ? 0 : Math.min(timeMs - lastFrameTime, MAX_FRAME_STEP_MS);
     inFrame = true;
+    let completed = false;
     try {
       onFrame?.({ timeMs, dtMs });
+      completed = true;
     } finally {
       inFrame = false;
+      // An error in onFrame still propagates, but a running loop keeps
+      // running, so it stays in step with the playback state that started it.
+      if (!completed && animating && !disposed) {
+        lastFrameTime = timeMs;
+        pending = scheduler.request(drawFrame);
+      }
     }
     if (disposed) return;
     renderer.render(scene, camera);

@@ -902,6 +902,7 @@ In all unit cases of FIGURE-15 `vi.useFakeTimers()` is on, so a `setTimeout` or
 | d | edge | `setAnimating(false)` with a request pending, then `tick` three times | the first draws exactly one frame (the pending one) and requests none; the next two draw nothing; `pendingCount` 0 |
 | e | edge | controls `emit('start')`, `emit('end')` | no frame is requested; `emit('change')` three times before one `tick` draws one frame |
 | f | normal (e2e) | `page.addInitScript` wraps `requestAnimationFrame` to count calls in `window.__rafCount`; `goto('/')`; wait until the first frame is drawn; `waitForTimeout(250)`; read the count; `waitForTimeout(1000)`; read it again | the two counts are equal (paused, camera still: no request) |
+| g | edge | animating; `onFrame` throws once | the error propagates, the next frame is still requested, and the loop goes on (added at Review) |
 
 ### FIGURE-15.2: Changes draw one frame
 

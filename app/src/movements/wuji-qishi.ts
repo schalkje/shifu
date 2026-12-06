@@ -15,6 +15,11 @@
  * pelvis drops. The pelvis starts a little below its rest height, which gives
  * the soft knee at time 0 (the plant target is the rest ankle).
  *
+ * The keys are interpolated with Catmull-Rom tangents (decision 4), which are
+ * not zero at the inner keys, so each phase eases slightly past its keys: the
+ * arms swing about 1.3 degrees back during Wuji and peak a little after 6 s,
+ * and the pelvis lifts about 4 mm during Rising. FIGURE-7 and FIGURE-8 hold.
+ *
  * Right-side angles mirror the left ones: x is equal, y and z are negated.
  * Every keyed angle and the curves between keys stay inside the Stick+ limits.
  */
