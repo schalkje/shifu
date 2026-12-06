@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 5199;
+// SHIFU_E2E_PORT moves the run off 5199, for example when another worktree's
+// dev server holds it. Run one e2e suite at a time (see app/README.md).
+const PORT = Number(process.env.SHIFU_E2E_PORT ?? 5199);
 const BASE_URL = `http://localhost:${PORT}`;
 const VIEWPORT = { width: 1280, height: 720 };
 

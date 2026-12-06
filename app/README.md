@@ -40,12 +40,16 @@ Run all commands from `app/`.
 | `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js and React ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences), [ADR 0008](../docs/adr/0008-ui-framework-react.md#consequences)). |
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium` | One-time download of the browser the e2e tests use. On Linux, add `--with-deps`. |
-| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199. It runs two projects: `chromium`, and `chromium-dpr2`, which runs the density tests at device pixel ratio 2. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the FIGURE-2.2 screenshots to `docs/changes/5-stick-plus-figure/evidence/`. |
+| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. It runs two projects: `chromium`, and `chromium-dpr2`, which runs the density tests at device pixel ratio 2. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the FIGURE-2.2 screenshots to `docs/changes/5-stick-plus-figure/evidence/`. |
 | `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
 | `npm run format` | Formats the code with Biome, writing the changes. |
 
 Linting and formatting use Biome, decided in [ADR 0007](../docs/adr/0007-lint-and-format-with-biome.md). Its configuration is in `biome.json`. Markdown files are not formatted.
+
+## Working in a worktree
+
+Parallel sessions each work in their own git worktree (see "Parallel sessions and worktrees" in [`CLAUDE.md`](../CLAUDE.md)). A new worktree has no `node_modules`: run `npm ci` in its `app/` first. Lint, build and unit tests can run in several worktrees at once. Run the e2e suite in one worktree at a time: two suites at once compete for the CPU, and the real-time playback and camera tests then fail (#14). When port 5199 is taken, for example by another worktree's dev server, run the suite on another free port: `SHIFU_E2E_PORT=5200 npm run test:e2e` (in PowerShell: `$env:SHIFU_E2E_PORT = '5200'; npm run test:e2e`).
 
 ## Continuous integration
 
