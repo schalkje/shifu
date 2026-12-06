@@ -91,7 +91,7 @@ commit message that it failed as expected. `npm test` passes.
 - **Complexity:** low
 - **Owns:** `docs/adr/0009-monotone-keyframe-interpolation.md`, `docs/adr/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write the ADR from `docs/adr/template.md`, status `Accepted`, from
 `design.md` decisions 1 and 2. Context: the overshoot found in the AI review
