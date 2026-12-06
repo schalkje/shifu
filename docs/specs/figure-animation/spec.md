@@ -133,7 +133,8 @@ a movement SHALL keep them within the limits.
 ### Requirement FIGURE-6: Smooth interpolation
 
 Playback SHALL interpolate between keyframes with joint positions and
-velocities continuous, and without sudden jumps.
+velocities continuous, without sudden jumps, and without any channel going
+beyond the values of the two keys around it.
 
 #### Scenario FIGURE-6.1: Continuous at keyframes
 
@@ -149,6 +150,14 @@ velocities continuous, and without sudden jumps.
 - **THEN** no joint moves more than 2 mm between consecutive samples
 
 **Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts)
+
+#### Scenario FIGURE-6.3: No overshoot between keys
+
+- **WHEN** a movement is sampled every 1 ms
+- **THEN** every channel between two consecutive keys stays within the range of those two keys' values, within 1e-9
+- **AND** a channel whose two consecutive keys are equal keeps that value between them
+
+**Verified by:** [`interpolate.test.ts`](../../../app/src/animation/interpolate.test.ts), [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts), [`test-wave.test.ts`](../../../app/src/movements/test-wave.test.ts)
 
 ### Requirement FIGURE-7: Grounded feet
 

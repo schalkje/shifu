@@ -19,7 +19,7 @@ its status in the commit that completes it. The format is in
 - **Complexity:** low
 - **Owns:** `docs/specs/figure-animation/spec.md`
 - **Covers:** FIGURE-6.3
-- **Status:** todo
+- **Status:** done
 
 Apply [`specs/figure-animation/delta.md`](specs/figure-animation/delta.md):
 reword the FIGURE-6 requirement and add FIGURE-6.3 after FIGURE-6.2, with a
