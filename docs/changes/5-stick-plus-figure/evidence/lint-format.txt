@@ -1,0 +1,12 @@
+$ npm run lint
+
+> shifu@0.0.0 lint
+> biome lint --error-on-warnings .
+
+Checked 46 files in 152ms. No fixes applied.
+$ npm run format:check
+
+> shifu@0.0.0 format:check
+> biome format .
+
+Checked 45 files in 19ms. No fixes applied.
