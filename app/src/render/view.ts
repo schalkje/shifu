@@ -71,9 +71,10 @@ const CAMERA_DISTANCE = 4.6;
 /**
  * The longest frame step passed to `onFrame`, in milliseconds. A browser
  * stops sending animation frames to a hidden tab; without this cap the
- * first frame back would carry the whole time away as one step.
+ * first frame back would carry the whole time away as one step. Steps up to
+ * it pass unchanged, so playback keeps real time down to 4 frames a second.
  */
-const MAX_FRAME_STEP_MS = 100;
+const MAX_FRAME_STEP_MS = 250;
 /** The camera's fixed polar angle from straight up: 80 degrees, 10 degrees above the horizontal. */
 const POLAR_ANGLE = (80 * Math.PI) / 180;
 const CAMERA_NEAR = 0.05;
@@ -244,6 +245,8 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
   let pending: number | null = null;
   let animating = false;
   let inFrame = false;
+  /** True when the previous frame's onFrame threw. */
+  let lastFrameFailed = false;
   /** The previous frame's timestamp while the loop runs; null after idle. */
   let lastFrameTime: number | null = null;
   let azimuth = normalizeAzimuth(options.azimuth ?? 0);
@@ -269,9 +272,12 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
       completed = true;
     } finally {
       inFrame = false;
-      // An error in onFrame still propagates, but a running loop keeps
-      // running, so it stays in step with the playback state that started it.
-      if (!completed && animating && !disposed) {
+      // An error in onFrame still propagates. A running loop survives one
+      // failed frame, so it stays in step with the playback state that started
+      // it; an error on two frames in a row stops it rather than repeating.
+      const retry = !completed && !lastFrameFailed;
+      lastFrameFailed = !completed;
+      if (retry && animating && !disposed) {
         lastFrameTime = timeMs;
         pending = scheduler.request(drawFrame);
       }

@@ -900,6 +900,19 @@ describe('FIGURE-15.1: idle draws nothing', () => {
     expect(h.sched.pendingCount).toBe(1);
   });
 
+  it('FIGURE-15.1 h: an error in onFrame on two frames in a row stops the loop', () => {
+    const h = createIdleHarness();
+    h.view.setAnimating(true);
+    h.sched.tick();
+    h.hooks.onFrame = () => {
+      throw new Error('always');
+    };
+    expect(() => h.sched.tick()).toThrow('always');
+    expect(h.sched.pendingCount).toBe(1);
+    expect(() => h.sched.tick()).toThrow('always');
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
   it('FIGURE-15.1 d: stopping the animation lets the pending frame draw and nothing more', () => {
     const h = createIdleHarness();
     h.view.setAnimating(true);
@@ -1022,17 +1035,19 @@ describe('FIGURE-15.2: changes draw one frame', () => {
     expect(h.frames[1].dtMs).toBe(0);
   });
 
-  it('FIGURE-15.2 i: a long gap between frames, as in a hidden tab, gives dtMs at most 100', () => {
+  it('FIGURE-15.2 i: a long gap between frames, as in a hidden tab, gives dtMs at most 250, and steps up to 250 pass unchanged', () => {
     const h = createIdleHarness();
     h.view.setAnimating(true);
     h.sched.tick();
     h.sched.tick();
     h.sched.tick(10_000);
-    h.sched.tick();
+    h.sched.tick(125);
+    h.sched.tick(250);
     const steps = h.frames.slice(2).map((frame) => frame.dtMs);
     expect(Math.abs(steps[0] - 1000 / 60)).toBeLessThan(1e-9);
-    expect(steps[1]).toBe(100);
-    expect(Math.abs(steps[2] - 1000 / 60)).toBeLessThan(1e-9);
+    expect(steps[1]).toBe(250);
+    expect(steps[2]).toBe(125);
+    expect(steps[3]).toBe(250);
   });
 });
 

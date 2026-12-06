@@ -903,6 +903,7 @@ In all unit cases of FIGURE-15 `vi.useFakeTimers()` is on, so a `setTimeout` or
 | e | edge | controls `emit('start')`, `emit('end')` | no frame is requested; `emit('change')` three times before one `tick` draws one frame |
 | f | normal (e2e) | `page.addInitScript` wraps `requestAnimationFrame` to count calls in `window.__rafCount`; `goto('/')`; wait until the first frame is drawn; `waitForTimeout(250)`; read the count; `waitForTimeout(1000)`; read it again | the two counts are equal (paused, camera still: no request) |
 | g | edge | animating; `onFrame` throws once | the error propagates, the next frame is still requested, and the loop goes on (added at Review) |
+| h | edge | animating; `onFrame` throws on every frame | the first error still requests a frame; the second in a row requests none, so the error does not repeat at frame rate (added at Review) |
 
 ### FIGURE-15.2: Changes draw one frame
 
@@ -921,7 +922,7 @@ Files: `render/view.test.ts`, `e2e/playback.spec.ts`.
 | f | normal (e2e) | `addInitScript` as in FIGURE-15.1 f; no `settle`, only `waitForTimeout(250)` between steps; idle; `setRange(Timeline, 3)` | `__rafCount` rises by exactly 1 |
 | g | edge (e2e) | the same for `setRange(Rotation, 120)` and a click on `Side` | each rises by exactly 1 |
 | h | edge (e2e) | the same for `page.setViewportSize` to 1100 by 700 | rises by 1 or 2 (the observer may fire twice) and the count is stable 250 ms later |
-| i | edge | animating; ticks of 1000/60 ms, then one tick of 10 000 ms (a hidden tab), then 1000/60 ms | the frame steps are 1000/60, 100 and 1000/60: a gap never becomes a jump in playback time (added at Review) |
+| i | edge | animating; ticks of 1000/60 ms, then ticks of 10 000 ms (a hidden tab), 125 ms and 250 ms | the frame steps are 1000/60, 250, 125 and 250: a gap is capped, and a slow device keeps real time down to 4 frames a second: a gap never becomes a jump in playback time (added at Review) |
 
 ### FIGURE-15.3: Dispose releases resources
 

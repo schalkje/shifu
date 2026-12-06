@@ -168,7 +168,7 @@ export interface FrameInfo {
   readonly timeMs: number;
   /**
    * Milliseconds since the previous frame of the same continuous run, or 0
-   * for the first frame after the view was idle, and at most 100, so that a
+   * for the first frame after the view was idle, and at most 250, so that a
    * pause in drawing (an idle view, a hidden tab) never becomes a jump in
    * playback time.
    */
