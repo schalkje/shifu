@@ -76,7 +76,7 @@ export type ControlsEventType = 'change' | 'start' | 'end';
  * camera at a fixed height and leaves horizontal orbit only.
  */
 export interface ControlsLike {
-  /** The point the camera orbits and looks at: the chest. */
+  /** The point the camera orbits and looks at: the middle of the framed space, y = 1.025 m. */
   readonly target: Vector3;
   minPolarAngle: number;
   maxPolarAngle: number;
@@ -149,9 +149,9 @@ export interface ViewEnvironment {
  * The camera presets and their azimuths in degrees (FIGURE-10.2).
  *
  * Azimuth is measured about the world y axis, from +z towards +x, as
- * `OrbitControls` does: the camera stands at
- * `chest + (r sin a, h, r cos a)`. So 0 faces the figure from the front, 90
- * looks at its left side (+x), and 180 at its back.
+ * `OrbitControls` does: the camera stands at `target + (r sin a, h, r cos a)`,
+ * where `target` is the middle of the framed space. So 0 faces the figure from
+ * the front, 90 looks at its left side (+x), and 180 at its back.
  */
 export const CAMERA_PRESETS = { front: 0, side: 90, rear: 180 } as const;
 
@@ -168,8 +168,9 @@ export interface FrameInfo {
   readonly timeMs: number;
   /**
    * Milliseconds since the previous frame of the same continuous run, or 0
-   * for the first frame after the view was idle, so that a pause in drawing
-   * never becomes a jump in playback time.
+   * for the first frame after the view was idle, and at most 100, so that a
+   * pause in drawing (an idle view, a hidden tab) never becomes a jump in
+   * playback time.
    */
   readonly dtMs: number;
 }

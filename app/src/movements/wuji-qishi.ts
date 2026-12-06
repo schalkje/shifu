@@ -8,7 +8,8 @@
  *    elbows slightly bent, the wrists soft, the palms turning down.
  * 3. Lowering (6 to 10 s): the arms lower in front of the body while the pelvis
  *    drops and the knees bend.
- * 4. Settling (10 to 12 s): a stable finish, the last keyframe held.
+ * 4. Settling (10 to 12 s): the arms and pelvis ease past the lowered pose by
+ *    about 2 degrees and 3 mm and settle back into it, at rest at 12 s.
  *
  * Both feet stay planted at their rest positions, so the knees bend as the
  * pelvis drops. The pelvis starts a little below its rest height, which gives

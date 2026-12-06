@@ -920,6 +920,7 @@ Files: `render/view.test.ts`, `e2e/playback.spec.ts`.
 | f | normal (e2e) | `addInitScript` as in FIGURE-15.1 f; no `settle`, only `waitForTimeout(250)` between steps; idle; `setRange(Timeline, 3)` | `__rafCount` rises by exactly 1 |
 | g | edge (e2e) | the same for `setRange(Rotation, 120)` and a click on `Side` | each rises by exactly 1 |
 | h | edge (e2e) | the same for `page.setViewportSize` to 1100 by 700 | rises by 1 or 2 (the observer may fire twice) and the count is stable 250 ms later |
+| i | edge | animating; ticks of 1000/60 ms, then one tick of 10 000 ms (a hidden tab), then 1000/60 ms | the frame steps are 1000/60, 100 and 1000/60: a gap never becomes a jump in playback time (added at Review) |
 
 ### FIGURE-15.3: Dispose releases resources
 

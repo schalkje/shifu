@@ -68,6 +68,12 @@ const FRAME_MARGIN = 1.06;
 const TARGET_Y = (FRAME_BOTTOM + FRAME_TOP) / 2;
 /** The camera's distance from the target, in metres. */
 const CAMERA_DISTANCE = 4.6;
+/**
+ * The longest frame step passed to `onFrame`, in milliseconds. A browser
+ * stops sending animation frames to a hidden tab; without this cap the
+ * first frame back would carry the whole time away as one step.
+ */
+const MAX_FRAME_STEP_MS = 100;
 /** The camera's fixed polar angle from straight up: 80 degrees, 10 degrees above the horizontal. */
 const POLAR_ANGLE = (80 * Math.PI) / 180;
 const CAMERA_NEAR = 0.05;
@@ -255,7 +261,7 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
   const drawFrame = (timeMs: number): void => {
     pending = null;
     if (disposed || renderer === null) return;
-    const dtMs = lastFrameTime === null ? 0 : timeMs - lastFrameTime;
+    const dtMs = lastFrameTime === null ? 0 : Math.min(timeMs - lastFrameTime, MAX_FRAME_STEP_MS);
     inFrame = true;
     try {
       onFrame?.({ timeMs, dtMs });

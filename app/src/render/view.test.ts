@@ -1002,6 +1002,19 @@ describe('FIGURE-15.2: changes draw one frame', () => {
     expect(h.frames.length).toBe(2);
     expect(h.frames[1].dtMs).toBe(0);
   });
+
+  it('FIGURE-15.2 i: a long gap between frames, as in a hidden tab, gives dtMs at most 100', () => {
+    const h = createIdleHarness();
+    h.view.setAnimating(true);
+    h.sched.tick();
+    h.sched.tick();
+    h.sched.tick(10_000);
+    h.sched.tick();
+    const steps = h.frames.slice(2).map((frame) => frame.dtMs);
+    expect(Math.abs(steps[0] - 1000 / 60)).toBeLessThan(1e-9);
+    expect(steps[1]).toBe(100);
+    expect(Math.abs(steps[2] - 1000 / 60)).toBeLessThan(1e-9);
+  });
 });
 
 // ---------------------------------------------------------------------------
