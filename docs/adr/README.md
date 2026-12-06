@@ -69,3 +69,4 @@ status line.
 | [0006](0006-web-technology-stack.md) | Web technology stack: TypeScript, Vite, Three.js, Vitest, Playwright, Node.js 26 LTS | Accepted |
 | [0007](0007-lint-and-format-with-biome.md) | Lint and format with Biome | Accepted |
 | [0008](0008-ui-framework-react.md) | UI framework: React | Accepted |
+| [0009](0009-monotone-keyframe-interpolation.md) | Keyframe interpolation: monotone cubic (Fritsch–Butland) tangents | Accepted |

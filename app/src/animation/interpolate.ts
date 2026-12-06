@@ -1,35 +1,48 @@
 /**
- * Per-channel interpolation (decision 3 of
- * `docs/changes/5-stick-plus-figure/design.md`; FIGURE-6).
+ * Per-channel interpolation (FIGURE-6; ADR 0009,
+ * `docs/adr/0009-monotone-keyframe-interpolation.md`).
  *
  * A channel is one Euler angle of one joint (degrees) or one component of the
  * root translation (metres); time is in seconds. Each channel is a cubic
- * Hermite curve through its own keys.
+ * Hermite curve through its own keys, with monotone tangents so that between
+ * two keys the channel never leaves the range of their two values.
  *
- * Tangents (units per second):
- * - at an inner key `i`, the non-uniform Catmull-Rom tangent
- *   `m[i] = (v[i+1] - v[i-1]) / (t[i+1] - t[i-1])`, the slope of the chord
- *   over the neighbouring keys. Dividing by the time between the neighbours,
- *   rather than assuming unit spacing, keeps it a true velocity when keys are
- *   unevenly spaced;
+ * Tangents (units per second), with `h0 = t[i] - t[i-1]`, `h1 = t[i+1] - t[i]`,
+ * `d0 = (v[i] - v[i-1]) / h0` and `d1 = (v[i+1] - v[i]) / h1`:
+ * - at an inner key `i`, zero when `d0` and `d1` are not both non-zero with the
+ *   same sign (a local extreme, or a neighbouring key with an equal value);
+ *   otherwise the weighted harmonic mean
+ *   `(w0 + w1) / (w0 / d0 + w1 / d1)` with `w0 = 2 * h1 + h0` and
+ *   `w1 = h1 + 2 * h0` (Fritsch-Butland, as in PCHIP). It handles uneven key
+ *   spacing and is at most three times the smaller neighbouring slope;
  * - at the first and the last key, zero, so the channel starts and ends at
  *   rest.
  *
  * Both segments that meet at a key use the same value and the same tangent
- * there, so position and velocity are continuous through every key, and the
- * curve does not stop at an inner key.
+ * there, so position and velocity are continuous through every key.
  */
 
 import type { ChannelKey, InterpolateChannelFn } from './types';
 
-/** The tangent at key `i` in units per second: Catmull-Rom inside, zero at the ends. */
+/** The tangent at key `i` in units per second: monotone inside, zero at the ends. */
 function tangent(keys: readonly ChannelKey[], i: number): number {
   if (i <= 0 || i >= keys.length - 1) {
     return 0;
   }
   const before = keys[i - 1];
+  const here = keys[i];
   const after = keys[i + 1];
-  return (after.value - before.value) / (after.time - before.time);
+  const h0 = here.time - before.time;
+  const h1 = after.time - here.time;
+  const d0 = (here.value - before.value) / h0;
+  const d1 = (after.value - here.value) / h1;
+  // Exact test, no tolerance: equal keys must give exactly zero slopes.
+  if (!(d0 * d1 > 0)) {
+    return 0;
+  }
+  const w0 = 2 * h1 + h0;
+  const w1 = h1 + 2 * h0;
+  return (w0 + w1) / (w0 / d0 + w1 / d1);
 }
 
 /**

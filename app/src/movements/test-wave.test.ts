@@ -1,7 +1,8 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { interpolateChannel } from '../animation/interpolate';
 import { evaluate } from '../animation/evaluate';
+import { interpolateChannel } from '../animation/interpolate';
+import type { ChannelKey } from '../animation/types';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import { STICK_PLUS_JOINTS, type StickPlusJointName, type Vec3 } from '../skeleton/types';
@@ -20,6 +21,74 @@ const SKELETON = STICK_PLUS_SKELETON;
 const REST = restPositions(SKELETON);
 const near = (actual: number, expected: number, tolerance: number) =>
   expect(Math.abs(actual - expected), `${actual} vs ${expected}`).toBeLessThanOrEqual(tolerance);
+
+type Keyed = {
+  readonly time: number;
+  readonly rotations?: Record<string, Partial<Record<'x' | 'y' | 'z', number>>>;
+  readonly root?: Partial<Record<'x' | 'y' | 'z', number>>;
+};
+
+/** Every channel (root x, y, z and each joint's Euler angles) with the keys that name it. */
+function channelsOf(keyframes: readonly Keyed[]): { name: string; keys: ChannelKey[] }[] {
+  const out: { name: string; keys: ChannelKey[] }[] = [];
+  const add = (name: string, pick: (k: Keyed) => number | undefined) => {
+    const keys: ChannelKey[] = [];
+    for (const k of keyframes) {
+      const value = pick(k);
+      if (value !== undefined) {
+        keys.push({ time: k.time, value });
+      }
+    }
+    if (keys.length > 0) {
+      out.push({ name, keys });
+    }
+  };
+  for (const axis of ['x', 'y', 'z'] as const) {
+    add(`root.${axis}`, (k) => k.root?.[axis]);
+  }
+  const joints = new Set<string>();
+  for (const k of keyframes) {
+    for (const j of Object.keys(k.rotations ?? {})) {
+      joints.add(j);
+    }
+  }
+  for (const joint of joints) {
+    for (const axis of ['x', 'y', 'z'] as const) {
+      add(`${joint}.${axis}`, (k) => k.rotations?.[joint]?.[axis]);
+    }
+  }
+  return out;
+}
+
+/** Checks the range bound and the equal-keys rule at every 1 ms of every segment. */
+function boundViolations(keyframes: readonly Keyed[]): {
+  channels: number;
+  segments: number;
+  violations: string[];
+} {
+  const violations: string[] = [];
+  let segments = 0;
+  const all = channelsOf(keyframes);
+  for (const { name, keys } of all) {
+    for (let i = 0; i + 1 < keys.length; i += 1) {
+      const k0 = keys[i];
+      const k1 = keys[i + 1];
+      segments += 1;
+      const n = Math.round((k1.time - k0.time) / 0.001);
+      const lo = Math.min(k0.value, k1.value) - 1e-9;
+      const hi = Math.max(k0.value, k1.value) + 1e-9;
+      for (let j = 0; j <= n; j += 1) {
+        const t = j === n ? k1.time : k0.time + j * 0.001;
+        const f = interpolateChannel(keys, t);
+        const equalBroken = k0.value === k1.value && Math.abs(f - k0.value) > 1e-9;
+        if (!(f >= lo && f <= hi) || equalBroken) {
+          violations.push(`${name} ${k0.time}-${k1.time} at ${t}: ${f}`);
+        }
+      }
+    }
+  }
+  return { channels: all.length, segments, violations };
+}
 
 const SAMPLES = sampleMovement(TEST_WAVE, SKELETON, 0.01);
 const rootAt = (t: number) => evaluate(TEST_WAVE, SKELETON, t).root;
@@ -43,9 +112,9 @@ describe('the test wave', () => {
   it('FIGURE-13.1: the right shoulder and the root follow the keyed curves', () => {
     const cases: [number, number][] = [
       [0, 0],
-      [0.5, -40],
+      [0.5, -45],
       [1, -90],
-      [1.25, -77.5],
+      [1.25, -75],
       [1.5, -60],
       [2, -90],
       [4, 0],
@@ -218,3 +287,48 @@ describe('the test wave', () => {
     }
   });
 });
+
+describe('the test wave: no overshoot', () => {
+  it('FIGURE-6.3: no channel of the test wave leaves the range of its two keys at any 1 ms sample', () => {
+    const result = boundViolations(TEST_WAVE.keyframes as readonly Keyed[]);
+    expect(result.channels).toBe(3);
+    expect(result.segments).toBe(10);
+    expect(result.violations.slice(0, 5)).toEqual([]);
+  });
+
+  it('FIGURE-6.3: every inner key of the shoulder is a local extreme, so each segment is a smoothstep', () => {
+    for (const [t, z] of [
+      [0.5, -45],
+      [1.25, -75],
+      [2.25, -75],
+      [2.75, -75],
+      [3.5, -45],
+    ] as const) {
+      near(zAt(t), z, 1e-9);
+    }
+    for (let i = 0; i <= 4000; i += 1) {
+      const z = zAt(i * 0.001);
+      expect(z, `at ${i * 0.001}`).toBeGreaterThanOrEqual(-90 - 1e-9);
+      expect(z, `at ${i * 0.001}`).toBeLessThanOrEqual(1e-9);
+    }
+    near(rootAt(1).x, 0.015, 1e-9);
+    near(rootAt(1).y, -0.04, 1e-9);
+  });
+
+  it('FIGURE-6.3: each channel uses its own keys: the root has 3 keys, the shoulder 7', () => {
+    const channels = Object.fromEntries(
+      (() => {
+        const out: [string, number][] = [];
+        for (const c of channelsOfWave()) {
+          out.push([c.name, c.keys.length]);
+        }
+        return out;
+      })(),
+    );
+    expect(channels).toEqual({ 'root.x': 3, 'root.y': 3, 'rightShoulder.z': 7 });
+  });
+});
+
+function channelsOfWave() {
+  return channelsOf(TEST_WAVE.keyframes as readonly Keyed[]);
+}

@@ -34,6 +34,74 @@ const posAt = (t: number, joint: J): Vec3 => worldAt(t)[joint].position;
 const SIDES = ['left', 'right'] as const;
 const PLANTED: J[] = ['leftAnkle', 'rightAnkle', 'leftToe', 'rightToe'];
 
+type Keyed = {
+  readonly time: number;
+  readonly rotations?: Record<string, Partial<Record<'x' | 'y' | 'z', number>>>;
+  readonly root?: Partial<Record<'x' | 'y' | 'z', number>>;
+};
+
+/** Every channel (root x, y, z and each joint's Euler angles) with the keys that name it. */
+function channelsOf(keyframes: readonly Keyed[]): { name: string; keys: ChannelKey[] }[] {
+  const out: { name: string; keys: ChannelKey[] }[] = [];
+  const add = (name: string, pick: (k: Keyed) => number | undefined) => {
+    const keys: ChannelKey[] = [];
+    for (const k of keyframes) {
+      const value = pick(k);
+      if (value !== undefined) {
+        keys.push({ time: k.time, value });
+      }
+    }
+    if (keys.length > 0) {
+      out.push({ name, keys });
+    }
+  };
+  for (const axis of ['x', 'y', 'z'] as const) {
+    add(`root.${axis}`, (k) => k.root?.[axis]);
+  }
+  const joints = new Set<string>();
+  for (const k of keyframes) {
+    for (const j of Object.keys(k.rotations ?? {})) {
+      joints.add(j);
+    }
+  }
+  for (const joint of joints) {
+    for (const axis of ['x', 'y', 'z'] as const) {
+      add(`${joint}.${axis}`, (k) => k.rotations?.[joint]?.[axis]);
+    }
+  }
+  return out;
+}
+
+/** Checks the range bound and the equal-keys rule at every 1 ms of every segment. */
+function boundViolations(keyframes: readonly Keyed[]): {
+  channels: number;
+  segments: number;
+  violations: string[];
+} {
+  const violations: string[] = [];
+  let segments = 0;
+  const all = channelsOf(keyframes);
+  for (const { name, keys } of all) {
+    for (let i = 0; i + 1 < keys.length; i += 1) {
+      const k0 = keys[i];
+      const k1 = keys[i + 1];
+      segments += 1;
+      const n = Math.round((k1.time - k0.time) / 0.001);
+      const lo = Math.min(k0.value, k1.value) - 1e-9;
+      const hi = Math.max(k0.value, k1.value) + 1e-9;
+      for (let j = 0; j <= n; j += 1) {
+        const t = j === n ? k1.time : k0.time + j * 0.001;
+        const f = interpolateChannel(keys, t);
+        const equalBroken = k0.value === k1.value && Math.abs(f - k0.value) > 1e-9;
+        if (!(f >= lo && f <= hi) || equalBroken) {
+          violations.push(`${name} ${k0.time}-${k1.time} at ${t}: ${f}`);
+        }
+      }
+    }
+  }
+  return { channels: all.length, segments, violations };
+}
+
 describe('Wuji to Qi Shi: the data', () => {
   it('FIGURE-8.1: the phase times are ordered, on the 0.01 s grid, and end with the movement', () => {
     expect(PHASES.start).toBe(0);
@@ -375,5 +443,62 @@ describe('Wuji to Qi Shi: the phases', () => {
   it('FIGURE-8.1: the movement holds its first pose before the start and its last after the end', () => {
     expect(evaluate(WUJI_QISHI, SKELETON, D + 1)).toEqual(evaluate(WUJI_QISHI, SKELETON, D));
     expect(evaluate(WUJI_QISHI, SKELETON, -1)).toEqual(evaluate(WUJI_QISHI, SKELETON, 0));
+  });
+});
+
+describe('Wuji to Qi Shi: no overshoot', () => {
+  const shoulderX = (i: number) => FINE[i].pose.rotations.leftShoulder?.x ?? Number.NaN;
+  const indexOf = (t: number) => Math.round(t * 1000);
+
+  it('FIGURE-6.3: no channel of Wuji to Qi Shi leaves the range of its two keys at any 1 ms sample', () => {
+    const result = boundViolations(WUJI_QISHI.keyframes as readonly Keyed[]);
+    expect(result.channels).toBe(15);
+    expect(result.segments).toBe(60);
+    expect(result.violations.slice(0, 5)).toEqual([]);
+  });
+
+  it('FIGURE-6.3: Wuji to Qi Shi: the left shoulder stays at or below 0 from 0 to 2 s', () => {
+    expect(FINE.length).toBe(12001);
+    let count = 0;
+    for (let i = 0; i <= 2000; i += 1) {
+      expect(shoulderX(i), `at ${FINE[i].t}`).toBeLessThanOrEqual(0);
+      count += 1;
+    }
+    expect(count).toBe(2001);
+  });
+
+  it('FIGURE-6.3: Wuji to Qi Shi: the left shoulder is most negative at 6 s', () => {
+    expect(Math.abs(shoulderX(indexOf(6)) - -80)).toBeLessThanOrEqual(1e-9);
+    for (let i = 0; i < FINE.length; i += 1) {
+      expect(shoulderX(i), `at ${FINE[i].t}`).toBeGreaterThanOrEqual(-80 - 1e-9);
+    }
+    expect(shoulderX(indexOf(6) - 1)).toBeGreaterThan(-80 + 1e-6);
+    expect(shoulderX(indexOf(6) + 1)).toBeGreaterThan(-80 + 1e-6);
+  });
+
+  it('FIGURE-6.3: Wuji to Qi Shi: the left shoulder holds still from 10 to 12 s', () => {
+    const x10 = shoulderX(indexOf(10));
+    expect(Math.abs(x10 - -40)).toBeLessThanOrEqual(1e-9);
+    let count = 0;
+    for (let i = indexOf(10); i <= indexOf(12); i += 1) {
+      expect(Math.abs(shoulderX(i) - x10), `at ${FINE[i].t}`).toBeLessThanOrEqual(1e-9);
+      count += 1;
+    }
+    expect(count).toBe(2001);
+    for (let i = indexOf(10); i <= indexOf(12); i += 1) {
+      expect(Math.abs(FINE[i].pose.root.y - -0.07), `at ${FINE[i].t}`).toBeLessThanOrEqual(1e-9);
+    }
+  });
+
+  it('FIGURE-6.3: Wuji to Qi Shi: the pelvis does not rise above -0.02 m from 2 to 6 s', () => {
+    let count = 0;
+    for (let i = indexOf(2); i <= indexOf(6); i += 1) {
+      expect(Math.abs(FINE[i].pose.root.y - -0.02), `at ${FINE[i].t}`).toBeLessThanOrEqual(1e-9);
+      count += 1;
+    }
+    expect(count).toBe(4001);
+    for (let i = 0; i <= indexOf(2); i += 1) {
+      expect(Math.abs(FINE[i].pose.root.y - -0.02), `at ${FINE[i].t}`).toBeLessThanOrEqual(1e-9);
+    }
   });
 });

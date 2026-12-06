@@ -1,0 +1,15 @@
+$ npm test
+
+> shifu@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/repo/shifu/app
+
+
+ Test Files  14 passed (14)
+      Tests  237 passed (237)
+   Start at  09:38:26
+   Duration  1.96s (tests 54%, import 34%, worker 7%, transform 4%)
+
+exit 0

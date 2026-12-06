@@ -1,18 +1,11 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
-import { forwardKinematics } from '../skeleton/skeleton';
-import type { Skeleton, StickPlusJointName } from '../skeleton/types';
 import { TEST_WAVE } from '../movements/test-wave';
-import {
-  deepFreeze,
-  distance,
-  kneeFlexionDeg,
-  restPositions,
-  sampleTimes,
-} from '../testing/helpers';
+import { forwardKinematics } from '../skeleton/skeleton';
+import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
+import type { Skeleton, StickPlusJointName } from '../skeleton/types';
+import { deepFreeze, distance, kneeFlexionDeg, restPositions } from '../testing/helpers';
 import { evaluate } from './evaluate';
-import { interpolateChannel } from './interpolate';
 import { createPlayback } from './playback';
 import type { Movement } from './types';
 
@@ -30,40 +23,6 @@ const shoulderMovement = (duration: number, keys: readonly [number, number][]): 
 });
 
 describe('evaluate: clamping', () => {
-  it('FIGURE-5.1: an overshoot between two keys at the limit is clamped at every 10 ms sample', () => {
-    const { max } = SHOULDER_Z;
-    const keys: [number, number][] = [
-      [0, 0],
-      [0.5, max],
-      [0.6, max],
-      [1.1, 0],
-    ];
-    const movement = shoulderMovement(1.1, keys);
-    // The raw Catmull-Rom curve rises above the limit between the two keys at the limit.
-    const raw = interpolateChannel(
-      keys.map(([time, value]) => ({ time, value })),
-      0.55,
-    );
-    expect(raw).toBeGreaterThan(max + 0.01 * max);
-    expect(
-      Math.abs((evaluate(movement, SKELETON, 0.55).rotations.leftShoulder?.z ?? NaN) - max),
-    ).toBeLessThanOrEqual(1e-9);
-
-    const times = sampleTimes(1.1, 0.01);
-    expect(times.length).toBe(111);
-    for (const t of times) {
-      const pose = evaluate(movement, SKELETON, t);
-      for (const joint of SKELETON.joints) {
-        const e = pose.rotations[joint.name];
-        for (const axis of ['x', 'y', 'z'] as const) {
-          const range = joint.limits[axis];
-          expect(e?.[axis] ?? NaN).toBeGreaterThanOrEqual(range.min - 1e-9);
-          expect(e?.[axis] ?? NaN).toBeLessThanOrEqual(range.max + 1e-9);
-        }
-      }
-    }
-  });
-
   it('FIGURE-5.1: a key 40 degrees past the limit evaluates to the limit', () => {
     const movement = shoulderMovement(2, [
       [0, 0],
