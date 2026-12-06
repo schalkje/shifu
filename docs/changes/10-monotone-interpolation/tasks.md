@@ -75,7 +75,7 @@ overshoot.
 - **Complexity:** medium
 - **Owns:** `app/src/animation/interpolate.test.ts`, `app/src/animation/evaluate.test.ts`, `app/src/movements/wuji-qishi.test.ts`, `app/src/movements/test-wave.test.ts`
 - **Covers:** FIGURE-5.1, FIGURE-6.1, FIGURE-6.3, FIGURE-13.1
-- **Status:** todo
+- **Status:** done
 
 Write the cases of `test-design.md`. Replace the Catmull-Rom tangent test in
 `interpolate.test.ts`, add the FIGURE-6.3 cases there and in both movement
