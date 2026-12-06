@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import { interpolateChannel } from './interpolate';
 import type { ChannelKey } from './types';
 
@@ -202,16 +203,17 @@ describe('interpolateChannel: no overshoot', () => {
   });
 
   it('FIGURE-6.3: two equal keys at a joint limit stay exactly at the limit between them', () => {
-    // The leftShoulder.z maximum in stickplus.ts.
-    const max = 180;
+    // The leftShoulder.z maximum of the Stick+ skeleton.
+    const max = STICK_PLUS_SKELETON.joints.find((j) => j.name === 'leftShoulder')?.limits.z
+      .max as number;
     const k = keys([0, 0], [0.5, max], [0.6, max], [1.1, 0]);
     expect(checkRange(k)).toBe(3);
     for (let i = 0; i <= 100; i += 1) {
       near(interpolateChannel(k, 0.5 + i * 0.001), max, 1e-9);
     }
     near(interpolateChannel(k, 0.55), max, 1e-9);
-    near(interpolateChannel(k, 0.25), 90, 1e-9);
-    near(interpolateChannel(k, 0.85), 90, 1e-9);
+    near(interpolateChannel(k, 0.25), max / 2, 1e-9);
+    near(interpolateChannel(k, 0.85), max / 2, 1e-9);
   });
 
   it('FIGURE-6.3: random channels stay within their two keys at every 1 ms', () => {

@@ -110,7 +110,7 @@ the index row.
 - **Complexity:** medium
 - **Owns:** `docs/changes/10-monotone-interpolation/evidence/`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 From a clean `npm ci` in `app/`, run `npm run build`, `npm run lint`,
 `npm test`, `npm run test:e2e` and `scripts/trace.sh`, and save the output to

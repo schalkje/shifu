@@ -1,7 +1,8 @@
 /**
  * The Wuji to Qi Shi movement: the opening of the form, as data (FIGURE-7,
  * FIGURE-8; decisions 3 and 4 of `docs/changes/5-stick-plus-figure/design.md`;
- * the interpolation is ADR 0009, `docs/adr/0009-monotone-keyframe-interpolation.md`).
+ * the tangents are ADR 0009's, `docs/adr/0009-monotone-keyframe-interpolation.md`,
+ * which replaces that part of decision 3).
  *
  * It runs 12 s at speed 1 in four phases:
  * 1. Wuji (0 to 2 s): standing, soft knees, the arms hanging relaxed.
