@@ -49,7 +49,7 @@ Linting and formatting use Biome, decided in [ADR 0007](../docs/adr/0007-lint-an
 
 ## Working in a worktree
 
-Parallel sessions each work in their own git worktree (see "Parallel sessions and worktrees" in [`CLAUDE.md`](../CLAUDE.md)). A new worktree has no `node_modules`: run `npm ci` in its `app/` first. Only one e2e run can use port 5199 at a time, so while another worktree runs the e2e tests, run yours on another free port, for example `SHIFU_E2E_PORT=5200 npm run test:e2e` (in PowerShell: `$env:SHIFU_E2E_PORT = '5200'; npm run test:e2e`).
+Parallel sessions each work in their own git worktree (see "Parallel sessions and worktrees" in [`CLAUDE.md`](../CLAUDE.md)). A new worktree has no `node_modules`: run `npm ci` in its `app/` first. Lint, build and unit tests can run in several worktrees at once. Run the e2e suite in one worktree at a time: two suites at once compete for the CPU, and the real-time playback and camera tests then fail (#14). When port 5199 is taken, for example by another worktree's dev server, run the suite on another free port: `SHIFU_E2E_PORT=5200 npm run test:e2e` (in PowerShell: `$env:SHIFU_E2E_PORT = '5200'; npm run test:e2e`).
 
 ## Continuous integration
 

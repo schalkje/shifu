@@ -117,9 +117,11 @@ worktree, so no session switches branches under another.
 - After merge, remove the worktree (`git worktree remove <path>`) and delete
   its branch with `git branch -D`, but only once the branch tip equals the
   merged pull request's `headRefOid`.
-- Each worktree runs its own `npm ci` in `app/`. Two worktrees running the e2e
-  tests at once need different ports: set `SHIFU_E2E_PORT` in one
-  (`app/README.md`).
+- Each worktree runs its own `npm ci` in `app/`. Lint, build and unit tests
+  can run in several worktrees at once. Run the e2e suite in one worktree at
+  a time: its real-time playback tests fail when two suites compete for the
+  CPU. `SHIFU_E2E_PORT` moves a run off port 5199, for example while another
+  worktree's dev server holds it (`app/README.md`).
 
 ## Lessons for Gimli
 
