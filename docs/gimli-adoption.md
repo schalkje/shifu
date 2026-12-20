@@ -19,11 +19,15 @@ setup wrote, and what Shifu keeps of its own. The decision is
 ## Installed at project scope
 
 The settings file is committed, so every clone knows the marketplace and the
-plugin. Each clone installs the plugin once:
+plugin. A project-scope install is recorded for the folder it runs in, and
+each worktree under `.claude/worktrees/` is a folder of its own, so the
+install runs once in the main checkout and once in each new worktree:
 
 ```sh
 claude plugin install gimli@gimli --scope project
 ```
+
+Without it, a session in that folder has no `/gimli:*` skills.
 
 Gimli's [installing guide](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/installing.md)
 has the full steps.

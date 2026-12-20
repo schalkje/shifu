@@ -22,7 +22,9 @@ run its unit and e2e tests, are in [`app/README.md`](app/README.md).
 
 ## Setting up a clone for the lifecycle
 
-In a new clone, install the plugin at project scope:
+In a new clone, and in each new worktree (`CLAUDE.md`, Parallel sessions and
+worktrees), install the plugin at project scope; the install is recorded for
+the folder it runs in:
 
 ```sh
 claude plugin install gimli@gimli --scope project
