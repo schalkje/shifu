@@ -149,13 +149,17 @@ worktree, so no session switches branches under another.
 - One issue, one worktree, at `.claude/worktrees/<short-description>`, on the
   branch `<type>/<short-description>` from `origin/main`:
   `git fetch origin`, then
-  `git worktree add .claude/worktrees/<d> -b <type>/<d> origin/main`, then
-  enter it (Claude Code's worktree tool with `path`). Plan with a change
+  `git worktree add --no-track -b <type>/<d> .claude/worktrees/<d> origin/main`,
+  then enter it (Claude Code's worktree tool with `path`) and run
+  `claude plugin install gimli@gimli --scope project` in it, since a
+  project-scope install is recorded per folder. `--no-track` leaves the branch
+  without an upstream until its first `git push -u`, as the `/gimli:*`
+  skills' own worktree step does. Plan with a change
   folder, Build, and fixes during Test and Review all happen inside it.
   `.gitignore` ignores `.claude/worktrees/`.
 - Never `git checkout` or `git switch` in the checkout a session started in.
-  `/gimli:plan` and `/gimli:build` still create their branch with
-  `git checkout`: create and enter the worktree first, and they then work in it.
+  The `/gimli:*` stage skills find or add the change's worktree themselves,
+  the same way, and work in it.
 - Update `main` without a checkout: `git fetch origin main:main`.
 - Take a commit SHA from the pull request
   (`gh pr view <pr> --json headRefOid`) or from the worktree's own `HEAD`,
