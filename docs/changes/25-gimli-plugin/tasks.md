@@ -78,7 +78,7 @@ Shifu needs, and record what was replaced.
 - **Complexity:** low
 - **Owns:** `docs/adr/0010-run-the-lifecycle-from-the-gimli-plugin.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 ### T7: Check links, the app and the pinned trace
 
