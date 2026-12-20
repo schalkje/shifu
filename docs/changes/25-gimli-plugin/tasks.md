@@ -33,7 +33,7 @@ project scope. Save `claude plugin list` output for AC1.
 - **Depends on:** T1
 - **Kind:** implement
 - **Complexity:** medium
-- **Owns:** `.github/`, `.gitignore`, the Gimli block of `CLAUDE.md`
+- **Owns:** `.github/`, `.gitignore`, `CLAUDE.md`
 - **Covers:** none
 - **Status:** todo
 
@@ -56,7 +56,7 @@ Shifu needs, and record what was replaced.
 - **Depends on:** T2
 - **Kind:** docs
 - **Complexity:** low
-- **Owns:** the documents listed under "Remove the copies" in design.md
+- **Owns:** `docs/lifecycle.md`, `docs/risk-assessment.md`, `docs/ai-review.md`, `docs/repository-settings.md`, `docs/documentation-model.md`, `docs/architecture/agents.md`, `docs/changes/_template/`, `docs/specs/_template/`, `docs/adr/template.md`
 - **Covers:** none
 - **Status:** todo
 
