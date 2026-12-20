@@ -44,6 +44,7 @@ Run all commands from `app/`.
 | `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
 | `npm run format` | Formats the code with Biome, writing the changes. |
+| `npm run check` | Runs `npm run lint`, `npm run format:check`, `npm run build` and `npm test`, in that order, and stops at the first that fails, with its non-zero exit code: the checks to run before pushing. It leaves out the Playwright browser install and the e2e suite (`npm run test:e2e`), which stay separate. |
 
 Linting and formatting use Biome, decided in [ADR 0007](../docs/adr/0007-lint-and-format-with-biome.md). Its configuration is in `biome.json`. Markdown files are not formatted.
 
