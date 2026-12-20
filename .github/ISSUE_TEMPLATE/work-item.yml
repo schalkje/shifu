@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        This issue starts the Gimli development lifecycle (see `docs/lifecycle.md`).
+        This issue starts the Gimli development lifecycle (see [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/main/docs/lifecycle.md)).
         Fill in what you know. Gimli will help refine the rest.
 
   - type: textarea
