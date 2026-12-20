@@ -68,7 +68,7 @@ Shifu needs, and record what was replaced.
 - **Complexity:** medium
 - **Owns:** `CLAUDE.md`, `README.md`, `docs/gimli-adoption.md`, `docs/architecture/README.md`, `docs/specs/README.md`, `docs/adr/README.md`, `docs/changes/README.md`, `docs/workflow-dependencies.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 ### T6: Write ADR 0010
 
