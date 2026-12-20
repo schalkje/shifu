@@ -17,8 +17,12 @@ When to write an ADR, its format, numbering and statuses are Gimli's: see
 Start a new ADR from
 [Gimli's template](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/adr/template.md).
 
-Shifu's ADRs start at 0006. Numbers 0001 to 0005 are Gimli's ADRs, which
-Gimli's documents cite, so "ADR 0001" always means one decision.
+Shifu's ADRs start at 0006. Gimli numbers its own ADRs in the same way, and
+from 0006 on the two sets share numbers: Gimli's lifecycle and skills, which
+Shifu now follows from the plugin, cite Gimli's ADRs 0006 to 0011, while
+Shifu's 0006 to 0010 are other decisions. So an ADR number in a Gimli document
+means Gimli's ADR, and Shifu's documents write Gimli's as "Gimli's ADR NNNN"
+with a link to Gimli's repository.
 
 ## Index
 
