@@ -75,10 +75,9 @@ The test commands `/gimli:test` runs, from the repository root. Each runs
 the app's npm scripts in `app/` (details in [`app/README.md`](app/README.md)):
 
 - `npm --prefix app ci`: installs the dependencies from the lockfile.
-- `npm --prefix app run lint`: Biome lint, warnings as errors.
-- `npm --prefix app run format:check`: Biome formatting check.
-- `npm --prefix app run build`: type check, then the production build.
-- `npm --prefix app test`: the unit tests.
+- `npm --prefix app run check`: Biome lint, the Biome formatting check, the
+  type check and production build, and the unit tests, stopping at the first
+  that fails.
 - `npm --prefix app exec -- playwright install chromium`: the browser the
   end-to-end tests drive.
 - `npm --prefix app run test:e2e`: the end-to-end tests.
