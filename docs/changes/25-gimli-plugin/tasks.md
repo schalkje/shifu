@@ -88,7 +88,7 @@ Shifu needs, and record what was replaced.
 - **Complexity:** low
 - **Owns:** none
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Grep for every removed path. Run the app's lint, build and unit tests, and
 the pinned `trace.sh` on `docs/specs`.

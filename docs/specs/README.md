@@ -17,7 +17,7 @@ Gimli's: see
 Start a new spec from its template,
 [`_template/spec.md`](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/specs/_template/spec.md),
 in a folder `docs/specs/<capability>/`. A change with a change folder states
-what it does to a spec in a [spec delta](../changes/README.md#spec-deltas).
+what it does to a spec in a [spec delta](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/changes/README.md#spec-deltas).
 
 Shifu's capability prefixes must not be Gimli's `STAGE`, `ROUTE` or `TRACE`,
 or any other prefix in Gimli's specs.
