@@ -21,7 +21,7 @@ its status in the commit that completes it. The format is in
 - **Complexity:** low
 - **Owns:** `.claude/settings.json`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Remove the local `gimli` marketplace from the owner's config, then in the
 worktree add `schalkje/Gimli#v0.2.0` and install `gimli@gimli`, both at
