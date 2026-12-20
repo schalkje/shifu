@@ -129,3 +129,4 @@ ADDED, MODIFIED and REMOVED.
 | [4-app-ci](4-app-ci/design.md) | [#4](https://github.com/schalkje/shifu/issues/4) |
 | [5-stick-plus-figure](5-stick-plus-figure/design.md) | [#5](https://github.com/schalkje/shifu/issues/5) |
 | [10-monotone-interpolation](10-monotone-interpolation/design.md) | [#10](https://github.com/schalkje/shifu/issues/10) |
+| [25-gimli-plugin](25-gimli-plugin/design.md) | [#25](https://github.com/schalkje/shifu/issues/25) |
