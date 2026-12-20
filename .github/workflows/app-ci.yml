@@ -9,8 +9,9 @@
 # These are the same npm scripts that run locally; see app/README.md.
 #
 # This is not a required check: the protect-main ruleset is unchanged (see
-# docs/repository-settings.md). The job uses no secrets, and its GITHUB_TOKEN
-# is read-only. A newer run on the same ref cancels the one it supersedes.
+# Gimli's docs/repository-settings.md). The job uses no secrets, and its
+# GITHUB_TOKEN is read-only. A newer run on the same ref cancels the one it
+# supersedes.
 #
 # The actions are pinned to commit SHAs, each with its version in a trailing
 # comment. How to update the pins: docs/workflow-dependencies.md.
