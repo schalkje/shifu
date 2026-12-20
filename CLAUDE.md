@@ -71,19 +71,21 @@ up with `/gimli:setup` and update to a new release is in
 
 ## Testing
 
-`/gimli:test` runs the app's checks. In `app/` (details in
-[`app/README.md`](app/README.md)):
+The test commands `/gimli:test` runs, from the repository root. Each runs
+the app's npm scripts in `app/` (details in [`app/README.md`](app/README.md)):
 
-1. `npm ci`
-2. `npm run lint`
-3. `npm run format:check`
-4. `npm run build` (type check, then build)
-5. `npm test` (unit tests)
-6. `npx playwright install chromium` once, then `npm run test:e2e`
+- `npm --prefix app ci`: installs the dependencies from the lockfile.
+- `npm --prefix app run lint`: Biome lint, warnings as errors.
+- `npm --prefix app run format:check`: Biome formatting check.
+- `npm --prefix app run build`: type check, then the production build.
+- `npm --prefix app test`: the unit tests.
+- `npm --prefix app exec -- playwright install chromium`: the browser the
+  end-to-end tests drive.
+- `npm --prefix app run test:e2e`: the end-to-end tests.
 
 Run the e2e suite in one worktree at a time, and set `SHIFU_E2E_PORT` to move
 it off port 5199 (see Parallel sessions and worktrees below). In CI, the
-workflow `App CI` (`.github/workflows/app-ci.yml`) runs the same commands. The
+workflow `App CI` (`.github/workflows/app-ci.yml`) runs the same scripts. The
 workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh`; Shifu has no
 `scripts/tests`, so it passes with a notice.
 
