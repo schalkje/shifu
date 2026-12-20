@@ -113,7 +113,12 @@ Changes are reviewed against these. Each links to where it is defined.
 - **Every scenario is tested, evidenced or marked not yet.** Gimli's
   `trace.sh` fails on a scenario that is none of these
   ([traceability spec](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/specs/traceability/spec.md),
-  [ADR 0005](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/adr/0005-traceability.md)).
+  [Gimli's ADR 0005](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/adr/0005-traceability.md)).
+  CI does not run it on Shifu's specs yet: the `CI` workflow traces only when
+  `scripts/tests/` exists, and Shifu has none, so it passes with a notice
+  ([`gimli-adoption.md`](../gimli-adoption.md)). Until then a change that
+  touches `docs/specs/` runs the pinned `trace.sh` on `docs/specs` itself and
+  records the result in its Test evidence.
 - **Pinned dependencies.** Workflow actions are pinned, and the Gimli plugin
   is pinned to a release. The exception is the `code-review@gimli` plugin the
   AI review workflow loads, which follows Gimli's default branch. Shifu's own
