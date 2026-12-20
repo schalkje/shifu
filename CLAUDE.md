@@ -41,6 +41,23 @@ recorded in `docs/gimli-adoption.md`.
   go on the issue as a `## Plan` comment, which for a large change links to its
   change folder in `docs/changes/`; test evidence goes in the pull request body.
 
+## Testing
+
+The test commands `/gimli:test` runs, from the repository root. Each runs
+the app's npm scripts in `app/` (details in [`app/README.md`](app/README.md)):
+
+- `npm --prefix app ci`: installs the dependencies from the lockfile.
+- `npm --prefix app run check`: Biome lint, the Biome formatting check, the
+  type check and production build, and the unit tests, stopping at the first
+  that fails.
+- `npm --prefix app exec -- playwright install chromium`: the browser the
+  end-to-end tests drive.
+- `npm --prefix app run test:e2e`: the end-to-end tests.
+
+Run the e2e suite in one worktree at a time, and set `SHIFU_E2E_PORT` to move
+it off port 5199 (see Parallel sessions and worktrees below). In CI, the
+workflow `App CI` (`.github/workflows/app-ci.yml`) runs the same scripts.
+
 ## Repository layout
 
 - `README.md`: what Shifu is, and the documentation map.
