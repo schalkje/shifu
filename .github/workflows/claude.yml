@@ -1,21 +1,29 @@
 # Responds to @claude in issue and pull request comments and reviews, so a
-# reviewer can ask for an explanation or a fix. On a pull request, a requested
-# fix is committed to that pull request's branch; on an issue, the action puts
-# it on a new claude/ branch. By default the action does not merge, approve,
-# or push to main. The protect-main ruleset (docs/repository-settings.md)
-# stops the Claude app's token from pushing to main; nothing stops it from
-# merging, so that remains a default, not a rule. Commits made here count
-# toward the review rule in docs/lifecycle.md, Review.
+# reviewer can ask for an explanation or a fix. Written by Gimli's setup
+# (/gimli:setup); a later run of setup overwrites edits to this file.
+#
+# On a pull request, a requested fix is committed to that pull request's
+# branch; on an issue, the action puts it on a new claude/ branch. By default
+# the action does not merge, approve, or push to main. The protect-main
+# ruleset, when setup applied it, stops the Claude app's token from pushing to
+# main; nothing stops it from merging, so that remains a default, not a rule.
+# Commits made here count toward the review rule of the Gimli lifecycle,
+# Review.
 #
 # Two gates decide who can trigger it. The job's if: starts it only when the
 # comment or review author's association is OWNER, MEMBER or COLLABORATOR, so
-# a mention from anyone else on this public repository starts no job and
-# cannot displace a waiting request in the concurrency group. The action then
-# acts only for users with write access (this workflow does not set
-# allowed_non_write_users), which also refuses a read-only collaborator.
+# a mention from anyone else starts no job and cannot displace a waiting
+# request in the concurrency group. The action then acts only for users with
+# write access (this workflow does not set allowed_non_write_users), which
+# also refuses a read-only collaborator.
 #
 # Claude reads the whole thread, including text written by people who cannot
 # trigger it. Check whose text is in the thread before writing the mention.
+#
+# Needs the Claude GitHub App installed on the repository and the secret
+# CLAUDE_CODE_OAUTH_TOKEN. The actions are pinned to commit SHAs, the same
+# ones Gimli's own workflows use; setup updates them with the rest of this
+# file.
 
 name: Claude Code
 

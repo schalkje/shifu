@@ -35,7 +35,7 @@ project scope. Save `claude plugin list` output for AC1.
 - **Complexity:** medium
 - **Owns:** `.github/`, `.gitignore`, `CLAUDE.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Run setup without `--ruleset`, read `git diff`, keep `app-ci.yml` and anything
 Shifu needs, and record what was replaced.
