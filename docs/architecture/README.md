@@ -115,9 +115,11 @@ Changes are reviewed against these. Each links to where it is defined.
   ([traceability spec](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/specs/traceability/spec.md),
   [ADR 0005](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/adr/0005-traceability.md)).
 - **Pinned dependencies.** Workflow actions are pinned, and the Gimli plugin
-  is pinned to a release. Shifu's own pins, those of `app-ci.yml`, are in
-  [`workflow-dependencies.md`](../workflow-dependencies.md); the review plugin
-  and the other workflows are Gimli's
+  is pinned to a release. The exception is the `code-review@gimli` plugin the
+  AI review workflow loads, which follows Gimli's default branch. Shifu's own
+  pins, those of `app-ci.yml`, and that exception are in
+  [`workflow-dependencies.md`](../workflow-dependencies.md); the other
+  workflows are Gimli's
   ([ADR 0010](../adr/0010-run-the-lifecycle-from-the-gimli-plugin.md)).
 
 ## Where the documents in docs/ fit

@@ -15,6 +15,15 @@ written by Gimli's setup, pinned by Gimli, and updated by
 they pin and load, including what the AI review loads and may post, is in
 [Gimli's workflow dependencies](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/workflow-dependencies.md).
 
+One of them is not pinned. The AI review, `claude-code-review.yml`, installs
+the `code-review@gimli` plugin from Gimli's marketplace at Gimli's default
+branch, not at the release in `.claude/settings.json`
+([Gimli's installing guide](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/installing.md#what-the-target-workflows-do),
+[ADR 0010](adr/0010-run-the-lifecycle-from-the-gimli-plugin.md#consequences)).
+A change to that plugin in Gimli therefore changes how Shifu's pull requests
+are reviewed, with the review's token, without a pull request here. Setup owns
+the workflow, so pinning it is a change to Gimli, not to this file.
+
 ## What is pinned
 
 | Dependency | Where | Pinned to |
