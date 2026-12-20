@@ -58,7 +58,7 @@ Shifu needs, and record what was replaced.
 - **Complexity:** low
 - **Owns:** `docs/lifecycle.md`, `docs/risk-assessment.md`, `docs/ai-review.md`, `docs/repository-settings.md`, `docs/documentation-model.md`, `docs/architecture/agents.md`, `docs/changes/_template/`, `docs/specs/_template/`, `docs/adr/template.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 ### T5: Rewrite CLAUDE.md, README.md and Shifu's indexes
 
