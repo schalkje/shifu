@@ -48,7 +48,7 @@ Shifu needs, and record what was replaced.
 - **Complexity:** low
 - **Owns:** `.claude/skills/`, `.claude/agents/`, `scripts/`, `.claude-plugin/`, `vendor/claude-plugins/`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 ### T4: Remove the copied process documents
 
