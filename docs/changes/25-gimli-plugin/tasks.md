@@ -101,8 +101,14 @@ the pinned `trace.sh` on `docs/specs`.
 - **Complexity:** medium
 - **Owns:** none
 - **Covers:** none
-- **Status:** todo
+- **Status:** deferred
 
 File a small `risk:low` Shifu issue and take it from `/gimli:refine` to
 `/gimli:merge` and the interactive `/gimli:retro` on the installed plugin. It
 merges before #25. Record its links for AC3 and AC5.
+
+Deferred from Build: the pilot needs an interactive session started by the
+owner in this change's worktree on the installed v0.2.0 plugin (this Build
+session loads Gimli from a checkout), a full run of another issue, and the
+owner's confirmation of the retro's lessons. It runs during Test, before
+Evidence, and its links are recorded for AC3 and AC5.
