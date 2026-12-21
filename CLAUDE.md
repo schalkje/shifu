@@ -160,7 +160,15 @@ worktree, so no session switches branches under another.
 - Never `git checkout` or `git switch` in the checkout a session started in.
   The `/gimli:*` stage skills find or add the change's worktree themselves,
   the same way, and work in it.
-- Update `main` without a checkout: `git fetch origin main:main`.
+- To branch from or compare with `main`, `git fetch origin` and `origin/main`
+  are enough; the worktree command above already branches from `origin/main`.
+  To update local `main` itself, which the main checkout keeps checked out,
+  run `git -C <main checkout> pull --ff-only` from any worktree, where
+  `<main checkout>` is the first path `git worktree list` prints. Do this only
+  when that checkout's working tree is clean and no other session works in
+  it: it fast-forwards `main` and updates that checkout's files, and switches
+  no branch. `git fetch origin main:main` does not work here: git refuses it
+  while any checkout has `main` checked out.
 - Take a commit SHA from the pull request
   (`gh pr view <pr> --json headRefOid`) or from the worktree's own `HEAD`,
   never from another checkout.
