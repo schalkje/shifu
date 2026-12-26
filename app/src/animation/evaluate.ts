@@ -1,6 +1,8 @@
 /**
  * Evaluating a movement into a pose (decisions 3 and 4 of
  * `docs/changes/5-stick-plus-figure/design.md`; FIGURE-6, 7, 11 and 13).
+ * `blend.ts` uses the constraint step too (decision 4 of
+ * `docs/changes/20-guided-session/design.md`).
  *
  * Units follow `skeleton/types.ts`: metres and degrees, y up, the figure
  * facing +z; time in seconds. The engine works for any skeleton and any
@@ -23,7 +25,14 @@ import type {
   WorldTransforms,
 } from '../skeleton/types';
 import { interpolateChannel } from './interpolate';
-import type { ChannelKey, EvaluateFn, Keyframe, Movement, PlantConstraint } from './types';
+import type {
+  ChannelKey,
+  EvaluateFn,
+  Keyframe,
+  Movement,
+  PlantConstraint,
+  SolveConstraintsFn,
+} from './types';
 
 /** The keys of one channel: the keyframes that key it, in keyframe order. */
 function channelKeys<J extends string>(
@@ -104,11 +113,35 @@ function applyPlant<J extends string>(
 }
 
 /**
+ * Solves each of the movement's `plant` constraints on `pose`, in order (see
+ * `SolveConstraintsFn` in `types.ts`).
+ */
+export const solveConstraints: SolveConstraintsFn = <J extends string>(
+  movement: Movement<J>,
+  skeleton: Skeleton<J>,
+  pose: Pose<J>,
+): Pose<J> => {
+  // The rest pose's world transforms, computed once and only if a constraint needs them.
+  let rest: WorldTransforms<J> | undefined;
+  const restWorld = (): WorldTransforms<J> => {
+    rest ??= forwardKinematics(skeleton, { root: ZERO_VEC3, rotations: REST_ROTATIONS });
+    return rest;
+  };
+  let solved = pose;
+  for (const constraint of movement.constraints ?? []) {
+    if (constraint.type === 'plant') {
+      solved = applyPlant(skeleton, solved, constraint, restWorld);
+    }
+  }
+  return solved;
+};
+
+/**
  * The pose of `movement` at `t` seconds on `skeleton` (see `EvaluateFn` in
  * `types.ts`). `t` is clamped to `[0, duration]` (`NaN` counts as 0). Each
  * channel is interpolated (`interpolateChannel`), the angles are clamped to
  * the joint limits (`clampToLimits`), then each `plant` constraint is solved
- * in order (`solveTwoBoneIk`); the solved angles are not clamped again.
+ * in order (`solveConstraints`); the solved angles are not clamped again.
  *
  * Every joint of the skeleton is present in the result. Channels that name a
  * joint the skeleton lacks are ignored. The result depends only on the
@@ -120,18 +153,6 @@ export const evaluate: EvaluateFn = <J extends string>(
   t: number,
 ): Pose<J> => {
   const time = clampTime(t, movement.duration);
-  let pose = clampToLimits(skeleton, interpolatePose(movement, skeleton, time));
-
-  // The rest pose's world transforms, computed once and only if a constraint needs them.
-  let rest: WorldTransforms<J> | undefined;
-  const restWorld = (): WorldTransforms<J> => {
-    rest ??= forwardKinematics(skeleton, { root: ZERO_VEC3, rotations: REST_ROTATIONS });
-    return rest;
-  };
-  for (const constraint of movement.constraints ?? []) {
-    if (constraint.type === 'plant') {
-      pose = applyPlant(skeleton, pose, constraint, restWorld);
-    }
-  }
-  return pose;
+  const pose = clampToLimits(skeleton, interpolatePose(movement, skeleton, time));
+  return solveConstraints(movement, skeleton, pose);
 };

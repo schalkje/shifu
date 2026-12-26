@@ -52,7 +52,7 @@ fields. Trial break: replacing the blend by a cut makes LESSON-4.2 fail.
 - **Complexity:** medium
 - **Owns:** `app/src/animation/blend.ts`, `app/src/animation/evaluate.ts`, `app/src/animation/types.ts`
 - **Covers:** FIGURE-16.1, FIGURE-16.2
-- **Status:** todo
+- **Status:** done
 
 Add `blendPoses` and `posesDiffer` as decisions 4 and 6 say. Move the
 constraint step of `evaluate` into a function both use, without changing what
