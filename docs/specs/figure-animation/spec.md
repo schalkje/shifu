@@ -207,9 +207,10 @@ The app SHALL include a movement from Wuji to Qi Shi in four phases:
 
 ### Requirement FIGURE-9: Playback controls
 
-The app SHALL let the user play, pause, resume and restart the movement. It
-SHALL offer speeds of 0.25x, 0.5x, 1x and 2x and a scrubbable timeline. The
-shown pose always matches the playback time.
+The app SHALL have a movement player, at the address `/?player`, that lets
+the user play, pause, resume and restart the movement. It SHALL offer speeds
+of 0.25x, 0.5x, 1x and 2x and a scrubbable timeline. The shown pose always
+matches the playback time.
 
 #### Scenario FIGURE-9.1: Play advances time
 
@@ -331,21 +332,22 @@ no movement-specific behaviour.
 
 ### Requirement FIGURE-14: Rendering-independent model
 
-The math, skeleton, animation and movement layers SHALL import neither
-Three.js nor DOM APIs.
+The math, skeleton, animation, movement and lesson layers SHALL import neither
+React, Three.js nor DOM APIs.
 
 #### Scenario FIGURE-14.1: Layers stay pure
 
-- **WHEN** the sources under `app/src/math/`, `app/src/skeleton/`, `app/src/animation/` and `app/src/movements/` are checked
-- **THEN** none imports `three` or uses `window`, `document` or `HTMLElement`
+- **WHEN** the sources under `app/src/math/`, `app/src/skeleton/`, `app/src/animation/`, `app/src/movements/` and `app/src/lessons/` are checked
+- **THEN** none imports `react` or `three` or uses `window`, `document` or `HTMLElement`
+- **AND** each imports only lower layers
 - **AND** their tests pass in Vitest's `node` environment
 
 **Verified by:** [`layers.test.ts`](../../../app/src/layers.test.ts)
 
 ### Requirement FIGURE-15: Render loop lifecycle
 
-The view SHALL draw frames continuously only while something moves. When
-disposed, it SHALL release everything it holds.
+The view SHALL draw frames continuously only while something moves or a
+lesson session plays. When disposed, it SHALL release everything it holds.
 
 #### Scenario FIGURE-15.1: Idle draws nothing
 
@@ -370,6 +372,27 @@ disposed, it SHALL release everything it holds.
 - **AND** every geometry, material and the controls are disposed, its event listeners and observers are removed, and the renderer is disposed and its context released
 
 **Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts)
+
+### Requirement FIGURE-16: Pose blending
+
+The engine SHALL blend smoothly between any two poses of a movement, keeping
+bone lengths, joint limits and planted feet.
+
+#### Scenario FIGURE-16.1: A blend starts and ends exactly
+
+- **WHEN** a blend between two poses is evaluated at its start and at its end
+- **THEN** it gives the first and the second pose
+
+**Verified by:** [`blend.test.ts`](../../../app/src/animation/blend.test.ts)
+
+#### Scenario FIGURE-16.2: A blend keeps the figure's guarantees
+
+- **WHEN** a blend between two poses of the Wuji to Qi Shi movement or the test movement is sampled at 1000 even steps
+- **THEN** every bone keeps its rest length within 1e-6 m
+- **AND** every planted ankle stays within 1e-6 m of its target
+- **AND** every joint angle stays within its limits
+
+**Verified by:** [`blend.test.ts`](../../../app/src/animation/blend.test.ts)
 
 ## Retired scenario IDs
 

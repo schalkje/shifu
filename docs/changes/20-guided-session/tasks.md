@@ -21,7 +21,7 @@ it. The format is in [`docs/changes/README.md`](../README.md).
 - **Complexity:** medium
 - **Owns:** `docs/specs/lessons/spec.md`, `docs/specs/figure-animation/spec.md`, `docs/specs/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Create the lessons spec from its delta and apply the figure-animation delta.
 Give each new scenario a **Verified by** line linking the test files that T6,

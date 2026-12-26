@@ -27,7 +27,7 @@ and whether to speak it. An invalid lesson SHALL be rejected.
 
 #### Scenario LESSON-1.2: An invalid lesson is rejected
 
-- **WHEN** a lesson has a time outside its movement, a demonstrate range whose end is not after its start, a speed that is not a playback speed, a repeat count below 1, a duration of 0 or less, or a cue outside its segment
+- **WHEN** a lesson has a time outside its movement, a demonstrate range whose end is not after its start, a speed that is not a playback speed, a repeat count that is not a whole number of at least 1, a duration of 0 or less, a number that is not finite, no segments, or a cue that is outside its segment, at its end, or not after the cue before it
 - **THEN** a message names the segment and the field
 - **AND** no session can be created from the lesson
 
@@ -119,12 +119,12 @@ The session SHALL let the user repeat a segment or return to the previous one.
 
 #### Scenario LESSON-7.1: Back early in a segment
 
-- **WHEN** the user goes back within the first 2 s of a segment that is not the first
+- **WHEN** the user goes back less than 2 s after a segment that is not the first began, or during the blend that leads into it
 - **THEN** the session moves to the start of the previous segment
 
 #### Scenario LESSON-7.2: Back later in a segment
 
-- **WHEN** the user goes back after the first 2 s of a segment, or at any time in the first segment
+- **WHEN** the user goes back 2 s or more after a segment began, or at any time in the first segment
 - **THEN** the session restarts that segment
 
 #### Scenario LESSON-7.3: A replayed segment is not skipped
@@ -139,6 +139,7 @@ The session SHALL let the user leave at any time.
 
 #### Scenario LESSON-8.1: Exit stops the session
 
+- **GIVEN** a session that has started and not completed
 - **WHEN** the user exits
 - **THEN** the session stops, returns to its start and emits `exited` with the segment it was in
 - **AND** it does not emit `completed`
@@ -159,7 +160,7 @@ exit.
 
 - **WHEN** the user presses Pause, Play, Back, Next or Exit
 - **THEN** the session pauses, resumes, goes back, goes to the next segment or exits
-- **AND** after Exit it stands at its start, paused
+- **AND** after Exit it stands at its start, not playing
 
 ## MODIFIED
 
