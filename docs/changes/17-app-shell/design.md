@@ -56,7 +56,9 @@ the new spec are built first. The screens start only after #34 is merged and
    Home floats at the top left.
 8. **A non-modal drawer.** The figure stays visible while scrubbing. It is a
    bottom sheet in portrait and a side panel in landscape and on a laptop.
-   Escape or "More" closes it, and focus returns to "More".
+   Escape or "More" closes it. Closed with the keyboard, focus returns to
+   "More"; closed with a mouse or by touch, focus moves to the stage, so the
+   bar can fade (decided with the owner on 2026-12-26).
 9. **The fade.** A faded bar ignores presses, so the first tap only brings it
    back. Keyboard focus reaching the bar also shows it. After a mouse or touch
    press in the bar, focus moves to the stage: a clicked button keeps focus,

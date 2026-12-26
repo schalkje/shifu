@@ -171,15 +171,16 @@ Every name is exact. A test finds controls by role and name.
 
 | Action | Focus afterwards | Bar |
 |---|---|---|
-| Mouse or touch on Play, Pause or Restart | The stage | Fades after 3 s when playing |
+| Mouse or touch on Play, Pause, Restart or "More" | The stage | Fades after 3 s when playing and the drawer is closed |
 | Enter or Space on Play, Pause or Restart | Stays on the button | Stays |
 | Tab into the bar | On the button | Stays; comes back if faded |
-| "More", by any means, opening or closing | "More" | Stays |
+| Enter or Space on "More", opening or closing | "More" | Stays |
 | Escape with the drawer open | "More" | Stays |
 | Press on the canvas | The stage | Fades after 3 s when playing |
 
-SHELL-5.1 says closing puts focus on "More", and SHELL-6.2 that focus holds
-the bar. So after "More" the bar stays until focus leaves it, also for a mouse.
+Closing the drawer with the keyboard puts focus on "More", which holds the bar
+(SHELL-6.2). Closing it with a mouse or by touch does not, so the 3 s start at
+that press.
 
 ## Shared conventions
 
@@ -408,7 +409,7 @@ Implemented by: T7, in `bar.spec.ts`.
 | Case | Kind | Given (fixture) | Expected |
 |---|---|---|---|
 | a | normal | Press `More` | `data-open` `true`, `aria-expanded` `true`; Speed `1`, Timeline `0`, Rotation `0`, Front, Side, Rear and the readout `0.0 / 12.0 s` visible |
-| b | normal | Press `More` again, with the mouse | `data-open` `false`, `aria-expanded` `false`, `More` focused |
+| b | normal | Press `More` again: with the mouse; by touch; with Enter | `data-open` `false`, `aria-expanded` `false`; focus on the stage, the stage, and `More` |
 | c | normal | Open, focus Timeline, Escape; open, press the canvas, Escape | Closed and `More` focused, both times |
 | d | normal | Paused at 0, at the three sizes: `shotAsIs` with the drawer closed and open | Segment plus joint pixels with it open are at least half of those with it closed |
 | e | edge | Closed, focus on `More`, Tab | No control of the drawer gets focus, and none is found by role |
@@ -444,7 +445,7 @@ Implemented by: T7, in `bar.spec.ts`, with the controlled clock. "Stays" means
 | e | normal | Focus `Play` by Tab, press Enter | `Pause` shown and focused; stays |
 | f | edge | From e, Shift+Tab, so that `Home` has focus; `advance(2999)`; `advance(1)` | `false`, then `true` |
 | g | edge | Faded; call `focus()` on the Pause button, without input | `data-faded` `false`; stays |
-| h | edge | Playing; open and close the drawer with the mouse on `More`; then press the canvas and `advance(3000)` | Stays while `More` has focus; faded after the press |
+| h | edge | Playing; open and close the drawer with Enter on `More`; then press the canvas and `advance(3000)` | Stays while `More` has focus; faded after the press |
 
 ### SHELL-6.3: Focus after a press
 
@@ -456,6 +457,7 @@ Implemented by: T7, in `bar.spec.ts`, with the controlled clock.
 | b | normal | Paused, tap `Play` | The same |
 | c | edge | Click `Restart` | The same, playing from 0 |
 | d | edge | Focus on `Play` by Tab, then click it with the mouse | The same: the press takes the focus away |
+| e | normal | Playing; open and close the drawer with `More`, with the mouse; in another run, by touch | Focus on the stage; from the closing press, `false` at 2999 ms, `true` at 3000 ms |
 
 Enter on `Play` is SHELL-6.2 case e.
 

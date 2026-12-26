@@ -102,7 +102,8 @@ and Rear views.
 
 - **WHEN** the user presses "More"
 - **THEN** the drawer shows its controls and the figure stays visible
-- **AND** pressing "More" again or Escape closes it and puts focus on "More"
+- **AND** pressing "More" again or Escape closes it
+- **AND** closing it with the keyboard puts focus on "More", and closing it with a mouse or by touch leaves focus outside the bar, so the bar can fade
 
 **Verified by:** [`bar.spec.ts`](../../../app/e2e/bar.spec.ts)
 
