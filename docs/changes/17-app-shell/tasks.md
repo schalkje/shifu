@@ -34,7 +34,7 @@ the test files T5 and T7 write. Add the index row, prefix `SHELL`.
 - **Complexity:** high
 - **Owns:** `docs/changes/17-app-shell/test-design.md`
 - **Covers:** SHELL-1.1, SHELL-1.2, SHELL-1.3, SHELL-2.1, SHELL-2.2, SHELL-3.1, SHELL-4.1, SHELL-4.2, SHELL-5.1, SHELL-6.1, SHELL-6.2, SHELL-6.3, SHELL-6.4, SHELL-7.1, SHELL-8.1, FIGURE-1.1, FIGURE-2.2, FIGURE-15.2, LESSON-9.1
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact expected values: the colour pairs and their limits,
 the pixel classes and thresholds per theme, the sizes, the fade at just before
@@ -65,8 +65,8 @@ the select and the focus ring. Copy the font file with its licence.
 - **Covers:** SHELL-2.2, FIGURE-1.1, FIGURE-2.2, FIGURE-15.2
 - **Status:** todo
 
-Follow decision 5. Without given colours the view uses the dark set, so the
-current page keeps working until T6.
+Follow decision 5. Without given colours the view uses today's four
+values, so the current page and its e2e tests keep working until T6 and T7.
 
 ### T5: Test the tokens and the recolouring
 
