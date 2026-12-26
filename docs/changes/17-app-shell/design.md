@@ -14,9 +14,8 @@ Part of the [change folders](../README.md).
 
 React takes over the whole page: a hash router shows a Home screen or a Lesson
 screen. The Lesson screen holds the canvas, a bar with Play or Pause, Restart
-and "More", and a drawer with the other controls of
-[`Controls.tsx`](../../../app/src/ui/Controls.tsx). The Three.js view stays
-imperative behind `createView`
+and "More", and a drawer with the other controls of the former `Controls.tsx`.
+The Three.js view stays imperative behind `createView`
 ([ADR 0008](../../adr/0008-ui-framework-react.md)).
 
 Colours, type sizes and spacing are CSS custom properties with a light and a

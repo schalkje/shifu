@@ -55,10 +55,10 @@ later 2D view can reuse them.
 | `#/lesson/1` | [`LessonScreen`](../../app/src/ui/LessonScreen.tsx) | The movement player. |
 | `#/session` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The sample lesson of [change 20](../changes/20-guided-session/design.md); nothing links to it until [#22](https://github.com/schalkje/shifu/issues/22). |
 
-- **React owns the whole DOM** ([ADR 0008](../adr/0008-ui-framework-react.md)).
-  The Three.js view stays imperative behind `createView`, so the render loop
-  stays under the view's control. The controls read their state with
-  `useSyncExternalStore`: the session's controls from the session itself, the
+- **React owns the screens** ([ADR 0008](../adr/0008-ui-framework-react.md));
+  `useFigure` adds the canvas to them. The Three.js view stays imperative
+  behind `createView`, so the render loop stays under the view's control. The
+  controls read their state with `useSyncExternalStore`: the session's controls from the session itself, the
   player's through an adapter
   ([`ui/playback-store.ts`](../../app/src/ui/playback-store.ts)). The playback
   state machine and the session stay free of React.

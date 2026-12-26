@@ -162,12 +162,14 @@ Every name is exact. A test finds controls by role and name.
 - **Timer.** One `setTimeout` of 3000 ms, restarted by each input, and started
   when the bar becomes free to fade. At 2999 ms `data-faded` is `"false"`, at
   3000 ms `"true"`; the 300 ms transition starts then.
-- **It stays** while playback is paused, the drawer is open, or
-  `document.activeElement` is in the bar. If one of these starts while the bar
-  is faded, the bar comes back. That includes the end of the movement.
+- **It stays** while playback is paused, the drawer is open,
+  `document.activeElement` is in the bar, or a button of the bar is held down.
+  If one of these starts while the bar is faded, the bar comes back. That
+  includes the end of the movement.
 - **The first press on a faded bar** only brings it back. Its `click` must be
   swallowed: on touch the browser sends the click after the bar has returned,
-  and it would land on a button.
+  and it would land on a button. A press that gives no click (another mouse
+  button, a drag off the bar, a cancelled touch) swallows nothing later.
 
 | Action | Focus afterwards | Bar |
 |---|---|---|
@@ -430,6 +432,7 @@ start means: `Play` with the mouse, `advance(3000)`, `data-faded` `true`.
 | e | edge | Faded, then a mouse move, `advance(2999)`, `advance(1)` | `false`, then `true` again |
 | f | failure | Faded; click the mouse at the centre of the Pause button. In another run, tap there | The bar is back, `Pause` still shown and the movement still playing. A second click or tap there pauses |
 | g | edge | Paused, scrub to 11.5, close the drawer, `Play` with the mouse, `advance(3000)`; then `advance(250)`, at most five times | Faded; then `Play` is shown, `data-time` is `12.00` and `data-faded` `false` |
+| h | edge | Faded; right-click at the centre of the Pause button, then `click()` on it from script. Faded again; press there, release over the canvas, `advance(500)`, then `click()` | The script's click pauses, both times |
 
 ### SHELL-6.2: When it stays
 
@@ -446,6 +449,7 @@ Implemented by: T7, in `bar.spec.ts`, with the controlled clock. "Stays" means
 | f | edge | From e, Shift+Tab, so that `Home` has focus; `advance(2999)`; `advance(1)` | `false`, then `true` |
 | g | edge | Faded; call `focus()` on the Pause button, without input | `data-faded` `false`; stays |
 | h | edge | Playing; open and close the drawer with Enter on `More`; then press the canvas and `advance(3000)` | Stays while `More` has focus; faded after the press |
+| i | edge | Playing by mouse; hold the mouse button down on `Pause`, then release it | Stays while held; the release pauses |
 
 ### SHELL-6.3: Focus after a press
 

@@ -133,7 +133,7 @@ Update the documents as "Where it lands" says.
 - **Complexity:** medium
 - **Owns:** `docs/changes/17-app-shell/evidence/`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 From a clean `npm ci`, run `npm run check`, the e2e suite and the pinned
 `trace.sh` on `docs/specs`, and save the output. Save screenshots of both

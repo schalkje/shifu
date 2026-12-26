@@ -320,6 +320,32 @@ test.describe('fade', () => {
     await expect(buttonOf(page, 'Play')).toBeVisible();
   });
 
+  test('SHELL-6.1: after a press on the faded bar that gives no click, the next click counts', async ({
+    page,
+  }) => {
+    await openOnClock(page);
+    const pause = buttonOf(page, 'Pause');
+    // A click without a pointer, as assistive technology sends it.
+    const clickWithoutPointer = () => pause.evaluate((el) => (el as HTMLElement).click());
+
+    await playUntilFaded(page);
+    const { x, y } = await centreOf(pause);
+    await page.mouse.click(x, y, { button: 'right' });
+    await expectBack(page);
+    await clickWithoutPointer();
+    await expect(buttonOf(page, 'Play')).toBeVisible();
+
+    await playUntilFaded(page);
+    await page.mouse.down();
+    const canvas = await canvasPoint(page);
+    await page.mouse.move(canvas.x, canvas.y);
+    await page.mouse.up();
+    await expectBack(page);
+    await advance(page, 500);
+    await clickWithoutPointer();
+    await expect(buttonOf(page, 'Play')).toBeVisible();
+  });
+
   test('SHELL-6.1: the end of the movement brings the bar back', async ({ page }) => {
     await openOnClock(page);
     await scrub(page, 11.5);
@@ -375,6 +401,16 @@ test.describe('fade', () => {
     await page.keyboard.press('Shift+Tab');
     await expect(linkOf(page, 'Home')).toBeFocused();
     await expectFadesAt3s(page);
+  });
+
+  test('SHELL-6.2: the bar stays under a long press, which still counts', async ({ page }) => {
+    await openOnClock(page);
+    await buttonOf(page, 'Play').click();
+    await expect(buttonOf(page, 'Pause')).toBeVisible();
+    await page.mouse.down();
+    await expectStays(page);
+    await page.mouse.up();
+    await expect(buttonOf(page, 'Play')).toBeVisible();
   });
 
   test('SHELL-6.2: focus reaching the faded bar brings it back and holds it', async ({ page }) => {

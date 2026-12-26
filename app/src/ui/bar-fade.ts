@@ -10,8 +10,14 @@ import { createValueStore, type Store } from './playback-store';
 /** The time without input after which the bar fades, in milliseconds. */
 export const FADE_DELAY_MS = 3000;
 
-/** What keeps the bar visible: the screen (paused, or the drawer open), or focus in the bar. */
-export type HoldReason = 'screen' | 'focus';
+/** How long after a release its click may still come, in milliseconds. */
+const CLICK_DELAY_MS = 500;
+
+/**
+ * What keeps the bar visible: the screen (paused, or the drawer open), focus in
+ * the bar, or a press on it that is not released yet.
+ */
+export type HoldReason = 'screen' | 'focus' | 'press';
 
 export interface BarFade {
   readonly faded: Store<boolean>;
@@ -76,8 +82,11 @@ export function useBarFade(
 
     /** Where the pointer last gave input. */
     let last: { readonly x: number; readonly y: number } | undefined;
-    /** True from a press on the faded bar until its click. */
+    /** True from a press on the faded bar until its click, or until none can come. */
     let swallowing = false;
+    let swallowTimer: ReturnType<typeof setTimeout> | undefined;
+    /** The pointer that presses a button of the bar. */
+    let pressing: number | undefined;
 
     const onPointer = (event: PointerEvent): void => {
       const { clientX: x, clientY: y } = event;
@@ -87,10 +96,34 @@ export function useBarFade(
       if (event.type === 'pointermove' && still) return;
       last = { x, y };
       if (event.type === 'pointerdown') {
-        // The faded bar lets the press through to the screen beneath its row.
-        swallowing = fade.faded.getSnapshot() && !stage.contains(event.target as Node);
+        clearTimeout(swallowTimer);
+        const target = event.target as Node;
+        // Only the main button clicks. The faded bar lets the press through to
+        // the screen beneath its row.
+        const main = event.button === 0;
+        swallowing = main && fade.faded.getSnapshot() && !stage.contains(target);
+        if (main && bar.contains(target)) {
+          pressing = event.pointerId;
+          fade.hold('press', true);
+        }
       }
       fade.input();
+    };
+
+    const onRelease = (event: PointerEvent): void => {
+      if (event.pointerId === pressing) {
+        pressing = undefined;
+        fade.hold('press', false);
+      }
+      if (event.type === 'pointercancel') {
+        swallowing = false;
+      } else if (swallowing) {
+        // A press dragged off the bar gives no click: do not wait for one.
+        clearTimeout(swallowTimer);
+        swallowTimer = setTimeout(() => {
+          swallowing = false;
+        }, CLICK_DELAY_MS);
+      }
     };
 
     const onKeyDown = (): void => {
@@ -122,6 +155,8 @@ export function useBarFade(
     window.addEventListener('pointerdown', onPointer, options);
     window.addEventListener('pointermove', onPointer, options);
     window.addEventListener('pointerup', onPointer, options);
+    window.addEventListener('pointerup', onRelease, options);
+    window.addEventListener('pointercancel', onRelease, options);
     window.addEventListener('keydown', onKeyDown, options);
     window.addEventListener('mousedown', onMouseDown, options);
     window.addEventListener('click', onClick, options);
@@ -129,6 +164,7 @@ export function useBarFade(
     window.addEventListener('focusout', onFocus, options);
     return () => {
       listeners.abort();
+      clearTimeout(swallowTimer);
       fade.stop();
     };
   }, [fade, barRef, stageRef]);

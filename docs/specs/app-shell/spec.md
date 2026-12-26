@@ -118,12 +118,13 @@ While the movement plays, the bar SHALL fade out after 3 s without input.
 - **WHEN** 3 s pass without pointer, touch or key input
 - **THEN** the bar fades out, and the canvas keeps its size
 - **AND** any of those inputs brings it back
+- **AND** the first press on the faded bar only brings it back and activates no button
 
 **Verified by:** [`bar.spec.ts`](../../../app/e2e/bar.spec.ts)
 
 #### Scenario SHELL-6.2: When it stays
 
-- **WHEN** 3 s pass without input while the movement is paused, the drawer is open or focus is inside the bar
+- **WHEN** 3 s pass without input while the movement is paused, the drawer is open, focus is inside the bar or a button of the bar is held down
 - **THEN** the bar stays visible
 
 **Verified by:** [`bar.spec.ts`](../../../app/e2e/bar.spec.ts)
