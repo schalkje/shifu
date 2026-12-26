@@ -136,7 +136,7 @@ Next and Exit. The session starts on load; the view animates while it plays.
 - **Complexity:** medium
 - **Owns:** `app/e2e/lesson.spec.ts`, `app/e2e/helpers.ts`
 - **Covers:** LESSON-9.1, LESSON-9.2
-- **Status:** todo
+- **Status:** done
 
 Play the sample lesson to its end with Playwright's controlled clock, checking
 the caption at the times in `test-design.md`, the figure moving, and each
