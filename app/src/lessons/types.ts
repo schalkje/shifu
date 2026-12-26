@@ -116,7 +116,8 @@ export interface ActiveCue {
   readonly speak: boolean;
   /**
    * Counts the cue starts of the session, from 1. A cue that starts again has
-   * a new number, which tells it from one still showing.
+   * a new number, which tells it from one still showing. Back or next can start
+   * a cue while the session is paused, so voice also checks the state.
    */
   readonly activation: number;
 }

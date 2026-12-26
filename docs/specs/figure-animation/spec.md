@@ -351,11 +351,11 @@ lesson session plays. When disposed, it SHALL release everything it holds.
 
 #### Scenario FIGURE-15.1: Idle draws nothing
 
-- **GIVEN** playback is paused and the camera is still
+- **GIVEN** playback or the lesson session is not playing and the camera is still
 - **WHEN** one second passes
 - **THEN** no frame is drawn
 
-**Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts), [`playback.spec.ts`](../../../app/e2e/playback.spec.ts)
+**Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts), [`playback.spec.ts`](../../../app/e2e/playback.spec.ts), [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
 
 #### Scenario FIGURE-15.2: Changes draw one frame
 

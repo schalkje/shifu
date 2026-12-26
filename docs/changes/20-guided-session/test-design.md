@@ -483,6 +483,7 @@ Implemented by: T7.
 | e | edge | At 8, back twice | Segment 1 blending, then segment 0 blending: the second press is in the blend into segment 1 |
 | f | edge | At 5.999, back, advance 0.5, back | Segment 0, blending, pose unchanged; it takes 1 s again |
 | g | failure | Back in `ready` | Nothing changes, no listener called |
+| h | edge | At 1, pause, back (no blend needed), then play | `paused`, segment 0, cue A with activation 2; play starts no new cue |
 
 ### LESSON-7.3: A replayed segment is not skipped
 
@@ -528,6 +529,14 @@ Implemented by: T9, with the controlled clock.
 | c | normal | At 7, Back; Back again | `data-segment` `1` and `data-blending` `true`; then `data-segment` `0` |
 | d | normal | At 7, Exit, five steps; then Play, two steps | `ready`, `data-time` `0.00`, `data-segment` `0`, empty caption, `Play` shown, unchanged by the steps; then `playing`, caption A |
 | e | edge | At 1, Next four times | `completed`, `Play` shown |
+
+### FIGURE-15.1: Idle draws nothing
+
+Implemented by: Build, after T11's review, in `lesson.spec.ts` with the real clock.
+
+| Case | Kind | Given (fixture) | Expected |
+|---|---|---|---|
+| a | normal | `/`, count `requestAnimationFrame` calls while playing; after Pause; after Exit | The count grows while playing, and stays the same for 1 s after each |
 
 ### FIGURE-14.1: Layers stay pure
 

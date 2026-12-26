@@ -25,7 +25,7 @@ bone lengths, joint limits and planted feet.
 
 ## MODIFIED
 
-The scenarios of FIGURE-9 and FIGURE-15 do not change.
+The scenarios of FIGURE-9, FIGURE-15.2 and FIGURE-15.3 do not change.
 
 ### Requirement FIGURE-9: Playback controls
 
@@ -50,6 +50,12 @@ React, Three.js nor DOM APIs.
 
 The view SHALL draw frames continuously only while something moves or a
 lesson session plays. When disposed, it SHALL release everything it holds.
+
+#### Scenario FIGURE-15.1: Idle draws nothing
+
+- **GIVEN** playback or the lesson session is not playing and the camera is still
+- **WHEN** one second passes
+- **THEN** no frame is drawn
 
 ## REMOVED
 

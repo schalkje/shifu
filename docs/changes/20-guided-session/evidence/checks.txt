@@ -1,0 +1,75 @@
+$ npm run lint
+
+> shifu@0.0.0 lint
+> biome lint --error-on-warnings .
+
+Checked 57 files in 68ms. No fixes applied.
+exit 0
+
+$ npm run format:check
+
+> shifu@0.0.0 format:check
+> biome format .
+
+Checked 56 files in 48ms. No fixes applied.
+exit 0
+
+$ npm run build
+
+> shifu@0.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 41 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                  1.42 kB │ gzip:   0.73 kB
+dist/assets/index-BUNGJ6xF.js  833.34 kB │ gzip: 225.15 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.00s
+exit 0
+
+$ npm test
+
+> shifu@0.0.0 test
+> vitest run
+
+
+ RUN  v5.1.2 <repo>/app
+
+
+ Test Files  17 passed (17)
+      Tests  341 passed (341)
+   Start at  14:45:49
+   Duration  3.09s (tests 68%, import 25%, worker 4%, transform 3%)
+
+    Isolate  17 workers spawned · ~570ms startup each (spawn + environment, per file)
+             at least ~311ms faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0
+
+$ npm test -- --reporter=json (a second run, summarised per file: passed / total)
+passed src/animation/blend.test.ts 12 / 12
+passed src/animation/evaluate.test.ts 7 / 7
+passed src/animation/interpolate.test.ts 20 / 20
+passed src/animation/playback.test.ts 42 / 42
+passed src/animation/sampling.test.ts 11 / 11
+passed src/layers.test.ts 10 / 10
+passed src/lessons/session.test.ts 76 / 76
+passed src/lessons/validate.test.ts 14 / 14
+passed src/math/quat.test.ts 6 / 6
+passed src/math/vec3.test.ts 4 / 4
+passed src/movements/test-wave.test.ts 13 / 13
+passed src/movements/wuji-qishi.test.ts 28 / 28
+passed src/render/view.test.ts 47 / 47
+passed src/skeleton/ik.test.ts 9 / 9
+passed src/skeleton/limits.test.ts 8 / 8
+passed src/skeleton/skeleton.test.ts 19 / 19
+passed src/skeleton/stickplus.test.ts 15 / 15
+total 341 / 341

@@ -1,11 +1,11 @@
 /**
  * LESSON-9: the lesson page at `/`, which plays the sample lesson on load, and
- * its buttons. Cases and expected values from
+ * its buttons; and FIGURE-15.1 on that page. Cases and expected values from
  * `docs/changes/20-guided-session/test-design.md`; the captions are written
  * here as literals, not imported from the app, so a wrong cue in the app fails
  * the tests.
  *
- * All cases but 9.1 d and e run on Playwright's controlled clock, paused
+ * All cases but 9.1 d and e and 15.1 run on Playwright's controlled clock, paused
  * before the page loads: each step of 250 ms draws one frame of 250 ms, the
  * longest the view takes, so the lesson plays only as far as a test steps it.
  */
@@ -243,5 +243,37 @@ test.describe('lesson page', () => {
     await openLessonAt(page, 1);
     for (let i = 0; i < 4; i++) await buttonOf(page, 'Next').click();
     await expectState(page, 'completed');
+  });
+
+  test('FIGURE-15.1: the page requests no frame while the lesson does not play', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __rafCount: number };
+      w.__rafCount = 0;
+      const original = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (callback) => {
+        w.__rafCount++;
+        return original(callback);
+      };
+    });
+    const rafCount = () =>
+      page.evaluate(() => (window as unknown as { __rafCount: number }).__rafCount);
+    await page.goto('/');
+    await expectState(page, 'playing');
+    const first = await rafCount();
+    await expect.poll(rafCount).toBeGreaterThan(first + 5);
+
+    for (const [button, state] of [
+      ['Pause', 'paused'],
+      ['Exit', 'ready'],
+    ]) {
+      await buttonOf(page, button).click();
+      await expectState(page, state);
+      await page.waitForTimeout(250);
+      const before = await rafCount();
+      await page.waitForTimeout(1000);
+      expect(await rafCount(), `after ${button}`).toBe(before);
+    }
   });
 });

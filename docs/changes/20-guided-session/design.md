@@ -72,7 +72,9 @@ buttons and the camera controls. Today's movement player moves unchanged to
    into the next repetition until the next cue starts. In a blend that leads
    into another segment no cue is active. Each time a cue becomes active it
    gets a new `activation` number, so voice (#21) can tell a repeated cue
-   from one still showing.
+   from one still showing. Back and next can start a cue while the session is
+   paused, when no blend is needed; it is shown at once, and voice speaks only
+   while the session plays.
 8. **A blend belongs to the segment it leads into.** During it, next skips
    that segment, back goes to the one before, and exit reports it. Back's
    2 s count from the end of that blend; at exactly 2 s it restarts the
@@ -83,7 +85,8 @@ buttons and the camera controls. Today's movement player moves unchanged to
    removes the segment it lands on from that list.
 10. **States.** `ready` (at the start), `playing`, `paused`, `completed`.
     Play in `completed` starts again from the beginning with an empty skipped
-    list. Next and back do nothing in `completed`. Exit emits `exited`,
+    list. Play there and exit go to the start pose at once, without a blend.
+   Next and back do nothing in `completed`. Exit emits `exited`,
     unless the session is `ready` or `completed`, and returns to `ready`.
     Events are emitted after the snapshot has changed.
 11. **Two addresses.** Decided with the owner on 2026-12-26: `/` is the lesson

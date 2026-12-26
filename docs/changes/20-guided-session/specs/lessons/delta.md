@@ -74,7 +74,8 @@ and speak flag.
 ### Requirement LESSON-4: No jumps
 
 When the pose at the end of a segment or repetition differs from the pose the
-next one starts in, the session SHALL insert a blend of 1 s between them.
+next one starts in, the session SHALL insert a blend of 1 s between them. Exit,
+and play after the end, go to the start pose at once.
 
 #### Scenario LESSON-4.1: Blends only where poses differ
 

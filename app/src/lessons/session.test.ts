@@ -929,6 +929,20 @@ describe('back later in a segment', () => {
     expect(snap(session)).toMatchObject({ segment: 0, blending: false });
   });
 
+  it('LESSON-7.2: while paused, a restart without a blend shows its first cue at once', () => {
+    const session = at(1);
+    session.pause();
+    session.back();
+    expect(snap(session)).toMatchObject({
+      state: 'paused',
+      segment: 0,
+      blending: false,
+      cue: { text: TEXT.A, activation: 2 },
+    });
+    session.play();
+    expect(snap(session).cue).toMatchObject({ text: TEXT.A, activation: 2 });
+  });
+
   it('LESSON-7.2: back before the session starts changes nothing', () => {
     const session = newSession();
     expectNothing(session, () => session.back());
