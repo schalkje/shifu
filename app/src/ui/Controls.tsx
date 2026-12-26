@@ -1,9 +1,8 @@
 /**
- * The controls around the canvas (decisions 11 and 12 of
- * `docs/changes/5-stick-plus-figure/design.md`): Play/Pause, Restart, Speed,
- * Timeline and the time readout, Rotation, and the Front, Side and Rear
- * buttons. They read playback through a store and call playback and view
- * methods; they hold no state of their own.
+ * The controls of the movement player, around the canvas (decisions 11 and 12
+ * of `docs/changes/5-stick-plus-figure/design.md`): Play/Pause, Restart, Speed,
+ * Timeline and the time readout, then the camera controls. They read playback
+ * through a store and call playback methods; they hold no state of their own.
  */
 
 import { useSyncExternalStore } from 'react';
@@ -13,22 +12,17 @@ import {
   type PlaybackSnapshot,
   type PlaybackSpeed,
 } from '../animation/types';
-import type { CameraPreset } from '../render/types';
+import { CameraControls, type CameraControlsProps } from './CameraControls';
 import type { Store } from './playback-store';
 
-export interface ControlsProps {
+export interface ControlsProps extends CameraControlsProps {
   readonly playback: Playback;
   readonly playbackStore: Store<PlaybackSnapshot>;
-  /** The camera azimuth in degrees, from the view. */
-  readonly azimuthStore: Store<number>;
-  readonly onRotate: (azimuthDeg: number) => void;
-  readonly onPreset: (name: CameraPreset) => void;
 }
 
 export function Controls(props: ControlsProps) {
-  const { playback, playbackStore, azimuthStore, onRotate, onPreset } = props;
+  const { playback, playbackStore, ...camera } = props;
   const snapshot = useSyncExternalStore(playbackStore.subscribe, playbackStore.getSnapshot);
-  const azimuth = useSyncExternalStore(azimuthStore.subscribe, azimuthStore.getSnapshot);
 
   return (
     <div className="controls">
@@ -65,26 +59,7 @@ export function Controls(props: ControlsProps) {
       <output data-time={snapshot.time.toFixed(2)}>
         {`${snapshot.time.toFixed(1)} / ${snapshot.duration.toFixed(1)} s`}
       </output>
-      <label>
-        Rotation
-        <input
-          type="range"
-          min={0}
-          max={359}
-          step={1}
-          value={Math.round(azimuth) % 360}
-          onChange={(e) => onRotate(Number(e.target.value))}
-        />
-      </label>
-      <button type="button" onClick={() => onPreset('front')}>
-        Front
-      </button>
-      <button type="button" onClick={() => onPreset('side')}>
-        Side
-      </button>
-      <button type="button" onClick={() => onPreset('rear')}>
-        Rear
-      </button>
+      <CameraControls {...camera} />
     </div>
   );
 }

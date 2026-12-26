@@ -121,7 +121,7 @@ break and report that it failed as expected.
 - **Complexity:** medium
 - **Owns:** `app/src/main.tsx`, `app/src/ui/Controls.tsx`, `app/src/ui/CameraControls.tsx`, `app/src/ui/LessonControls.tsx`, `app/index.html`
 - **Covers:** LESSON-9.1, LESSON-9.2
-- **Status:** todo
+- **Status:** done
 
 Show the lesson page at `/` and today's player at `/?player` (decision 11).
 Move Rotation, Front, Side and Rear to `CameraControls`, used by both.
