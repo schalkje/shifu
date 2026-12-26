@@ -6,7 +6,8 @@ Part of the [Shifu specs](../README.md).
 - **Implemented by:** `app/src/ui/`, `app/src/styles/`,
   `app/src/assets/fonts/`, `app/src/render/`, `app/src/main.tsx`.
 - **Decisions:** [ADR 0006](../../adr/0006-web-technology-stack.md),
-  [ADR 0008](../../adr/0008-ui-framework-react.md).
+  [ADR 0008](../../adr/0008-ui-framework-react.md),
+  [ADR 0012](../../adr/0012-hash-routes-with-react-router.md).
 
 The screens around the figure, their look in a light and a dark theme, and the
 Lesson screen's controls, which stay out of the way. They are used by a
