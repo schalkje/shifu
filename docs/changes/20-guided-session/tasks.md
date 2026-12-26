@@ -151,7 +151,7 @@ run unchanged against the player.
 - **Complexity:** medium
 - **Owns:** `docs/adr/0011-lessons-as-data.md`, `docs/adr/README.md`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write the ADR from `design.md` decisions 1, 2 and 4, with the options: one
 `Playback` per segment, and quaternion slerp. Update the architecture overview

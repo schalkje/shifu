@@ -13,29 +13,42 @@ changes are reviewed against. What Shifu does is in the
 
 The web app is in [`app/`](../../app/README.md), built with the stack in
 [ADR 0006](../adr/0006-web-technology-stack.md). What the figure does is in the
-[figure animation spec](../specs/figure-animation/spec.md); the decisions behind
-the parts are in the
-[change's design](../changes/5-stick-plus-figure/design.md). The code in
-[`app/src/`](../../app/src/) has five layers, lowest first:
+[figure animation spec](../specs/figure-animation/spec.md) and what a lesson
+does in the [lessons spec](../specs/lessons/spec.md); the decisions behind the
+parts are in the designs of
+[change 5](../changes/5-stick-plus-figure/design.md) and
+[change 20](../changes/20-guided-session/design.md). The code in
+[`app/src/`](../../app/src/) has six layers, lowest first:
 
 - [`math/`](../../app/src/math/): vectors and quaternions;
 - [`skeleton/`](../../app/src/skeleton/): the Stick+ figure as joints and
   bones, pose limits, forward kinematics and inverse kinematics;
 - [`animation/`](../../app/src/animation/): keyframes, interpolation,
-  evaluating a movement at a time, and the playback state machine;
+  evaluating a movement at a time, blending between two poses, and the playback
+  state machine;
 - [`movements/`](../../app/src/movements/): the movement data, Wuji to Qi Shi
   (`test-wave.ts` is a test fixture);
+- [`lessons/`](../../app/src/lessons/): the lesson format, its validator, the
+  session that plays a lesson and a sample lesson
+  ([ADR 0011](../adr/0011-lessons-as-data.md));
 - the view: [`render/`](../../app/src/render/) draws with Three.js and
   [`ui/`](../../app/src/ui/) holds the React controls.
   [`main.tsx`](../../app/src/main.tsx) wires them together.
 
-Each layer imports only lower layers. `math`, `skeleton`, `animation` and
-`movements` import neither Three.js nor the DOM (FIGURE-14, checked by
-[`layers.test.ts`](../../app/src/layers.test.ts)), so a later 2D view can reuse
-them. One frame: playback turns elapsed time into movement time; `evaluate`
-gives a pose (interpolation, limit clamping, and plant constraints through
-inverse kinematics); `forwardKinematics` gives world transforms; the view moves
-its meshes and renders.
+Each layer imports only lower layers. `math`, `skeleton`, `animation`,
+`movements` and `lessons` import neither React, Three.js nor the DOM
+(FIGURE-14, checked by [`layers.test.ts`](../../app/src/layers.test.ts)), so a
+later 2D view can reuse them.
+
+The app has two pages, which share the canvas, the view and the camera
+controls: `/` plays the sample lesson and `/?player` is the movement player.
+One frame: the page's clock takes the elapsed time and gives a pose;
+`forwardKinematics` gives world transforms; the view moves its meshes and
+renders. In the player, playback turns elapsed time into movement time and
+`evaluate` gives the pose (interpolation, limit clamping, and plant constraints
+through inverse kinematics). On the lesson page, the session advances by the
+elapsed time and takes the pose from `evaluate` while the figure moves or
+stands, and from `blendPoses` during a blend.
 
 ### Rendering
 
@@ -55,9 +68,11 @@ meshes in [`render/figure.ts`](../../app/src/render/figure.ts).
   instead of swapping or discarding the buffer, which on tiled mobile GPUs costs
   a full-buffer copy every frame of a continuous loop. The e2e tests take
   Playwright element screenshots instead, which come from the compositor.
-- **Render on demand.** The loop runs only while playback plays. Any other change
-  (scrub, preset, resize, rotation slider, each step of a camera drag) requests
-  one frame; when idle nothing is drawn. `createView` returns `dispose()`, which
+- **Render on demand.** The loop runs only while playback or a lesson session
+  plays; a session's frames are its clock, so it also runs while the figure
+  stands still. Any other change (scrub, lesson button, preset, resize, rotation
+  slider, each step of a camera drag) requests one frame; when idle nothing is
+  drawn. `createView` returns `dispose()`, which
   stops the loop, removes listeners and the `ResizeObserver`, disposes
   geometries, materials and controls, and releases the WebGL context. The
   renderer factory, frame scheduler, controls and environment are injected, so
@@ -72,9 +87,10 @@ meshes in [`render/figure.ts`](../../app/src/render/figure.ts).
 - **React for the controls only.** React owns the DOM around the canvas
   ([ADR 0008](../adr/0008-ui-framework-react.md)). The Three.js view stays
   imperative behind `createView`, so the render loop stays under the view's
-  control. The controls read playback through a `useSyncExternalStore` adapter
-  ([`ui/playback-store.ts`](../../app/src/ui/playback-store.ts)), so the
-  playback state machine stays free of React.
+  control. The controls read their state with `useSyncExternalStore`: the lesson
+  controls from the session itself, the player's through an adapter
+  ([`ui/playback-store.ts`](../../app/src/ui/playback-store.ts)). The playback
+  state machine and the session stay free of React.
 
 The app is linted and formatted with Biome
 ([ADR 0007](../adr/0007-lint-and-format-with-biome.md)), and the workflow

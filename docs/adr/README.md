@@ -20,7 +20,7 @@ Start a new ADR from
 Shifu's ADRs start at 0006. Gimli numbers its own ADRs in the same way, and
 from 0006 on the two sets share numbers: Gimli's lifecycle and skills, which
 Shifu now follows from the plugin, cite Gimli's ADRs 0006 to 0011, while
-Shifu's 0006 to 0010 are other decisions. So an ADR number in a Gimli document
+Shifu's 0006 to 0011 are other decisions. So an ADR number in a Gimli document
 means Gimli's ADR, and Shifu's documents write Gimli's as "Gimli's ADR NNNN"
 with a link to Gimli's repository.
 
@@ -33,3 +33,4 @@ with a link to Gimli's repository.
 | [0008](0008-ui-framework-react.md) | UI framework: React | Accepted |
 | [0009](0009-monotone-keyframe-interpolation.md) | Keyframe interpolation: monotone cubic (Fritsch–Butland) tangents | Accepted |
 | [0010](0010-run-the-lifecycle-from-the-gimli-plugin.md) | Run the lifecycle from the pinned Gimli plugin | Accepted |
+| [0011](0011-lessons-as-data.md) | Lessons as data, played by a session with its own clock; blends interpolate Euler angles | Accepted |
