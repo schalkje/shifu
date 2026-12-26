@@ -1,8 +1,8 @@
 /**
- * The controls of the movement player, around the canvas (decisions 11 and 12
- * of `docs/changes/5-stick-plus-figure/design.md`): Play/Pause, Restart, Speed,
- * Timeline and the time readout, then the camera controls. They read playback
- * through a store and call playback methods; they hold no state of their own.
+ * The drawer of the Lesson screen (decision 8 of
+ * `docs/changes/17-app-shell/design.md`; SHELL-5): Speed, Timeline, the time
+ * readout and the camera controls. It lies over the canvas without blocking it.
+ * Closed, it stays mounted but is inert and hidden.
  */
 
 import { useSyncExternalStore } from 'react';
@@ -15,24 +15,26 @@ import {
 import { CameraControls, type CameraControlsProps } from './CameraControls';
 import type { Store } from './playback-store';
 
-export interface ControlsProps extends CameraControlsProps {
+export const DRAWER_ID = 'more-drawer';
+
+export interface MoreDrawerProps extends CameraControlsProps {
+  readonly open: boolean;
   readonly playback: Playback;
   readonly playbackStore: Store<PlaybackSnapshot>;
 }
 
-export function Controls(props: ControlsProps) {
-  const { playback, playbackStore, ...camera } = props;
+export function MoreDrawer({ open, playback, playbackStore, ...camera }: MoreDrawerProps) {
   const snapshot = useSyncExternalStore(playbackStore.subscribe, playbackStore.getSnapshot);
 
   return (
-    <div className="controls">
-      <button type="button" onClick={() => (snapshot.playing ? playback.pause() : playback.play())}>
-        {snapshot.playing ? 'Pause' : 'Play'}
-      </button>
-      <button type="button" onClick={() => playback.restart()}>
-        Restart
-      </button>
-      <label>
+    <section
+      id={DRAWER_ID}
+      className="drawer"
+      aria-label="More controls"
+      data-open={open}
+      inert={!open}
+    >
+      <label className="speed">
         Speed
         <select
           value={String(snapshot.speed)}
@@ -45,7 +47,10 @@ export function Controls(props: ControlsProps) {
           ))}
         </select>
       </label>
-      <label className="grow">
+      <output data-time={snapshot.time.toFixed(2)}>
+        {`${snapshot.time.toFixed(1)} / ${snapshot.duration.toFixed(1)} s`}
+      </output>
+      <label>
         Timeline
         <input
           type="range"
@@ -56,10 +61,7 @@ export function Controls(props: ControlsProps) {
           onChange={(e) => playback.seek(Number(e.target.value))}
         />
       </label>
-      <output data-time={snapshot.time.toFixed(2)}>
-        {`${snapshot.time.toFixed(1)} / ${snapshot.duration.toFixed(1)} s`}
-      </output>
       <CameraControls {...camera} />
-    </div>
+    </section>
   );
 }

@@ -1,9 +1,9 @@
 /**
  * The camera controls (decision 12 of
  * `docs/changes/5-stick-plus-figure/design.md`): Rotation and the Front, Side
- * and Rear buttons, used by both pages (decision 11 of
- * `docs/changes/20-guided-session/design.md`). They render as items of the
- * surrounding `.controls` row.
+ * and Rear buttons, used by the Lesson screen's drawer and the sample session
+ * (decision 11 of `docs/changes/20-guided-session/design.md`). They render as
+ * items of the surrounding layout, `.drawer` or `.controls`.
  */
 
 import { useSyncExternalStore } from 'react';
