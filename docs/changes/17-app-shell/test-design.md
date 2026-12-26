@@ -156,8 +156,8 @@ Every name is exact. A test finds controls by role and name.
 ### When the bar fades (T6)
 
 - **Input** is `pointerdown`, `pointermove`, `pointerup` or `keydown` anywhere
-  in the window. A `pointermove` at the same coordinates as the last one is
-  not input: browsers send such events when the layout changes under a still
+  in the window. A `pointermove` less than 1 px from the last input is not
+  input: browsers send such events when the layout changes under a still
   mouse. A still mouse over the bar does not hold it.
 - **Timer.** One `setTimeout` of 3000 ms, restarted by each input, and started
   when the bar becomes free to fade. At 2999 ms `data-faded` is `"false"`, at
