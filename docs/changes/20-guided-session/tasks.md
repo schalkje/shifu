@@ -66,7 +66,7 @@ constraint step of `evaluate` into a function both use, without changing what
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/types.ts`, `app/src/lessons/validate.ts`, `app/src/lessons/sample-lesson.ts`
 - **Covers:** LESSON-1.1, LESSON-1.2
-- **Status:** todo
+- **Status:** done
 
 Write the types of decision 2, `validateLesson` as decision 3 says, and the
 sample lesson of decision 13, with a header saying it is a placeholder until
