@@ -108,7 +108,7 @@ React.
 - **Complexity:** high
 - **Owns:** `app/src/lessons/session.test.ts`
 - **Covers:** LESSON-1.2, LESSON-2.1, LESSON-2.2, LESSON-3.1, LESSON-3.2, LESSON-3.3, LESSON-4.1, LESSON-4.2, LESSON-5.1, LESSON-6.1, LESSON-6.2, LESSON-7.1, LESSON-7.2, LESSON-7.3, LESSON-8.1
-- **Status:** todo
+- **Status:** done
 
 Write the cases of `test-design.md` with a simulated clock. Run the trial
 break and report that it failed as expected.
