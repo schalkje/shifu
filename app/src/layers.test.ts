@@ -6,12 +6,12 @@ import { describe, expect, it } from 'vitest';
 
 /*
  * FIGURE-14.1 and the static parts of FIGURE-13.1: the pure layers (math,
- * skeleton, animation, movements) import no Three.js, use no browser global in
- * code, and import only lower layers.
+ * skeleton, animation, movements, lessons) import no Three.js and no React, use
+ * no browser global in code, and import only lower layers.
  */
 
 const SRC = path.dirname(fileURLToPath(import.meta.url));
-const LAYER_FOLDERS = ['math', 'skeleton', 'animation', 'movements'] as const;
+const LAYER_FOLDERS = ['math', 'skeleton', 'animation', 'movements', 'lessons'] as const;
 
 const FORBIDDEN_GLOBALS = [
   'window',
@@ -31,6 +31,7 @@ const ALLOWED_FOLDERS: Record<(typeof LAYER_FOLDERS)[number], readonly string[]>
   skeleton: ['skeleton', 'math'],
   animation: ['animation', 'skeleton', 'math'],
   movements: ['movements', 'animation', 'skeleton', 'math'],
+  lessons: ['lessons', 'movements', 'animation', 'skeleton', 'math'],
 };
 
 interface Scan {
@@ -164,6 +165,7 @@ function scanSource(source: string): Scan {
 }
 
 const isThree = (specifier: string) => specifier === 'three' || specifier.startsWith('three/');
+const isReact = (specifier: string) => /^react(-dom)?(\/|$)/.test(specifier);
 
 interface SourceFile {
   /** Path relative to `src`, with forward slashes. */
@@ -204,7 +206,7 @@ const LAYER_FILES = readFiles(LAYER_FOLDERS);
 
 describe('FIGURE-14.1: the pure layers', () => {
   it('FIGURE-14.1: no pure-layer file imports three or uses a browser global in code', () => {
-    expect(LAYER_FILES.length).toBeGreaterThanOrEqual(20);
+    expect(LAYER_FILES.length).toBeGreaterThanOrEqual(28);
     for (const file of LAYER_FILES) {
       const scan = scanSource(file.source);
       expect(scan.specifiers.filter(isThree), `${file.relative} imports three`).toEqual([]);
@@ -212,13 +214,24 @@ describe('FIGURE-14.1: the pure layers', () => {
     }
   });
 
+  it('FIGURE-14.1: no pure-layer file, tests included, imports React', () => {
+    expect(LAYER_FILES.some((f) => f.folder === 'lessons')).toBe(true);
+    for (const file of LAYER_FILES) {
+      expect(
+        scanSource(file.source).specifiers.filter(isReact),
+        `${file.relative} imports React`,
+      ).toEqual([]);
+    }
+  });
+
   it('FIGURE-14.1: each layer imports only lower layers; packages only in tests, only vitest and node:', () => {
     for (const file of LAYER_FILES) {
       const allowed = [...ALLOWED_FOLDERS[file.folder as keyof typeof ALLOWED_FOLDERS]];
       // A test may also use the shared helpers in src/testing (not a layer) and the movements
-      // it checks the engine with: the layering rule is about shipped code.
+      // it checks the engine with: the layering rule is about shipped code. No lower layer may
+      // import lessons, not even in a test.
       if (file.isTest) {
-        allowed.push('testing', ...LAYER_FOLDERS);
+        allowed.push('testing', ...LAYER_FOLDERS.filter((folder) => folder !== 'lessons'));
       }
       for (const specifier of scanSource(file.source).specifiers) {
         if (specifier.startsWith('.')) {
@@ -239,7 +252,7 @@ describe('FIGURE-14.1: the pure layers', () => {
 
   it('FIGURE-14.1: every pure-layer test file is marked for the node environment', () => {
     const tests = LAYER_FILES.filter((f) => f.isTest);
-    expect(tests.length).toBeGreaterThanOrEqual(10);
+    expect(tests.length).toBeGreaterThanOrEqual(14);
     for (const file of tests) {
       expect(
         file.source.split('\n').slice(0, 5).join('\n'),
@@ -268,6 +281,13 @@ describe('FIGURE-14.1: the pure layers', () => {
     expect(scanSource('x instanceof HTMLElement').globals).toEqual(['HTMLElement']);
     // biome-ignore lint/suspicious/noTemplateCurlyInString: fixture source text, not a template
     expect(scanSource('const t = `${document.title} a`').globals).toEqual(['document']);
+  });
+
+  it('FIGURE-14.1: the scanner reports React and react-dom, not names that start alike', () => {
+    const react = (s: string) => scanSource(s).specifiers.filter(isReact);
+    expect(react("import { useState } from 'react'")).toEqual(['react']);
+    expect(react("import { createRoot } from 'react-dom/client'")).toEqual(['react-dom/client']);
+    expect(react("import x from './react-like'")).toEqual([]);
   });
 
   it('FIGURE-14.1: the scanner ignores comments, strings, longer names and member names', () => {

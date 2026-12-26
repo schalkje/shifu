@@ -94,7 +94,7 @@ spans and total, the snapshot and the two events.
 - **Complexity:** medium
 - **Owns:** `app/src/animation/blend.test.ts`, `app/src/lessons/validate.test.ts`, `app/src/layers.test.ts`
 - **Covers:** LESSON-1.1, LESSON-1.2, FIGURE-14.1, FIGURE-16.1, FIGURE-16.2
-- **Status:** todo
+- **Status:** done
 
 Write the cases of `test-design.md`. Add `lessons` to the pure layers of
 `layers.test.ts`, above `movements`, and check that no pure layer imports
