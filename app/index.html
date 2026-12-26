@@ -20,6 +20,10 @@
       .controls button:hover:not(:disabled) { background: #56565c; }
       .controls :disabled { opacity: 0.5; }
       .controls :focus-visible { outline: 2px solid #7fb4ff; outline-offset: 2px; }
+      /* Two lines, with a cue or without, so that the canvas keeps its size (LESSON-9). */
+      .caption { margin: 0 0 0.5rem; height: 3em; line-height: 1.5; text-align: center; }
+      /* Wide enough for Pause and Play alike, so that the row never wraps differently. */
+      .controls button.play { min-width: 5.5rem; }
     </style>
   </head>
   <body>

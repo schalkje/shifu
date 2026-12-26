@@ -1,0 +1,184 @@
+/**
+ * Types of the lessons layer: the lesson format, a lesson as data that names a
+ * movement and says how to practise it (LESSON-1), and the session that plays
+ * a lesson (LESSON-2 to 8). Decisions 2 and 5 to 10 of
+ * `docs/changes/20-guided-session/design.md`; the names are fixed in
+ * `test-design.md` of the same folder.
+ *
+ * This layer is pure (FIGURE-14): it imports no rendering library, no browser
+ * API and no UI framework, only math, skeleton, animation and movements.
+ *
+ * Three clocks, all in seconds: movement time, a position within the movement;
+ * a segment's own time since it began; and session time, what has played since
+ * the session started. Only `Session.advance` takes milliseconds of real time.
+ */
+
+import type { Movement, PlaybackSpeed } from '../animation/types';
+import type { Pose } from '../skeleton/types';
+
+/** What the breath does during a cue. */
+export type Breath = 'in' | 'out' | 'none';
+
+/** A timed instruction. It lasts until the next cue of its segment. */
+export interface Cue {
+  /**
+   * When it starts, seconds: movement time in `demonstrate` and `practise`,
+   * time since the segment began in `explain` and `hold`.
+   */
+  readonly at: number;
+  /** What is shown, and spoken when `speak` is true. */
+  readonly text: string;
+  readonly breath: Breath;
+  /** Whether to speak the text. */
+  readonly speak: boolean;
+}
+
+/** The figure stands still while the teacher explains. */
+export interface ExplainSegment {
+  readonly kind: 'explain';
+  /** The pose shown: movement time in seconds. */
+  readonly time: number;
+  /** Seconds of real time. */
+  readonly duration: number;
+  /** In increasing order of `at`, within `[0, duration)`. */
+  readonly cues: readonly Cue[];
+}
+
+/** The figure stands still in a position the student holds. */
+export interface HoldSegment {
+  readonly kind: 'hold';
+  /** The pose held: movement time in seconds. */
+  readonly time: number;
+  /** Seconds of real time. */
+  readonly duration: number;
+  /** In increasing order of `at`, within `[0, duration)`. */
+  readonly cues: readonly Cue[];
+}
+
+/** A range of the movement, shown at a chosen speed. */
+export interface DemonstrateSegment {
+  readonly kind: 'demonstrate';
+  /** Start of the range: movement time in seconds. */
+  readonly from: number;
+  /** End of the range: movement time in seconds, after `from`. */
+  readonly to: number;
+  /** A multiple of real time. */
+  readonly speed: PlaybackSpeed;
+  /** How many times the range plays, a whole number of at least 1. */
+  readonly repeat: number;
+  /** In increasing order of `at`, within `[from, to)`. */
+  readonly cues: readonly Cue[];
+}
+
+/** The whole movement at speed 1, for the student to move along with. */
+export interface PractiseSegment {
+  readonly kind: 'practise';
+  /** How many times the movement plays, a whole number of at least 1. */
+  readonly repeat: number;
+  /** In increasing order of `at`, within `[0, movement.duration)`. */
+  readonly cues: readonly Cue[];
+}
+
+export type LessonSegment = ExplainSegment | DemonstrateSegment | HoldSegment | PractiseSegment;
+
+/** A lesson: data the session plays. `validateLesson` says whether it is valid. */
+export interface Lesson<J extends string = string> {
+  readonly id: string;
+  readonly title: string;
+  /** The movement itself, as there is no registry of movements. */
+  readonly movement: Movement<J>;
+  /** Played in this order; at least one. */
+  readonly segments: readonly LessonSegment[];
+}
+
+/**
+ * `ready` at the start, before `play` and after `exit`; `completed` after the
+ * last segment, until `play` or `exit`.
+ */
+export type SessionState = 'ready' | 'playing' | 'paused' | 'completed';
+
+/** One stretch of the plan: one repetition of a segment, or a blend. */
+export interface PlannedSpan {
+  readonly kind: LessonSegment['kind'] | 'blend';
+  /** For a blend: the segment and repetition it leads into. */
+  readonly segment: number;
+  readonly repetition: number;
+  /** Seconds from the start of the session. */
+  readonly start: number;
+  /** Seconds of real time. */
+  readonly duration: number;
+}
+
+/** The cue to show now. */
+export interface ActiveCue {
+  readonly text: string;
+  readonly breath: Breath;
+  readonly speak: boolean;
+  /**
+   * Counts the cue starts of the session, from 1. A cue that starts again has
+   * a new number, which tells it from one still showing. Back or next can start
+   * a cue while the session is paused, so voice also checks the state.
+   */
+  readonly activation: number;
+}
+
+/** What a session shows at one moment; frozen. Indexes count from 0. */
+export interface SessionSnapshot {
+  readonly state: SessionState;
+  /** Seconds played since the start. Paused time does not count; next and back leave it. */
+  readonly time: number;
+  /** During a blend, the segment it leads into. */
+  readonly segment: number;
+  /** During a blend, the repetition it leads into. */
+  readonly repetition: number;
+  /** Seconds since the segment began, 0 during the blend that leads into it. */
+  readonly segmentTime: number;
+  /** In any blend, also one between two repetitions. */
+  readonly blending: boolean;
+  readonly cue: ActiveCue | null;
+  /** Indexes of the skipped segments, ascending. */
+  readonly skipped: readonly number[];
+}
+
+export type SessionEvent =
+  | { readonly type: 'completed'; readonly skipped: readonly number[] }
+  | { readonly type: 'exited'; readonly segment: number };
+
+/**
+ * Plays a lesson from start to end with no input. It keeps no clock and
+ * schedules nothing: the view's render loop calls `advance`.
+ */
+export interface Session<J extends string = string> {
+  readonly lesson: Lesson<J>;
+  /** The plan with no input. Next and back do not change it. */
+  readonly spans: readonly PlannedSpan[];
+  /** The sum of the spans' durations, seconds. */
+  readonly totalDuration: number;
+  /** Starts, resumes, or in `completed` starts again from the beginning. */
+  play(): void;
+  /** Freezes the session until `play`. */
+  pause(): void;
+  /**
+   * Skips the current segment and goes to the start of the next one, or
+   * completes from the last. Nothing in `ready` and `completed`.
+   */
+  next(): void;
+  /**
+   * Restarts the current segment, or goes to the start of the one before when
+   * the current one began less than 2 s ago or is still being blended into.
+   * Nothing in `ready` and `completed`.
+   */
+  back(): void;
+  /** Returns to `ready`, emitting `exited` when a run was under way. */
+  exit(): void;
+  /** Plays `dtMs` milliseconds of real time; nothing unless `playing` and `dtMs > 0`. */
+  advance(dtMs: number): void;
+  /** The pose on screen: the same object until the position changes. */
+  getPose(): Pose<J>;
+  /** The same object until something in it changes. */
+  getSnapshot(): SessionSnapshot;
+  /** Calls `listener` once for each call that changed the snapshot. Returns the unsubscribe. */
+  subscribe(listener: () => void): () => void;
+  /** Calls `listener` for each event, after the `subscribe` listeners. Returns the unsubscribe. */
+  onEvent(listener: (event: SessionEvent) => void): () => void;
+}

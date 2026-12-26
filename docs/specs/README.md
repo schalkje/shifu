@@ -37,3 +37,4 @@ not yet.
 | Capability | Prefix | What it covers |
 |---|---|---|
 | [figure-animation](figure-animation/spec.md) | `FIGURE` | The Stick+ figure, its skeleton and keyframe animation, playback and camera controls. |
+| [lessons](lessons/spec.md) | `LESSON` | Lessons as data, the session that plays one hands-free with timed cues and blends, and the lesson page. |

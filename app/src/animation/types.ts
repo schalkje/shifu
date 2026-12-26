@@ -1,8 +1,9 @@
 /**
  * Types of the animation layer: the movement definition format, per-channel
- * interpolation, evaluation into a pose, and the playback state machine.
- * Decisions 3, 4 and 5 of the change folder for #5
- * (`docs/changes/5-stick-plus-figure/design.md`).
+ * interpolation, evaluation into a pose, blending between poses, and the
+ * playback state machine. Decisions 3, 4 and 5 of the change folder for #5
+ * (`docs/changes/5-stick-plus-figure/design.md`); blending is decisions 4 and
+ * 6 of the one for #20 (`docs/changes/20-guided-session/design.md`).
  *
  * This layer is pure (FIGURE-14): it imports no rendering library, no browser
  * API and no UI framework. It names no movement (FIGURE-13).
@@ -11,8 +12,8 @@
  * facing +z. Movement time is in seconds; only `Playback.advance` takes
  * milliseconds, because frame clocks count in milliseconds.
  *
- * Implementations live in `interpolate.ts`, `evaluate.ts` and `playback.ts`,
- * each exporting a function of one of the `...Fn` types here.
+ * Implementations live in `interpolate.ts`, `evaluate.ts`, `blend.ts` and
+ * `playback.ts`, each exporting functions of the `...Fn` types here.
  */
 
 import type { EulerDeg, Pose, Skeleton, TwoBoneChain, Vec3 } from '../skeleton/types';
@@ -117,8 +118,7 @@ export type InterpolateChannelFn = (keys: readonly ChannelKey[], t: number) => n
  * to `[0, duration]`. In order, it:
  * 1. interpolates every channel on its own (`InterpolateChannelFn`);
  * 2. clamps the angles to the joint limits (`ClampToLimitsFn`);
- * 3. applies each `plant` constraint through the two-bone solver
- *    (`SolveTwoBoneIkFn`), whose angles are not clamped again.
+ * 3. applies the movement's constraints (`SolveConstraintsFn`).
  *
  * Returns a pose with every joint of the skeleton present. The result depends
  * only on the movement, the skeleton and `t` (FIGURE-11).
@@ -128,6 +128,45 @@ export type EvaluateFn = <J extends string>(
   skeleton: Skeleton<J>,
   t: number,
 ) => Pose<J>;
+
+/**
+ * Applies each of the movement's `plant` constraints, in order, to `pose`
+ * through the two-bone solver (`SolveTwoBoneIkFn`), whose angles are not
+ * clamped (`evaluate.ts`). `pose` is not mutated; with no constraint it is
+ * returned itself.
+ */
+export type SolveConstraintsFn = <J extends string>(
+  movement: Movement<J>,
+  skeleton: Skeleton<J>,
+  pose: Pose<J>,
+) => Pose<J>;
+
+// ---------------------------------------------------------------------------
+// Blending (decisions 4 and 6 of #20)
+// ---------------------------------------------------------------------------
+
+/**
+ * The pose a fraction `u` of the way from `from` to `to` (`blend.ts`,
+ * FIGURE-16). At `u <= 0` or `NaN` it returns `from` itself and at `u >= 1`
+ * `to` itself. In between, every root component and Euler angle is
+ * `a + (b - a) * (3u^2 - 2u^3)`, then the movement's constraints are solved
+ * (`SolveConstraintsFn`); every joint of the skeleton is present. Angles are
+ * interpolated per axis, so they stay within the limits the two poses are
+ * within. The arguments are not mutated.
+ */
+export type BlendPosesFn = <J extends string>(
+  movement: Movement<J>,
+  skeleton: Skeleton<J>,
+  from: Pose<J>,
+  to: Pose<J>,
+  u: number,
+) => Pose<J>;
+
+/**
+ * Whether two poses differ (`blend.ts`): a root component by more than 1e-6 m
+ * or an angle by more than 1e-4 degrees. An absent joint counts as angles 0.
+ */
+export type PosesDifferFn = <J extends string>(a: Pose<J>, b: Pose<J>) => boolean;
 
 // ---------------------------------------------------------------------------
 // Playback (decision 5)

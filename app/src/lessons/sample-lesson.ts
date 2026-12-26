@@ -1,0 +1,59 @@
+/**
+ * A sample lesson on Wuji to Qi Shi (decision 13 of
+ * `docs/changes/20-guided-session/design.md`), with one segment of each kind.
+ * With the blends between its segments and repetitions it lasts 49 s.
+ *
+ * It is a placeholder until #22 and claims no teaching authority: its cues
+ * show how a session works, not how the movement should be taught. Its values
+ * are fixed in "The sample lesson" of the folder's `test-design.md`.
+ */
+
+import { WUJI_QISHI } from '../movements/wuji-qishi';
+import type { StickPlusJointName } from '../skeleton/types';
+import type { Breath, Cue, Lesson } from './types';
+
+/** A cue at `at` seconds (see `Cue`), spoken unless `speak` is false. */
+function cue(at: number, text: string, breath: Breath = 'none', speak = true): Cue {
+  return { at, text, breath, speak };
+}
+
+export const SAMPLE_LESSON: Lesson<StickPlusJointName> = {
+  id: 'sample-wuji-qishi',
+  title: 'Raising and lowering the arms',
+  movement: WUJI_QISHI,
+  segments: [
+    {
+      kind: 'explain',
+      time: 0,
+      duration: 3,
+      cues: [
+        cue(0, 'We will raise and lower the arms.'),
+        cue(1.5, 'Watch the figure first.', 'none', false),
+      ],
+    },
+    {
+      kind: 'demonstrate',
+      from: 2,
+      to: 6,
+      speed: 0.5,
+      repeat: 2,
+      cues: [cue(2.5, 'Breathe in as the arms rise.', 'in'), cue(5, 'Keep the shoulders relaxed.')],
+    },
+    {
+      kind: 'hold',
+      time: 6,
+      duration: 2,
+      cues: [cue(0.5, 'Hold here and breathe softly.')],
+    },
+    {
+      kind: 'practise',
+      repeat: 2,
+      cues: [
+        cue(0, 'Now move along with the figure.'),
+        cue(2, 'Breathe in, arms up.', 'in'),
+        cue(6, 'Breathe out, arms down.', 'out'),
+        cue(10, 'Stand still.'),
+      ],
+    },
+  ],
+};

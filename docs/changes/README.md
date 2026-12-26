@@ -28,3 +28,4 @@ in spec deltas follow the rules in [`specs/README.md`](../specs/README.md).
 | [5-stick-plus-figure](5-stick-plus-figure/design.md) | [#5](https://github.com/schalkje/shifu/issues/5) |
 | [10-monotone-interpolation](10-monotone-interpolation/design.md) | [#10](https://github.com/schalkje/shifu/issues/10) |
 | [25-gimli-plugin](25-gimli-plugin/design.md) | [#25](https://github.com/schalkje/shifu/issues/25) |
+| [20-guided-session](20-guided-session/design.md) | [#20](https://github.com/schalkje/shifu/issues/20) |
