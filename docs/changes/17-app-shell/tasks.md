@@ -50,7 +50,7 @@ set too light makes SHELL-3.1 fail.
 - **Complexity:** medium
 - **Owns:** `app/src/styles/`, `app/src/assets/fonts/`, `app/src/ui/theme.ts`
 - **Covers:** SHELL-2.1, SHELL-3.1, SHELL-7.1
-- **Status:** todo
+- **Status:** done
 
 Follow decisions 3, 4 and 10. The styles cover type, spacing, buttons, sliders,
 the select and the focus ring. Copy the font file with its licence.

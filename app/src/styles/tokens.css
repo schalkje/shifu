@@ -1,0 +1,63 @@
+/* The one source of colours, type sizes, spacing and durations. A colour is a literal hex. */
+:root {
+  color-scheme: light dark;
+
+  --color-bg: #f6f2e9;
+  --color-surface: #fffdf7;
+  --color-text: #22252a;
+  --color-text-muted: #5c5f63;
+  --color-accent: #a63d2f;
+  --color-on-accent: #f6f2e9;
+  --color-border: #85817a;
+  --color-focus: #a63d2f;
+  --figure-background: #f6f2e9;
+  --figure-grid: #d5cfc2;
+  --figure-segment: #24474a;
+  --figure-joint: #5f9088;
+
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-sans: system-ui, sans-serif;
+
+  --text-body: 1.125rem;
+  --text-caption: 1.5rem;
+  --text-heading: 2rem;
+  --text-title: 2.75rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius: 0.5rem;
+
+  --target-size: 44px;
+  --bar-height: 56px;
+
+  --duration-fade: 300ms;
+  --duration-drawer: 200ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #14181f;
+    --color-surface: #1e242d;
+    --color-text: #ece7dc;
+    --color-text-muted: #a9adb3;
+    --color-accent: #e58a76;
+    --color-on-accent: #14181f;
+    --color-border: #737b87;
+    --color-focus: #e58a76;
+    --figure-background: #14181f;
+    --figure-grid: #343b46;
+    --figure-segment: #1a8c8a;
+    --figure-joint: #a3d9cf;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fade: 0ms;
+    --duration-drawer: 0ms;
+  }
+}
