@@ -40,7 +40,7 @@ and whether to speak it. An invalid lesson SHALL be rejected.
 - **THEN** a message names the segment and the field
 - **AND** no session can be created from the lesson
 
-**Verified by:** [`validate.test.ts`](../../../app/src/lessons/validate.test.ts)
+**Verified by:** [`validate.test.ts`](../../../app/src/lessons/validate.test.ts), [`session.test.ts`](../../../app/src/lessons/session.test.ts)
 
 ### Requirement LESSON-2: Hands-free session
 

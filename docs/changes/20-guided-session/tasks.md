@@ -35,7 +35,7 @@ T7 and T9 write. Add the index row, prefix `LESSON`.
 - **Complexity:** high
 - **Owns:** `docs/changes/20-guided-session/test-design.md`
 - **Covers:** LESSON-1.1, LESSON-1.2, LESSON-2.1, LESSON-2.2, LESSON-3.1, LESSON-3.2, LESSON-3.3, LESSON-4.1, LESSON-4.2, LESSON-5.1, LESSON-6.1, LESSON-6.2, LESSON-7.1, LESSON-7.2, LESSON-7.3, LESSON-8.1, LESSON-9.1, LESSON-9.2, FIGURE-14.1, FIGURE-16.1, FIGURE-16.2
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact expected values from `design.md`: the span list and
 49 s total of the sample lesson, cue times at 0.5x and 1x on each repetition,
@@ -107,7 +107,7 @@ React.
 - **Kind:** test-unit
 - **Complexity:** high
 - **Owns:** `app/src/lessons/session.test.ts`
-- **Covers:** LESSON-2.1, LESSON-2.2, LESSON-3.1, LESSON-3.2, LESSON-3.3, LESSON-4.1, LESSON-4.2, LESSON-5.1, LESSON-6.1, LESSON-6.2, LESSON-7.1, LESSON-7.2, LESSON-7.3, LESSON-8.1
+- **Covers:** LESSON-1.2, LESSON-2.1, LESSON-2.2, LESSON-3.1, LESSON-3.2, LESSON-3.3, LESSON-4.1, LESSON-4.2, LESSON-5.1, LESSON-6.1, LESSON-6.2, LESSON-7.1, LESSON-7.2, LESSON-7.3, LESSON-8.1
 - **Status:** todo
 
 Write the cases of `test-design.md` with a simulated clock. Run the trial
