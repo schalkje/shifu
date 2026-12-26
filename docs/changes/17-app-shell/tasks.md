@@ -21,7 +21,7 @@ it. The format is in [`docs/changes/README.md`](../README.md).
 - **Complexity:** medium
 - **Owns:** `docs/specs/app-shell/spec.md`, `docs/specs/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Create the spec from its delta, with a **Verified by** line per scenario linking
 the test files T5 and T7 write. Add the index row, prefix `SHELL`.

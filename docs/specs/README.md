@@ -37,3 +37,4 @@ not yet.
 | Capability | Prefix | What it covers |
 |---|---|---|
 | [figure-animation](figure-animation/spec.md) | `FIGURE` | The Stick+ figure, its skeleton and keyframe animation, playback and camera controls. |
+| [app-shell](app-shell/spec.md) | `SHELL` | The Home and Lesson screens, their light and dark themes and layout, and the Lesson screen's control bar and drawer. |
