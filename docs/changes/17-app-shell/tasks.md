@@ -148,7 +148,7 @@ diff against the specs and `design.md` and report gaps as deviations.
 - **Complexity:** low
 - **Owns:** `docs/specs/figure-animation/spec.md`, `docs/specs/lessons/spec.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Start only when #34 is merged and Build has merged `origin/main` into this
 branch; until then Build waits here and says so. Then apply the figure-animation

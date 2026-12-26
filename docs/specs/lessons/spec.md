@@ -4,7 +4,7 @@ Part of the [Shifu specs](../README.md).
 
 - **Prefix:** `LESSON`
 - **Implemented by:** `app/src/lessons/`, `app/src/animation/blend.ts`,
-  `app/src/ui/LessonControls.tsx`, `app/src/main.tsx`.
+  `app/src/ui/LessonControls.tsx`, `app/src/ui/SessionScreen.tsx`.
 - **Decisions:** [ADR 0011](../../adr/0011-lessons-as-data.md).
 
 A lesson guides practice of one movement through segments with timed cues. The
@@ -186,13 +186,13 @@ The session SHALL let the user leave at any time.
 
 ### Requirement LESSON-9: Lesson page
 
-The app SHALL open on a page that plays a lesson, with the active cue as a
-caption and buttons to pause or resume, go back, go to the next segment and
-exit.
+The app SHALL have a page at `#/session` that plays a lesson, with the active
+cue as a caption and buttons to pause or resume, go back, go to the next
+segment and exit.
 
 #### Scenario LESSON-9.1: The lesson plays on load
 
-- **WHEN** the app opens
+- **WHEN** `#/session` opens
 - **THEN** the sample lesson plays to its end with no input
 - **AND** the figure follows the session and the caption shows the active cue
 
