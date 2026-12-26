@@ -13,10 +13,12 @@ changes are reviewed against. What Shifu does is in the
 
 The web app is in [`app/`](../../app/README.md), built with the stack in
 [ADR 0006](../adr/0006-web-technology-stack.md). What the figure does is in the
-[figure animation spec](../specs/figure-animation/spec.md) and what a lesson
-does in the [lessons spec](../specs/lessons/spec.md); the decisions behind the
+[figure animation spec](../specs/figure-animation/spec.md), what a lesson
+does in the [lessons spec](../specs/lessons/spec.md) and what the screens do in
+the [app shell spec](../specs/app-shell/spec.md); the decisions behind the
 parts are in the designs of
-[change 5](../changes/5-stick-plus-figure/design.md) and
+[change 5](../changes/5-stick-plus-figure/design.md),
+[change 17](../changes/17-app-shell/design.md) and
 [change 20](../changes/20-guided-session/design.md). The code in
 [`app/src/`](../../app/src/) has six layers, lowest first:
 
@@ -31,22 +33,55 @@ parts are in the designs of
 - [`lessons/`](../../app/src/lessons/): the lesson format, its validator, the
   session that plays a lesson and a sample lesson
   ([ADR 0011](../adr/0011-lessons-as-data.md));
-- the view: [`render/`](../../app/src/render/) draws with Three.js and
-  [`ui/`](../../app/src/ui/) holds the React controls.
-  [`main.tsx`](../../app/src/main.tsx) wires them together.
+- the view: [`render/`](../../app/src/render/) draws with Three.js,
+  [`ui/`](../../app/src/ui/) holds the React screens and controls, and
+  [`styles/`](../../app/src/styles/) the colours and element styles.
+  [`main.tsx`](../../app/src/main.tsx) loads the stylesheets and mounts
+  [`App`](../../app/src/ui/App.tsx).
 
 Each layer imports only lower layers. `math`, `skeleton`, `animation`,
 `movements` and `lessons` import neither React, Three.js nor the DOM
 (FIGURE-14, checked by [`layers.test.ts`](../../app/src/layers.test.ts)), so a
 later 2D view can reuse them.
 
-The app has two pages, which share the canvas, the view and the camera
-controls: `/` plays the sample lesson and `/?player` is the movement player.
-One frame: the page's clock takes the elapsed time and gives a pose;
+### Screens
+
+[`App`](../../app/src/ui/App.tsx) shows one screen per route, at hash URLs
+([ADR 0012](../adr/0012-hash-routes-with-react-router.md)):
+
+| Address | Screen | Shows |
+|---|---|---|
+| `#/` | [`HomeScreen`](../../app/src/ui/HomeScreen.tsx) | The way into lesson 1. |
+| `#/lesson/1` | [`LessonScreen`](../../app/src/ui/LessonScreen.tsx) | The movement player. |
+| `#/session` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The sample lesson of [change 20](../changes/20-guided-session/design.md); nothing links to it until [#22](https://github.com/schalkje/shifu/issues/22). |
+
+- **React owns the whole DOM** ([ADR 0008](../adr/0008-ui-framework-react.md)).
+  The Three.js view stays imperative behind `createView`, so the render loop
+  stays under the view's control. The controls read their state with
+  `useSyncExternalStore`: the session's controls from the session itself, the
+  player's through an adapter
+  ([`ui/playback-store.ts`](../../app/src/ui/playback-store.ts)). The playback
+  state machine and the session stay free of React.
+- **The view's lifetime is the screen's.** `useFigure` in
+  [`FigureStage.tsx`](../../app/src/ui/FigureStage.tsx) creates a canvas and a
+  view when a screen with the figure opens, and disposes both when it closes.
+  Each opening gets a new canvas, since one whose context was released cannot
+  be used again.
+- **Themes.** [`styles/tokens.css`](../../app/src/styles/tokens.css) is the one
+  source of colours, the figure's included, with a light and a dark set.
+  [`ui/theme.ts`](../../app/src/ui/theme.ts) reads the computed values and
+  reports a change of the system's setting; `view.setColors` then recolours the
+  scene and draws one frame. The view reads no CSS.
+- **The bar.** The rule for when the Lesson screen's bar fades
+  ([SHELL-6](../specs/app-shell/spec.md#requirement-shell-6-the-bar-fades)) is
+  in [`ui/bar-fade.ts`](../../app/src/ui/bar-fade.ts), apart from the DOM. The
+  bar keeps its 56 px row while faded, so the canvas never resizes.
+
+One frame: the screen's clock takes the elapsed time and gives a pose;
 `forwardKinematics` gives world transforms; the view moves its meshes and
 renders. In the player, playback turns elapsed time into movement time and
 `evaluate` gives the pose (interpolation, limit clamping, and plant constraints
-through inverse kinematics). On the lesson page, the session advances by the
+through inverse kinematics). On the session page, the session advances by the
 elapsed time and takes the pose from `evaluate` while the figure moves or
 stands, and from `blendPoses` during a blend.
 
@@ -70,9 +105,9 @@ meshes in [`render/figure.ts`](../../app/src/render/figure.ts).
   Playwright element screenshots instead, which come from the compositor.
 - **Render on demand.** The loop runs only while playback or a lesson session
   plays; a session's frames are its clock, so it also runs while the figure
-  stands still. Any other change (scrub, lesson button, preset, resize, rotation
-  slider, each step of a camera drag) requests one frame; when idle nothing is
-  drawn. `createView` returns `dispose()`, which
+  stands still. Any other change (scrub, lesson button, preset, resize, theme
+  change, rotation slider, each step of a camera drag) requests one frame; when
+  idle nothing is drawn. `createView` returns `dispose()`, which
   stops the loop, removes listeners and the `ResizeObserver`, disposes
   geometries, materials and controls, and releases the WebGL context. The
   renderer factory, frame scheduler, controls and environment are injected, so
@@ -84,13 +119,6 @@ meshes in [`render/figure.ts`](../../app/src/render/figure.ts).
 - **Camera.** A perspective camera on a horizontal circle around the figure,
   with orbit controls limited to horizontal rotation (no pan or zoom) and
   presets for front, side and rear. The camera never changes the pose.
-- **React for the controls only.** React owns the DOM around the canvas
-  ([ADR 0008](../adr/0008-ui-framework-react.md)). The Three.js view stays
-  imperative behind `createView`, so the render loop stays under the view's
-  control. The controls read their state with `useSyncExternalStore`: the lesson
-  controls from the session itself, the player's through an adapter
-  ([`ui/playback-store.ts`](../../app/src/ui/playback-store.ts)). The playback
-  state machine and the session stay free of React.
 
 The app is linted and formatted with Biome
 ([ADR 0007](../adr/0007-lint-and-format-with-biome.md)), and the workflow

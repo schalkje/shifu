@@ -119,7 +119,7 @@ Run one e2e suite at a time on the machine.
 - **Complexity:** medium
 - **Owns:** `docs/adr/`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write the ADR for react-router and hash URLs, with the options: history URLs, a
 small router of our own, and no router. Take the next number free on `main`.
