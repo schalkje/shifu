@@ -76,7 +76,7 @@ values, so the current page and its e2e tests keep working until T6 and T7.
 - **Complexity:** medium
 - **Owns:** `app/src/styles/tokens.test.ts`, `app/src/render/view.test.ts`
 - **Covers:** SHELL-2.2, SHELL-3.1, FIGURE-1.1, FIGURE-15.2
-- **Status:** todo
+- **Status:** done
 
 Compute the contrast ratios from the values in `tokens.css`. Check that
 `setColors` recolours every material and the clear colour and draws one frame.
