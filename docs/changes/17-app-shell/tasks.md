@@ -63,7 +63,7 @@ the select and the focus ring. Copy the font file with its licence.
 - **Complexity:** medium
 - **Owns:** `app/src/render/colors.ts`, `app/src/render/figure.ts`, `app/src/render/view.ts`, `app/src/render/types.ts`
 - **Covers:** SHELL-2.2, FIGURE-1.1, FIGURE-2.2, FIGURE-15.2
-- **Status:** todo
+- **Status:** done
 
 Follow decision 5. Without given colours the view uses today's four
 values, so the current page and its e2e tests keep working until T6 and T7.
