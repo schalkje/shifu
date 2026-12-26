@@ -80,7 +80,7 @@ sample lesson of decision 13, with a header saying it is a placeholder until
 - **Complexity:** high
 - **Owns:** `app/src/lessons/session.ts`, `app/src/lessons/types.ts`
 - **Covers:** LESSON-2.1, LESSON-2.2, LESSON-3.1, LESSON-3.2, LESSON-3.3, LESSON-4.1, LESSON-4.2, LESSON-5.1, LESSON-6.1, LESSON-6.2, LESSON-7.1, LESSON-7.2, LESSON-7.3, LESSON-8.1
-- **Status:** todo
+- **Status:** done
 
 Write `createSession(lesson, skeleton)` as decisions 1 and 5 to 10 say, with
 `play`, `pause`, `next`, `back`, `exit`, `advance`, the pose, the planned
