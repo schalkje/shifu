@@ -88,7 +88,7 @@ Run the trial break and report that it failed as expected.
 - **Depends on:** T3, T4, T10
 - **Kind:** implement
 - **Complexity:** high
-- **Owns:** `app/package.json`, `app/package-lock.json`, `app/index.html`, `app/src/main.tsx`, `app/src/ui/Controls.tsx`, `app/src/ui/CameraControls.tsx`, `app/src/ui/LessonControls.tsx`, `app/src/ui/App.tsx`, `app/src/ui/HomeScreen.tsx`, `app/src/ui/LessonScreen.tsx`, `app/src/ui/SessionScreen.tsx`, `app/src/ui/ControlBar.tsx`, `app/src/ui/MoreDrawer.tsx`, `app/src/ui/bar-fade.ts`, `app/src/ui/screens.css`
+- **Owns:** `app/package.json`, `app/package-lock.json`, `app/index.html`, `app/src/main.tsx`, `app/src/ui/Controls.tsx`, `app/src/ui/CameraControls.tsx`, `app/src/ui/LessonControls.tsx`, `app/src/ui/App.tsx`, `app/src/ui/HomeScreen.tsx`, `app/src/ui/LessonScreen.tsx`, `app/src/ui/SessionScreen.tsx`, `app/src/ui/FigureStage.tsx`, `app/src/vite-env.d.ts`, `app/src/ui/ControlBar.tsx`, `app/src/ui/MoreDrawer.tsx`, `app/src/ui/bar-fade.ts`, `app/src/ui/screens.css`
 - **Covers:** SHELL-1.1, SHELL-1.2, SHELL-1.3, SHELL-2.1, SHELL-2.2, SHELL-4.1, SHELL-4.2, SHELL-5.1, SHELL-6.1, SHELL-6.2, SHELL-6.3, SHELL-6.4, SHELL-7.1, SHELL-8.1, LESSON-9.1
 - **Status:** todo
 
