@@ -2,22 +2,47 @@
 
 Part of the [Shifu documentation](../README.md#documentation).
 
-The Shifu web app shows Stick+, an articulated 3D figure, playing the Wuji to
-Qi Shi opening, with playback and camera controls. The stack is decided in
+The Shifu web app shows Stick+, an articulated 3D figure, performing the Wuji
+to Qi Shi opening. It opens on a lesson that guides you through the movement,
+and also has a movement player. The stack is decided in
 [ADR 0006](../docs/adr/0006-web-technology-stack.md), and React for the
 controls in [ADR 0008](../docs/adr/0008-ui-framework-react.md). How it is built
 is in the [architecture overview](../docs/architecture/README.md#parts).
 
 ## Using the app
 
-Run `npm run dev` and open the URL it prints. The controls are below the
-canvas:
+Run `npm run dev` and open the URL it prints. The app has two pages, each with
+its controls below the canvas.
+
+### The lesson page
+
+The address `/` plays a sample lesson as soon as it opens
+([lessons spec](../docs/specs/lessons/spec.md)); the lesson is a placeholder
+with no teaching authority. The current cue is shown as a caption.
+
+- **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
+  Exit, **Play** starts it from the beginning.
+- **Back** restarts the segment or returns to the previous one
+  ([LESSON-7](../docs/specs/lessons/spec.md#requirement-lesson-7-back)).
+- **Next** skips to the next segment.
+- **Exit** stops the lesson and returns to its start.
+- The camera controls, as below.
+
+### The movement player
+
+The address `/?player` plays the movement on its own. It starts paused.
 
 - **Play / Pause** starts and stops the movement. **Restart** goes back to the
   start.
 - **Speed** sets the playback speed: 0.25x, 0.5x, 1x or 2x.
 - **Timeline** scrubs through the movement; the readout next to it shows the
   time and the duration in seconds.
+- The camera controls, as below.
+
+### The camera controls
+
+Both pages have them.
+
 - **Rotation** turns the camera around the figure. Dragging the canvas does the
   same: the camera orbits horizontally only.
 - **Front**, **Side** and **Rear** put the camera at 0, 90 and 180 degrees.
@@ -60,22 +85,29 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
 
 ## Layout
 
-- `src/main.tsx`: wires the layers: the movement, playback, the view and the
-  controls.
+- `src/main.tsx`: wires the layers into the two pages: the lesson session or
+  playback, the view and the controls.
 - `src/math/`: vectors and quaternions.
 - `src/skeleton/`: the Stick+ figure, pose limits, forward and inverse
   kinematics.
 - `src/animation/`: keyframes, interpolation, evaluating a movement at a time,
-  and playback.
+  blending between two poses (`blend.ts`), and playback.
 - `src/movements/`: the movement data (`wuji-qishi.ts`; `test-wave.ts` is a
   test fixture).
+- `src/lessons/`: the lesson format (`types.ts`), its validator
+  (`validate.ts`), the session that plays a lesson (`session.ts`) and the
+  sample lesson (`sample-lesson.ts`).
 - `src/render/`: the Three.js view, figure meshes and colours.
-- `src/ui/`: the React controls and the store that connects them to playback.
+- `src/ui/`: the React controls of the lesson page (`LessonControls.tsx`) and
+  the player (`Controls.tsx`), the camera controls both use
+  (`CameraControls.tsx`), and the stores that connect them to playback and the
+  camera.
 - `src/testing/helpers.ts`: helpers shared by unit tests.
 - Unit tests sit next to their sources (`*.test.ts`). `src/layers.test.ts`
   checks the dependency rule between the layers.
-- `e2e/`: the Playwright tests: `stickplus.spec.ts`, `playback.spec.ts`,
-  `camera.spec.ts` and `density.spec.ts`, with `helpers.ts`.
+- `e2e/`: the Playwright tests: `lesson.spec.ts`, `stickplus.spec.ts`,
+  `playback.spec.ts`, `camera.spec.ts` and `density.spec.ts`, with
+  `helpers.ts`.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and
   TypeScript configuration.
 - `biome.json`: lint and format configuration (Biome). `app/` is checked out

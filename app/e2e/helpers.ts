@@ -3,6 +3,10 @@
  * `docs/changes/5-stick-plus-figure/tasks.md`), after "e2e tests: the page
  * contract and the helpers" in `test-design.md`.
  *
+ * `openApp` opens the movement player at `/?player`, which the FIGURE specs
+ * test; the lesson page at `/` has its own helpers in `lesson.spec.ts`
+ * (change #20).
+ *
  * Screenshots are element screenshots of the canvas (`preserveDrawingBuffer`
  * is off, so the canvas is never read back). They are decoded and measured
  * inside the page, so no PNG library is needed: each measure below is a
@@ -469,9 +473,12 @@ export async function waitForFigure(page: Page): Promise<{ png: Buffer; counts: 
   return last;
 }
 
-/** Loads the app and waits for its first frame. */
+/**
+ * Loads the movement player at `/?player` and waits for its first frame. It
+ * needs the real clock: on a paused `page.clock` no frame is drawn.
+ */
 export async function openApp(page: Page): Promise<{ png: Buffer; counts: ClassCounts }> {
-  await page.goto('/');
+  await page.goto('/?player');
   await expect(canvasOf(page)).toBeVisible();
   return waitForFigure(page);
 }

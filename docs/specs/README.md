@@ -38,3 +38,4 @@ not yet.
 |---|---|---|
 | [figure-animation](figure-animation/spec.md) | `FIGURE` | The Stick+ figure, its skeleton and keyframe animation, playback and camera controls. |
 | [app-shell](app-shell/spec.md) | `SHELL` | The Home and Lesson screens, their light and dark themes and layout, and the Lesson screen's control bar and drawer. |
+| [lessons](lessons/spec.md) | `LESSON` | Lessons as data, the session that plays one hands-free with timed cues and blends, and the lesson page. |

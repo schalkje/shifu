@@ -1,0 +1,176 @@
+# Delta: lessons
+
+Part of the [change folder for #20](../../design.md). Creates the
+[lessons spec](../../../../specs/lessons/spec.md), prefix `LESSON`. The format
+is in [`docs/changes/README.md`](../../../README.md).
+
+## ADDED
+
+### Requirement LESSON-1: Lessons are data
+
+A lesson SHALL be data with an id, a title, one movement and an ordered list
+of segments. A segment is one of:
+
+- **explain**: the figure still at a movement time for a number of seconds;
+- **demonstrate**: a time range of the movement at a playback speed, repeated
+  a number of times;
+- **hold**: the figure still at a movement time for a number of seconds;
+- **practise**: the whole movement at speed 1, repeated a number of times.
+
+Each segment has timed cues with a text, a breath marker (in, out or none)
+and whether to speak it. An invalid lesson SHALL be rejected.
+
+#### Scenario LESSON-1.1: A valid lesson is accepted
+
+- **WHEN** a lesson with all four segment kinds and valid fields is validated
+- **THEN** no problem is reported
+
+#### Scenario LESSON-1.2: An invalid lesson is rejected
+
+- **WHEN** a lesson has a time outside its movement, a demonstrate range whose end is not after its start, a speed that is not a playback speed, a repeat count that is not a whole number of at least 1, a duration of 0 or less, a number that is not finite, no segments, or a cue that is outside its segment, at its end, or not after the cue before it
+- **THEN** a message names the segment and the field
+- **AND** no session can be created from the lesson
+
+### Requirement LESSON-2: Hands-free session
+
+A session SHALL play a lesson from start to end with no input, and SHALL
+report its planned duration before it plays. The same time steps SHALL give
+the same state.
+
+#### Scenario LESSON-2.1: Every segment plays in order
+
+- **WHEN** a session is advanced with no input
+- **THEN** it plays every segment in order, each demonstrate and practise segment its full number of repetitions
+- **AND** it then emits `completed` with an empty list of skipped segments
+
+#### Scenario LESSON-2.2: The total time is known in advance
+
+- **WHEN** a session plays to its end with no input
+- **THEN** the time it took equals the sum of the segment and blend durations it reported before it started, whatever the size of the steps
+
+### Requirement LESSON-3: Timed cues
+
+A session SHALL expose at most one active cue, with its text, breath marker
+and speak flag.
+
+#### Scenario LESSON-3.1: Cues follow the movement
+
+- **GIVEN** a demonstrate or practise segment
+- **WHEN** the movement reaches a cue's time
+- **THEN** that cue becomes active, on every repetition and at every speed
+
+#### Scenario LESSON-3.2: Cues follow the clock while the figure is still
+
+- **GIVEN** an explain or hold segment
+- **WHEN** a cue's seconds since the segment began have passed
+- **THEN** that cue becomes active
+
+#### Scenario LESSON-3.3: A cue lasts until the next
+
+- **WHEN** a cue is active
+- **THEN** it stays active until the next cue starts or its segment ends
+- **AND** no cue is active in a blend that leads into another segment
+
+### Requirement LESSON-4: No jumps
+
+When the pose at the end of a segment or repetition differs from the pose the
+next one starts in, the session SHALL insert a blend of 1 s between them. Exit,
+and play after the end, go to the start pose at once.
+
+#### Scenario LESSON-4.1: Blends only where poses differ
+
+- **WHEN** a session lists its segments and blends
+- **THEN** there is a blend of 1 s wherever two consecutive poses differ, and none where they are the same
+
+#### Scenario LESSON-4.2: The figure never jumps
+
+- **WHEN** the sample lesson is sampled every 1 ms across every segment boundary and through every blend
+- **THEN** no joint moves more than 2 mm between consecutive samples
+- **AND** every bone keeps its rest length within 1e-6 m
+- **AND** every planted ankle stays within 1e-6 m of its target
+
+### Requirement LESSON-5: Pause and resume
+
+The session SHALL let the user pause and resume.
+
+#### Scenario LESSON-5.1: Pause freezes the session
+
+- **WHEN** the session is paused and time passes
+- **THEN** the session time, the pose and the active cue do not change
+- **AND** resume continues from the same point
+
+### Requirement LESSON-6: Next
+
+The session SHALL let the user skip to the next segment.
+
+#### Scenario LESSON-6.1: Next skips the current segment
+
+- **WHEN** the user goes to the next segment
+- **THEN** the session moves to the start of the following segment, through a blend if the poses differ
+- **AND** the segment left is recorded as skipped
+
+#### Scenario LESSON-6.2: Next on the last segment completes
+
+- **WHEN** the user presses next in the last segment
+- **THEN** the session ends and emits `completed` with that segment in the skipped list
+
+### Requirement LESSON-7: Back
+
+The session SHALL let the user repeat a segment or return to the previous one.
+
+#### Scenario LESSON-7.1: Back early in a segment
+
+- **WHEN** the user goes back less than 2 s after a segment that is not the first began, or during the blend that leads into it
+- **THEN** the session moves to the start of the previous segment
+
+#### Scenario LESSON-7.2: Back later in a segment
+
+- **WHEN** the user goes back 2 s or more after a segment began, or at any time in the first segment
+- **THEN** the session restarts that segment
+
+#### Scenario LESSON-7.3: A replayed segment is not skipped
+
+- **GIVEN** a segment recorded as skipped
+- **WHEN** the user goes back to it and it plays to its end
+- **THEN** `completed` does not list it as skipped
+
+### Requirement LESSON-8: Exit
+
+The session SHALL let the user leave at any time.
+
+#### Scenario LESSON-8.1: Exit stops the session
+
+- **GIVEN** a session that has started and not completed
+- **WHEN** the user exits
+- **THEN** the session stops, returns to its start and emits `exited` with the segment it was in
+- **AND** it does not emit `completed`
+
+### Requirement LESSON-9: Lesson page
+
+The app SHALL open on a page that plays a lesson, with the active cue as a
+caption and buttons to pause or resume, go back, go to the next segment and
+exit.
+
+#### Scenario LESSON-9.1: The lesson plays on load
+
+- **WHEN** the app opens
+- **THEN** the sample lesson plays to its end with no input
+- **AND** the figure follows the session and the caption shows the active cue
+
+#### Scenario LESSON-9.2: The buttons control the session
+
+- **WHEN** the user presses Pause, Play, Back, Next or Exit
+- **THEN** the session pauses, resumes, goes back, goes to the next segment or exits
+- **AND** after Exit it stands at its start, not playing
+
+## MODIFIED
+
+None.
+
+## REMOVED
+
+None.
+
+## Retired by this change
+
+None.
