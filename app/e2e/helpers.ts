@@ -1,11 +1,13 @@
 /**
- * Helpers for the e2e tests of the Stick+ figure (T11 of
- * `docs/changes/5-stick-plus-figure/tasks.md`), after "e2e tests: the page
- * contract and the helpers" in `test-design.md`.
+ * Helpers for the e2e tests: the page contract, the Lesson screen's bar and
+ * drawer, the controlled clock, and the measures on screenshots. After "The
+ * screens" and "Shared conventions" in
+ * `docs/changes/17-app-shell/test-design.md`, and the measures of
+ * `docs/changes/5-stick-plus-figure/test-design.md`.
  *
- * `openApp` opens the movement player at `/?player`, which the FIGURE specs
- * test; the lesson page at `/` has its own helpers in `lesson.spec.ts`
- * (change #20).
+ * `openApp` opens the Lesson screen at `/#/lesson/1` in a theme, dark unless
+ * told otherwise. The sample session at `/#/session` has its own helpers in
+ * `lesson.spec.ts`.
  *
  * Screenshots are element screenshots of the canvas (`preserveDrawingBuffer`
  * is off, so the canvas is never read back). They are decoded and measured
@@ -34,7 +36,18 @@ export const speedOf = (page: Page): Locator =>
   page.getByRole('combobox', { name: 'Speed', exact: true });
 export const buttonOf = (page: Page, name: string): Locator =>
   page.getByRole('button', { name, exact: true });
+export const linkOf = (page: Page, name: string): Locator =>
+  page.getByRole('link', { name, exact: true });
+/** The time readout; an attribute of it can be read while the drawer is closed. */
 export const outputOf = (page: Page): Locator => page.locator('output');
+export const stageOf = (page: Page): Locator => page.locator('.stage');
+export const barOf = (page: Page): Locator =>
+  page.getByRole('group', { name: 'Playback controls', exact: true });
+/** By its id, not its role: closed, the drawer has none. */
+export const drawerOf = (page: Page): Locator => page.locator('#more-drawer');
+
+export type ThemeName = 'light' | 'dark';
+export const THEMES: readonly ThemeName[] = ['light', 'dark'];
 
 /**
  * Sets a range input's value through the prototype's native setter and fires
@@ -66,21 +79,126 @@ export async function settle(page: Page): Promise<void> {
   );
 }
 
-/** Pauses (if playing), scrubs the Timeline to `t` and waits until that frame is drawn. */
-export async function pauseAt(page: Page, t: number): Promise<void> {
-  const pause = buttonOf(page, 'Pause');
-  if (await pause.isVisible()) {
-    await pause.click();
-  }
+// ---------------------------------------------------------------------------
+// The bar and the drawer
+// ---------------------------------------------------------------------------
+
+/** The centre of an element, in viewport coordinates. */
+export async function centreOf(target: Locator): Promise<{ x: number; y: number }> {
+  const box = await target.boundingBox();
+  if (!box) throw new Error('The element has no box');
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/**
+ * Clicks a button of the bar, which may have faded: a move of the mouse over the
+ * canvas brings it back first. Two points, so one of them is always a move.
+ */
+export async function clickBar(page: Page, name: string): Promise<void> {
+  const { x, y } = await centreOf(canvasOf(page));
+  await page.mouse.move(x - 20, y);
+  await page.mouse.move(x + 20, y);
+  await expect(barOf(page)).toHaveAttribute('data-faded', 'false');
+  await buttonOf(page, name).click();
+}
+
+async function toggleDrawer(page: Page, open: boolean): Promise<void> {
+  // In one call: while the movement plays, each call to the page waits for a frame.
+  const state = () =>
+    page.evaluate(() => {
+      const drawer = document.querySelector('#more-drawer');
+      return drawer
+        ? {
+            open: drawer.getAttribute('data-open'),
+            visibility: getComputedStyle(drawer).visibility,
+            animations: drawer.getAnimations().length,
+          }
+        : null;
+    });
+  const before = await state();
+  // The session screen has no drawer.
+  if (before === null) return;
+  if (before.open !== String(open)) await clickBar(page, 'More');
+  // Its transition is over.
+  const visibility = open ? 'visible' : 'hidden';
+  await expect.poll(state).toEqual({ open: String(open), visibility, animations: 0 });
+}
+
+/** Opens the drawer with the mouse, unless it is open, and waits until it stands still. */
+export const openDrawer = (page: Page): Promise<void> => toggleDrawer(page, true);
+/** Closes the drawer with the mouse, unless it is closed, and waits until it has gone. */
+export const closeDrawer = (page: Page): Promise<void> => toggleDrawer(page, false);
+
+/** Sets the Timeline to `t` seconds, in the drawer. */
+export async function scrub(page: Page, t: number): Promise<void> {
+  await openDrawer(page);
   await setRange(timelineOf(page), t);
+}
+
+/** Sets the Rotation slider to `deg` degrees, in the drawer. */
+export async function rotate(page: Page, deg: number): Promise<void> {
+  await openDrawer(page);
+  await setRange(rotationOf(page), deg);
+}
+
+/** Presses Front, Side or Rear, in the drawer. */
+export async function preset(page: Page, name: string): Promise<void> {
+  await openDrawer(page);
+  await buttonOf(page, name).click();
+}
+
+/** Chooses a speed, in the drawer. */
+export async function setSpeed(page: Page, speed: string): Promise<void> {
+  await openDrawer(page);
+  await speedOf(page).selectOption(speed);
+}
+
+/**
+ * Pauses (if playing), scrubs the Timeline to `t` and waits until that frame is
+ * drawn. Leaves the drawer open. Not for the controlled clock, where `settle` hangs.
+ */
+export async function pauseAt(page: Page, t: number): Promise<void> {
+  if ((await buttonOf(page, 'Pause').count()) > 0) {
+    await clickBar(page, 'Pause');
+  }
+  await scrub(page, t);
   await expect(outputOf(page)).toHaveAttribute('data-time', t.toFixed(2));
   await expect(buttonOf(page, 'Play')).toBeVisible();
   await settle(page);
 }
 
-/** A PNG of the canvas element, in device pixels. */
-export async function shot(page: Page): Promise<Buffer> {
+/** A PNG of the canvas element, in device pixels, with whatever lies over it. */
+export async function shotAsIs(page: Page): Promise<Buffer> {
   return canvasOf(page).screenshot({ animations: 'disabled' });
+}
+
+/** A PNG of the canvas element, in device pixels. Closes the drawer, and leaves it closed. */
+export async function shot(page: Page): Promise<Buffer> {
+  await closeDrawer(page);
+  return shotAsIs(page);
+}
+
+// ---------------------------------------------------------------------------
+// The controlled clock
+// ---------------------------------------------------------------------------
+
+/**
+ * Puts the page on a clock that stands still unless a test moves it. Call it
+ * before `goto`. It rules timers, animation frames and `performance.now`, not
+ * CSS transitions.
+ */
+export async function installClock(page: Page): Promise<void> {
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
+}
+
+/**
+ * Moves the controlled clock by `ms`, then gives React time to render. Each due
+ * callback runs once, so the movement gets one frame, of at most 250 ms.
+ */
+export async function advance(page: Page, ms: number): Promise<void> {
+  await page.clock.fastForward(ms);
+  await page.waitForTimeout(50);
 }
 
 // ---------------------------------------------------------------------------
@@ -90,15 +208,49 @@ export async function shot(page: Page): Promise<Buffer> {
 export const CLASS_NAMES = ['background', 'grid', 'segment', 'joint', 'other'] as const;
 export type PixelClass = (typeof CLASS_NAMES)[number];
 
+type Rgb = readonly [number, number, number];
+type Range = readonly [number, number];
+
+/** How one theme's pixels are told apart. */
+interface ClassRules {
+  /** Each channel within the tolerance of the colour. */
+  readonly background: { readonly rgb: Rgb; readonly tolerance: number };
+  readonly grid: { readonly rgb: Rgb; readonly tolerance: number };
+  /** Hue in degrees, saturation and value (HSV), bounds included. */
+  readonly segment: { readonly h: Range; readonly s: Range; readonly v: Range };
+  readonly joint: { readonly h: Range; readonly s: Range; readonly v: Range };
+}
+
+/**
+ * "Pixel classes per theme" of the test design. Segments and joints go by hue
+ * and saturation, since shading hardly changes those.
+ */
+const CLASS_RULES: Readonly<Record<ThemeName, ClassRules>> = {
+  light: {
+    background: { rgb: [246, 242, 233], tolerance: 4 },
+    grid: { rgb: [213, 207, 194], tolerance: 8 },
+    segment: { h: [175, 195], s: [0.44, 1], v: [0.1, 0.36] },
+    joint: { h: [155, 178], s: [0.24, 0.44], v: [0.25, 0.68] },
+  },
+  dark: {
+    background: { rgb: [20, 24, 31], tolerance: 4 },
+    grid: { rgb: [52, 59, 70], tolerance: 8 },
+    segment: { h: [160, 195], s: [0.55, 1], v: [0.25, 1] },
+    joint: { h: [150, 185], s: [0.12, 0.4], v: [0.42, 1] },
+  },
+};
+
 /**
  * The class of one RGB pixel, as an index into `CLASS_NAMES`; first match
- * wins. Background (53, 53, 56) and grid (90, 90, 94) by distance; segment
- * (26, 140, 138) and joint (163, 217, 207) by hue and saturation, since
- * shading changes their lightness only. Self-contained: it runs in the page.
+ * wins. Self-contained: it runs in the page.
  */
-export function classifyRgb(r: number, g: number, b: number): number {
-  if (Math.abs(r - 53) <= 4 && Math.abs(g - 53) <= 4 && Math.abs(b - 56) <= 4) return 0;
-  if (Math.abs(r - 90) <= 8 && Math.abs(g - 90) <= 8 && Math.abs(b - 94) <= 8) return 1;
+function classify(rules: ClassRules, r: number, g: number, b: number): number {
+  const near = ({ rgb, tolerance }: ClassRules['grid']) =>
+    Math.abs(r - rgb[0]) <= tolerance &&
+    Math.abs(g - rgb[1]) <= tolerance &&
+    Math.abs(b - rgb[2]) <= tolerance;
+  if (near(rules.background)) return 0;
+  if (near(rules.grid)) return 1;
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
   if (max === 0 || max === min) return 4;
@@ -110,13 +262,25 @@ export function classifyRgb(r: number, g: number, b: number): number {
   else if (max === g) h = 60 * ((b - r) / d + 2);
   else h = 60 * ((r - g) / d + 4);
   if (h < 0) h += 360;
-  if (h >= 160 && h <= 195 && s >= 0.55 && v >= 0.2) return 2;
-  if (h >= 150 && h <= 185 && s >= 0.12 && s <= 0.4 && v >= 0.45) return 3;
+  const inside = (x: number, range: Range) => x >= range[0] && x <= range[1];
+  const matches = (c: ClassRules['segment']) => inside(h, c.h) && inside(s, c.s) && inside(v, c.v);
+  if (matches(rules.segment)) return 2;
+  if (matches(rules.joint)) return 3;
   return 4;
 }
 
-export function classifyName(r: number, g: number, b: number): PixelClass {
-  return CLASS_NAMES[classifyRgb(r, g, b)];
+/** The class of one RGB pixel in a theme, as an index into `CLASS_NAMES`. */
+export function classifyRgb(r: number, g: number, b: number, theme: ThemeName = 'dark'): number {
+  return classify(CLASS_RULES[theme], r, g, b);
+}
+
+export function classifyName(
+  r: number,
+  g: number,
+  b: number,
+  theme: ThemeName = 'dark',
+): PixelClass {
+  return CLASS_NAMES[classifyRgb(r, g, b, theme)];
 }
 
 /**
@@ -146,7 +310,9 @@ interface Img {
 
 /** The measures, rebuilt in the page; each gets this object as `lib`. */
 interface Lib {
-  classifyRgb: typeof classifyRgb;
+  /** The rules of the theme the images are in. */
+  rules: ClassRules;
+  classify: typeof classify;
   classCounts: typeof classCounts;
   figureBounds: typeof figureBounds;
   imageDiff: typeof imageDiff;
@@ -269,12 +435,13 @@ function shankWidth(lib: Lib, img: Img, dsf: number): ShankWidth {
   const h = box.height;
   const from = box.bottom - Math.round(0.2 * h);
   const to = box.bottom - Math.round(0.12 * h);
-  const bg = [53, 53, 56];
+  const bg = lib.rules.background.rgb;
   const px = (x: number, y: number) => {
     const i = (y * img.width + x) * 4;
     return [img.data[i], img.data[i + 1], img.data[i + 2]];
   };
-  const dist = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+  const dist = (p: readonly number[], q: readonly number[]) =>
+    Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
   const coverage = (x: number, y: number, coreX: number) => {
     if (x < 0 || x >= img.width) return 0;
     const core = dist(px(coreX, y), bg);
@@ -378,28 +545,34 @@ function cues(lib: Lib, img: Img): Cues {
   };
 }
 
-const MEASURES = { classifyRgb, classCounts, figureBounds, imageDiff, shankWidth, cues };
+const MEASURES = { classify, classCounts, figureBounds, imageDiff, shankWidth, cues };
 const MEASURE_SOURCES = Object.fromEntries(
   Object.entries(MEASURES).map(([name, fn]) => [name, fn.toString()]),
 );
 
 /**
- * Decodes the PNGs in the page and calls the measure `name` with
- * `(lib, ...images, ...args)`.
+ * Decodes the PNGs in the page, classes their pixels by the theme's rules and
+ * calls the measure `name` with `(lib, ...images, ...args)`.
  */
 async function measure<T>(
   page: Page,
   name: keyof typeof MEASURES,
   pngs: readonly Buffer[],
+  theme: ThemeName,
   args: readonly unknown[] = [],
 ): Promise<T> {
   return page.evaluate(
-    async ({ sources, name, images, args }) => {
-      const lib: Record<string, unknown> = {};
+    async ({ sources, name, images, rules, args }) => {
+      const lib: Record<string, unknown> = { rules };
       for (const [key, source] of Object.entries(sources)) {
         lib[key] = new Function(`return (${source});`)();
       }
-      const classify = lib.classifyRgb as (r: number, g: number, b: number) => number;
+      const classifyPixel = lib.classify as (
+        rules: unknown,
+        r: number,
+        g: number,
+        b: number,
+      ) => number;
       const decoded = await Promise.all(
         images.map(async (base64) => {
           const bytes = Uint8Array.from(atob(base64), (ch) => ch.charCodeAt(0));
@@ -414,7 +587,7 @@ async function measure<T>(
           const { data } = ctx.getImageData(0, 0, bitmap.width, bitmap.height);
           const cls = new Uint8Array(bitmap.width * bitmap.height);
           for (let i = 0, p = 0; p < cls.length; i += 4, p++) {
-            cls[p] = classify(data[i], data[i + 1], data[i + 2]);
+            cls[p] = classifyPixel(rules, data[i], data[i + 1], data[i + 2]);
           }
           return { width: bitmap.width, height: bitmap.height, data, cls };
         }),
@@ -422,19 +595,27 @@ async function measure<T>(
       const fn = lib[name] as (...a: unknown[]) => unknown;
       return fn(lib, ...decoded, ...args);
     },
-    { sources: MEASURE_SOURCES, name, images: pngs.map((p) => p.toString('base64')), args },
+    {
+      sources: MEASURE_SOURCES,
+      name,
+      images: pngs.map((p) => p.toString('base64')),
+      rules: CLASS_RULES[theme],
+      args,
+    },
   ) as Promise<T>;
 }
 
-export const classCountsOf = (page: Page, png: Buffer) =>
-  measure<ClassCounts>(page, 'classCounts', [png]);
-export const figureBoundsOf = (page: Page, png: Buffer) =>
-  measure<Bounds | null>(page, 'figureBounds', [png]);
+export const classCountsOf = (page: Page, png: Buffer, theme: ThemeName = 'dark') =>
+  measure<ClassCounts>(page, 'classCounts', [png], theme);
+export const figureBoundsOf = (page: Page, png: Buffer, theme: ThemeName = 'dark') =>
+  measure<Bounds | null>(page, 'figureBounds', [png], theme);
+/** Compares colours, not classes, so it needs no theme. */
 export const imageDiffOf = (page: Page, a: Buffer, b: Buffer, tol: number) =>
-  measure<number>(page, 'imageDiff', [a, b], [tol]);
-export const shankWidthCss = (page: Page, png: Buffer, dsf: number) =>
-  measure<ShankWidth>(page, 'shankWidth', [png], [dsf]);
-export const cuesOf = (page: Page, png: Buffer) => measure<Cues>(page, 'cues', [png]);
+  measure<number>(page, 'imageDiff', [a, b], 'dark', [tol]);
+export const shankWidthCss = (page: Page, png: Buffer, dsf: number, theme: ThemeName = 'dark') =>
+  measure<ShankWidth>(page, 'shankWidth', [png], theme, [dsf]);
+export const cuesOf = (page: Page, png: Buffer, theme: ThemeName = 'dark') =>
+  measure<Cues>(page, 'cues', [png], theme);
 
 /** Asserts the class minimums on counts. */
 export function expectMinimums(
@@ -452,13 +633,16 @@ export function expectMinimums(
  * Polls a screenshot every 250 ms for up to 10 s until the segment count
  * reaches its minimum: the first frame is drawn. Returns that screenshot.
  */
-export async function waitForFigure(page: Page): Promise<{ png: Buffer; counts: ClassCounts }> {
+export async function waitForFigure(
+  page: Page,
+  theme: ThemeName = 'dark',
+): Promise<{ png: Buffer; counts: ClassCounts }> {
   let last: { png: Buffer; counts: ClassCounts } | null = null;
   await expect
     .poll(
       async () => {
         const png = await shot(page);
-        const counts = await classCountsOf(page, png);
+        const counts = await classCountsOf(page, png, theme);
         last = { png, counts };
         return counts.segment / counts.total;
       },
@@ -474,26 +658,42 @@ export async function waitForFigure(page: Page): Promise<{ png: Buffer; counts: 
 }
 
 /**
- * Loads the movement player at `/?player` and waits for its first frame. It
- * needs the real clock: on a paused `page.clock` no frame is drawn.
+ * Loads the Lesson screen in a theme and waits for its first frame. It needs the
+ * real clock: on a paused `page.clock` no frame is drawn (`openOnClock`).
  */
-export async function openApp(page: Page): Promise<{ png: Buffer; counts: ClassCounts }> {
-  await page.goto('/?player');
+export async function openApp(
+  page: Page,
+  theme: ThemeName = 'dark',
+): Promise<{ png: Buffer; counts: ClassCounts }> {
+  await page.emulateMedia({ colorScheme: theme });
+  await page.goto('/#/lesson/1');
   await expect(canvasOf(page)).toBeVisible();
-  return waitForFigure(page);
+  return waitForFigure(page, theme);
 }
 
-/** Drags on the canvas with the left button, from its centre offset by `startDx`, by (dx, dy). */
+/** Loads the Lesson screen in a theme on the controlled clock and draws its first frames. */
+export async function openOnClock(page: Page, theme: ThemeName = 'dark'): Promise<void> {
+  await installClock(page);
+  await page.emulateMedia({ colorScheme: theme });
+  await page.goto('/#/lesson/1');
+  await expect(canvasOf(page)).toBeVisible();
+  await advance(page, 100);
+  await advance(page, 100);
+}
+
+/**
+ * Drags on the canvas with the left button, from its centre offset by `startDx`,
+ * by (dx, dy). Closes the drawer first, since that covers a part of the canvas.
+ */
 export async function dragCanvas(
   page: Page,
   dx: number,
   dy: number,
   options: { startDx?: number; steps?: number } = {},
 ): Promise<void> {
-  const box = await canvasOf(page).boundingBox();
-  if (!box) throw new Error('No canvas box');
-  const x0 = box.x + box.width / 2 + (options.startDx ?? 0);
-  const y0 = box.y + box.height / 2;
+  await closeDrawer(page);
+  const { x, y: y0 } = await centreOf(canvasOf(page));
+  const x0 = x + (options.startDx ?? 0);
   await page.mouse.move(x0, y0);
   await page.mouse.down();
   await page.mouse.move(x0 + dx, y0 + dy, { steps: options.steps ?? 30 });
