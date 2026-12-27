@@ -33,7 +33,7 @@ share, and which existing end-to-end tests of Home change.
 - **Complexity:** medium
 - **Owns:** `docs/specs/progress/spec.md`, `docs/specs/README.md`, `docs/specs/app-shell/spec.md`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Create the progress spec from its delta, apply the app-shell delta, and
 describe the progress folder, what is stored and how to clear it.

@@ -14,13 +14,15 @@ changes are reviewed against. What Shifu does is in the
 The web app is in [`app/`](../../app/README.md), built with the stack in
 [ADR 0006](../adr/0006-web-technology-stack.md). What the figure does is in the
 [figure animation spec](../specs/figure-animation/spec.md), what a lesson
-does in the [lessons spec](../specs/lessons/spec.md) and what the screens do in
-the [app shell spec](../specs/app-shell/spec.md); the decisions behind the
+does in the [lessons spec](../specs/lessons/spec.md), what is kept of the user's
+practice in the [progress spec](../specs/progress/spec.md) and what the screens
+do in the [app shell spec](../specs/app-shell/spec.md); the decisions behind the
 parts are in the designs of
 [change 5](../changes/5-stick-plus-figure/design.md),
-[change 17](../changes/17-app-shell/design.md) and
-[change 20](../changes/20-guided-session/design.md). The code in
-[`app/src/`](../../app/src/) has six layers, lowest first:
+[change 17](../changes/17-app-shell/design.md),
+[change 20](../changes/20-guided-session/design.md) and
+[change 23](../changes/23-home-progress/design.md). The code in
+[`app/src/`](../../app/src/) has seven layers, lowest first:
 
 - [`math/`](../../app/src/math/): vectors and quaternions;
 - [`skeleton/`](../../app/src/skeleton/): the Stick+ figure as joints and
@@ -31,8 +33,13 @@ parts are in the designs of
 - [`movements/`](../../app/src/movements/): the movement data, Wuji to Qi Shi
   (`test-wave.ts` is a test fixture);
 - [`lessons/`](../../app/src/lessons/): the lesson format, its validator, the
-  session that plays a lesson and a sample lesson
-  ([ADR 0011](../adr/0011-lessons-as-data.md));
+  session that plays a lesson, a sample lesson
+  ([ADR 0011](../adr/0011-lessons-as-data.md)) and the lesson path of Yang 24
+  as data (`path.ts`);
+- [`progress/`](../../app/src/progress/): what the user has practised. It holds
+  pure rules, a store and the recorder that the playing screens feed.
+  `app-progress.ts` makes the app's one store, and is the only file that touches
+  `localStorage`, the clock and `pagehide`;
 - the view: [`render/`](../../app/src/render/) draws with Three.js,
   [`ui/`](../../app/src/ui/) holds the React screens and controls, and
   [`styles/`](../../app/src/styles/) the colours and element styles.
@@ -51,7 +58,7 @@ later 2D view can reuse them.
 
 | Address | Screen | Shows |
 |---|---|---|
-| `#/` | [`HomeScreen`](../../app/src/ui/HomeScreen.tsx) | The way into lesson 1. |
+| `#/` | [`HomeScreen`](../../app/src/ui/HomeScreen.tsx) | The next step, the user's progress and the lesson path ([SHELL-9](../specs/app-shell/spec.md#requirement-shell-9-home)). |
 | `#/lesson/1` | [`LessonScreen`](../../app/src/ui/LessonScreen.tsx) | The movement player. |
 | `#/session` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The sample lesson of [change 20](../changes/20-guided-session/design.md); nothing links to it until [#22](https://github.com/schalkje/shifu/issues/22). |
 
@@ -83,7 +90,9 @@ renders. In the player, playback turns elapsed time into movement time and
 `evaluate` gives the pose (interpolation, limit clamping, and plant constraints
 through inverse kinematics). On the session page, the session advances by the
 elapsed time and takes the pose from `evaluate` while the figure moves or
-stands, and from `blendPoses` during a blend.
+stands, and from `blendPoses` during a blend. While either plays, the screen
+also gives the elapsed time to the recorder
+([PROGRESS-1](../specs/progress/spec.md#requirement-progress-1-practice-time)).
 
 ### Rendering
 
