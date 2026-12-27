@@ -20,7 +20,7 @@ it. The format is in
 - **Complexity:** low
 - **Owns:** `docs/changes/18-follow-me-view/test-design.md`
 - **Covers:** FIGURE-10.2, FIGURE-17.1, FIGURE-17.2, FIGURE-17.3
-- **Status:** todo
+- **Status:** done
 
 Write the cases for the unit tests of the view with its stubs, and for the
 end-to-end tests of both screens. Name the existing tests that list the
