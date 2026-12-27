@@ -28,12 +28,12 @@ import {
   waitForFigure,
 } from './helpers';
 
-const A = 'We will raise and lower the arms.';
+const A = 'Raise and lower the arms.';
 const B = 'Watch the figure first.';
 const C = 'Breathe in as the arms rise.';
 const D = 'Keep the shoulders relaxed.';
-const E = 'Hold here and breathe softly.';
-const F = 'Now move along with the figure.';
+const E = 'Breathe softly.';
+const F = 'Follow the figure.';
 const G = 'Breathe in, arms up.';
 const H = 'Breathe out, arms down.';
 const I = 'Stand still.';
@@ -96,6 +96,15 @@ async function canvasSize(page: Page): Promise<{ width: number; height: number }
 }
 
 test.describe('lesson page', () => {
+  // No speech, so that the machine's voices change neither the layout nor the sound.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      for (const name of ['speechSynthesis', 'SpeechSynthesisUtterance']) {
+        Object.defineProperty(window, name, { configurable: true, value: undefined });
+      }
+    });
+  });
+
   test('LESSON-9.1: the sample lesson plays to its end with no input', async ({ page }) => {
     await openLesson(page);
     // The controlled clock: one step is one frame of 250 ms.

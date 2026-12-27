@@ -14,15 +14,17 @@ changes are reviewed against. What Shifu does is in the
 The web app is in [`app/`](../../app/README.md), built with the stack in
 [ADR 0006](../adr/0006-web-technology-stack.md). What the figure does is in the
 [figure animation spec](../specs/figure-animation/spec.md), what a lesson
-does in the [lessons spec](../specs/lessons/spec.md), what is kept of the user's
+does in the [lessons spec](../specs/lessons/spec.md), what is spoken in the
+[voice spec](../specs/voice/spec.md), what is kept of the user's
 practice in the [progress spec](../specs/progress/spec.md) and what the screens
 do in the [app shell spec](../specs/app-shell/spec.md); the decisions behind the
 parts are in the designs of
 [change 5](../changes/5-stick-plus-figure/design.md),
 [change 17](../changes/17-app-shell/design.md),
-[change 20](../changes/20-guided-session/design.md) and
+[change 20](../changes/20-guided-session/design.md),
+[change 21](../changes/21-voice-cues/design.md) and
 [change 23](../changes/23-home-progress/design.md). The code in
-[`app/src/`](../../app/src/) has seven layers, lowest first:
+[`app/src/`](../../app/src/) has eight layers, lowest first:
 
 - [`math/`](../../app/src/math/): vectors and quaternions;
 - [`skeleton/`](../../app/src/skeleton/): the Stick+ figure as joints and
@@ -38,8 +40,13 @@ parts are in the designs of
   as data (`path.ts`);
 - [`progress/`](../../app/src/progress/): what the user has practised. It holds
   pure rules, a store and the recorder that the playing screens feed.
-  `app-progress.ts` makes the app's one store, and is the only file that touches
-  `localStorage`, the clock and `pagehide`;
+  `app-progress.ts` makes the app's one store, and is the only file of the layer
+  that touches `localStorage`, the clock and `pagehide`;
+- [`voice/`](../../app/src/voice/): speaks a session's cues through the
+  browser's speech synthesiser. It follows the session and never drives it,
+  imports only types from `lessons`, and touches no browser global at import.
+  It stores the voice settings in `localStorage` under `shifu.voice`, beside the
+  progress's `shifu.progress`;
 - the view: [`render/`](../../app/src/render/) draws with Three.js,
   [`ui/`](../../app/src/ui/) holds the React screens and controls, and
   [`styles/`](../../app/src/styles/) the colours and element styles.

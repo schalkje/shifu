@@ -40,3 +40,4 @@ line is there; App CI runs the tests it links to.
 | [app-shell](app-shell/spec.md) | `SHELL` | The Home and Lesson screens, their light and dark themes and layout, and the Lesson screen's control bar and drawer. |
 | [lessons](lessons/spec.md) | `LESSON` | Lessons as data, the session that plays one hands-free with timed cues and blends, and the lesson page. |
 | [progress](progress/spec.md) | `PROGRESS` | Practice time, completed lessons and the streak, kept in the browser. |
+| [voice](voice/spec.md) | `VOICE` | The spoken cues of a session, muting and choosing the voice, and cues that fit their time. |

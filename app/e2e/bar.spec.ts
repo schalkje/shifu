@@ -663,6 +663,26 @@ async function press(page: Page, key: string, times = 1): Promise<void> {
   for (let i = 0; i < times; i++) await page.keyboard.press(key);
 }
 
+test('SHELL-8.1: a new screen has the focus as soon as it is there, so that no Tab is undone', async ({
+  page,
+}) => {
+  await page.goto('/#/');
+  await linkOf(page, 'Start lesson 1').focus();
+  // The observer runs right after the screen is put in the page, before any key can arrive.
+  const focused = page.evaluate(
+    () =>
+      new Promise<string | undefined>((resolve) => {
+        new MutationObserver((_, observer) => {
+          if (!document.querySelector('canvas')) return;
+          observer.disconnect();
+          resolve(document.activeElement?.localName);
+        }).observe(document.body, { childList: true, subtree: true });
+      }),
+  );
+  await press(page, 'Enter');
+  expect(await focused).toBe('main');
+});
+
 // No test here uses the mouse, but for the last.
 for (const theme of THEMES) {
   test.describe(`keyboard, ${theme} theme`, () => {

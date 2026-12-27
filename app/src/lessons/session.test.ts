@@ -67,12 +67,12 @@ const SAMPLE: StickLesson = deepFreeze(SAMPLE_LESSON);
 
 /** The texts of the sample lesson's cues, by the letter the test design gives them. */
 const TEXT = {
-  A: 'We will raise and lower the arms.',
+  A: 'Raise and lower the arms.',
   B: 'Watch the figure first.',
   C: 'Breathe in as the arms rise.',
   D: 'Keep the shoulders relaxed.',
-  E: 'Hold here and breathe softly.',
-  F: 'Now move along with the figure.',
+  E: 'Breathe softly.',
+  F: 'Follow the figure.',
   G: 'Breathe in, arms up.',
   H: 'Breathe out, arms down.',
   I: 'Stand still.',

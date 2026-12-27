@@ -3,14 +3,18 @@
  * `docs/changes/17-app-shell/design.md`): plays the sample lesson from the
  * start. Nothing links to it until #22 supplies the real lesson 1. What it
  * plays counts as practice, and reaching its end completes lesson 1, whose
- * movement it practises (PROGRESS-1 and 2).
+ * movement it practises (PROGRESS-1 and 2). A voice speaks its cues while the
+ * screen is open (decision 8 of `docs/changes/21-voice-cues/design.md`).
  */
 
-import { useState } from 'react';
+import { useLayoutEffect, useState } from 'react';
 import { SAMPLE_LESSON } from '../lessons/sample-lesson';
 import { createSession } from '../lessons/session';
+import type { Session } from '../lessons/types';
 import { recorder } from '../progress/app-progress';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
+import type { Voice, VoiceSession } from '../voice/types';
+import { createBrowserVoice } from '../voice/voice';
 import { type FigureSource, FigureStage, useFigure } from './FigureStage';
 import { LessonControls } from './LessonControls';
 
@@ -53,14 +57,40 @@ function createSessionPlayer() {
   return { session, source };
 }
 
+/**
+ * One voice for as long as the screen is open. Made and disposed by the same
+ * effect, so that leaving stops the speech and an effect run twice, as under
+ * StrictMode, leaves only one voice following the session.
+ *
+ * A reload or a closed tab runs no cleanup, and a browser may then finish the
+ * sentence. So the session pauses when the page is put away; if the browser
+ * brings the page back, it is paused where the user left it.
+ */
+function useVoice(session: VoiceSession & Pick<Session, 'pause'>): Voice | null {
+  const [voice, setVoice] = useState<Voice | null>(null);
+  // Before the first paint, so that the canvas is not resized after it is seen.
+  useLayoutEffect(() => {
+    const opened = createBrowserVoice(session);
+    setVoice(opened);
+    const pause = () => session.pause();
+    window.addEventListener('pagehide', pause);
+    return () => {
+      window.removeEventListener('pagehide', pause);
+      opened.dispose();
+    };
+  }, [session]);
+  return voice;
+}
+
 export function SessionScreen() {
   const [{ session, source }] = useState(createSessionPlayer);
   const figure = useFigure(source);
+  const voice = useVoice(session);
 
   return (
     <main className="session-screen" tabIndex={-1}>
       <FigureStage title={SAMPLE_LESSON.title} figure={figure} />
-      {!figure.failed && <LessonControls session={session} {...figure.camera} />}
+      {!figure.failed && <LessonControls session={session} voice={voice} {...figure.camera} />}
     </main>
   );
 }

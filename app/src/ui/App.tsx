@@ -4,7 +4,7 @@
  * hash, so any static host can serve them; an unknown one goes to Home.
  */
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { HomeScreen } from './HomeScreen';
 import { LessonScreen } from './LessonScreen';
@@ -33,12 +33,14 @@ function Screens() {
 
 /**
  * Moves focus to the new screen's `main` after a move inside the app, so that
- * Tab reaches its first control. The first page load leaves focus alone.
+ * Tab reaches its first control. The first page load leaves focus alone. It is a
+ * layout effect, so the screen never shows before it has focus: a Tab pressed
+ * in between would be undone.
  */
 function useFocusOnNavigation(): void {
   const { pathname } = useLocation();
   const focused = useRef(pathname);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (focused.current === pathname) return;
     focused.current = pathname;
     document.querySelector('main')?.focus();
