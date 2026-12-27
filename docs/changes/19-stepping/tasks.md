@@ -77,7 +77,7 @@ as it is.
 - **Complexity:** medium
 - **Owns:** `app/src/movements/test-steps.ts`
 - **Covers:** FIGURE-18.1, FIGURE-18.2, FIGURE-18.4, FIGURE-18.5
-- **Status:** todo
+- **Status:** done
 
 Write the movement of decision 9 with the keys of the test design, and tune its
 root keys until every angle is within its limits.
