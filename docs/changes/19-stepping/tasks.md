@@ -63,7 +63,7 @@ them within 1e-9.
 - **Complexity:** high
 - **Owns:** `app/src/animation/types.ts`, `app/src/animation/steps.ts`, `app/src/animation/evaluate.ts`, `app/src/skeleton/stickplus.ts`, `app/src/render/figure.ts`
 - **Covers:** FIGURE-18.1, FIGURE-18.2, FIGURE-18.3, FIGURE-18.4, FIGURE-18.6, FIGURE-18.7
-- **Status:** todo
+- **Status:** done
 
 Add the `steps` list and its evaluation as decisions 1, 2, 3 and 5 say, and
 the heel and ball points of decision 8. Leave the `plant` path of `evaluate`
