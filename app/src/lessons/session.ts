@@ -4,18 +4,24 @@
  * "Session rules" of its `test-design.md`).
  *
  * A lesson is laid out as a list of rounds, one per repetition of a segment,
- * each with the pose to blend from before it, if any. The session is at one
+ * each with the blend that leads into it, if any. The session is at one
  * position: some seconds into a round, or into the blend that leads into it.
  * Next and back go to a round too, blending from the pose on screen instead of
  * the planned one.
+ *
+ * A blend is a transition of the animation layer (decisions 6 and 7 of
+ * `docs/changes/19-stepping/design.md`): 1 s where the feet stand in the same
+ * places, otherwise as long as the figure takes to step there. It is planned
+ * once, those of the plan with the session, and each has its own duration.
  *
  * Times are in seconds; only `advance` takes milliseconds of real time. The
  * session keeps no clock and schedules nothing: the view's render loop calls
  * `advance`. It works for any movement and any skeleton.
  */
 
-import { blendPoses, posesDiffer } from '../animation/blend';
 import { evaluate } from '../animation/evaluate';
+import { planTransition } from '../animation/transition';
+import type { Movement, Transition } from '../animation/types';
 import type { Pose, Skeleton } from '../skeleton/types';
 import type {
   ActiveCue,
@@ -29,9 +35,6 @@ import type {
   SessionState,
 } from './types';
 import { validateLesson } from './validate';
-
-/** How long a blend between two poses takes, seconds of real time (LESSON-4). */
-const BLEND_DURATION = 1;
 
 /** From this many seconds into a segment, back restarts it (LESSON-7). */
 const BACK_RESTARTS_AFTER = 2;
@@ -94,10 +97,21 @@ interface Round<J extends string> {
   readonly timing: Timing;
   readonly cues: readonly Cue[];
   readonly startPose: Pose<J>;
-  /** The pose the plan blends from before this round, or `null` for no blend. */
-  readonly blendFrom: Pose<J> | null;
+  /** The blend the plan has before this round, or `null` for none. */
+  readonly blend: Transition<J> | null;
   /** Seconds from the start of the segment, its first repetition, to this round. */
   readonly segmentOffset: number;
+}
+
+/** The blend from one pose to another, or `null` where they do not differ. */
+function blendBetween<J extends string>(
+  movement: Movement<J>,
+  skeleton: Skeleton<J>,
+  from: Pose<J>,
+  to: Pose<J>,
+): Transition<J> | null {
+  const transition = planTransition(movement, skeleton, from, to);
+  return transition.duration > 0 ? transition : null;
 }
 
 /** Every repetition of every segment, in order, with the blends the plan needs. */
@@ -109,12 +123,15 @@ function layOut<J extends string>(lesson: Lesson<J>, skeleton: Skeleton<J>): rea
     const timing = timingOf(segment, movement.duration);
     const startPose = evaluate(movement, skeleton, timing.from);
     const endPose = timing.speed === 0 ? startPose : evaluate(movement, skeleton, timing.to);
+    const into =
+      previousEnd === null ? null : blendBetween(movement, skeleton, previousEnd, startPose);
+    // The same between any two repetitions, so planned once.
+    const again = timing.repeat > 1 ? blendBetween(movement, skeleton, endPose, startPose) : null;
     let segmentOffset = 0;
     for (let repetition = 0; repetition < timing.repeat; repetition++) {
-      const blendFrom =
-        previousEnd !== null && posesDiffer(previousEnd, startPose) ? previousEnd : null;
-      if (repetition > 0 && blendFrom !== null) {
-        segmentOffset += BLEND_DURATION;
+      const blend = repetition === 0 ? into : again;
+      if (repetition > 0 && blend !== null) {
+        segmentOffset += blend.duration;
       }
       rounds.push({
         segment: index,
@@ -122,12 +139,12 @@ function layOut<J extends string>(lesson: Lesson<J>, skeleton: Skeleton<J>): rea
         timing,
         cues: segment.cues,
         startPose,
-        blendFrom,
+        blend,
         segmentOffset,
       });
       segmentOffset += timing.duration;
-      previousEnd = endPose;
     }
+    previousEnd = endPose;
   });
   return rounds;
 }
@@ -145,8 +162,8 @@ function planSpans<J extends string>(
     start += duration;
   };
   for (const round of rounds) {
-    if (round.blendFrom !== null) {
-      add('blend', round, BLEND_DURATION);
+    if (round.blend !== null) {
+      add('blend', round, round.blend.duration);
     }
     add(lesson.segments[round.segment].kind, round, round.timing.duration);
   }
@@ -157,8 +174,8 @@ function planSpans<J extends string>(
 interface Position<J extends string> {
   /** Index of the round. */
   readonly round: number;
-  /** While blending into the round: the pose the blend started from. */
-  readonly blendFrom: Pose<J> | null;
+  /** While blending into the round: that blend. */
+  readonly blend: Transition<J> | null;
   /** Session time at which the round, or the blend into it, began. */
   readonly began: number;
   /** Seconds since then. */
@@ -187,7 +204,7 @@ export function createSession<J extends string>(
 
   const rounds = layOut(lesson, skeleton);
   const { spans, totalDuration } = planSpans(lesson, rounds);
-  const start: Position<J> = { round: 0, blendFrom: null, began: 0, elapsed: 0 };
+  const start: Position<J> = { round: 0, blend: null, began: 0, elapsed: 0 };
 
   let state: SessionState = 'ready';
   let position = start;
@@ -208,11 +225,11 @@ export function createSession<J extends string>(
   /** Seconds since the segment began, 0 during the blend that leads into it. */
   function segmentTime(): number {
     const { segmentOffset } = rounds[position.round];
-    if (position.blendFrom === null) {
+    if (position.blend === null) {
       return segmentOffset + position.elapsed;
     }
     // A blend between two repetitions ends at the offset; one into the segment is before it.
-    return Math.max(0, segmentOffset - BLEND_DURATION + position.elapsed);
+    return Math.max(0, segmentOffset - position.blend.duration + position.elapsed);
   }
 
   function takeSnapshot(): SessionSnapshot {
@@ -223,7 +240,7 @@ export function createSession<J extends string>(
       segment,
       repetition,
       segmentTime: segmentTime(),
-      blending: position.blendFrom !== null && state !== 'completed',
+      blending: position.blend !== null && state !== 'completed',
       cue,
       skipped,
     });
@@ -247,7 +264,7 @@ export function createSession<J extends string>(
 
   /** Starts, one by one, the cues of the current round that the position has reached. */
   function startCues(): void {
-    if (position.blendFrom !== null) {
+    if (position.blend !== null) {
       return;
     }
     const { cues, timing } = rounds[position.round];
@@ -262,9 +279,9 @@ export function createSession<J extends string>(
     }
   }
 
-  /** Goes to the start of a round, or of the blend from `blendFrom` into it. */
-  function enter(round: number, blendFrom: Pose<J> | null, began: number): void {
-    position = { round, blendFrom, began, elapsed: 0 };
+  /** Goes to the start of a round, or of the `blend` into it. */
+  function enter(round: number, blend: Transition<J> | null, began: number): void {
+    position = { round, blend, began, elapsed: 0 };
     cuesStarted = 0;
     if (rounds[round].repetition === 0) {
       cue = null;
@@ -274,9 +291,8 @@ export function createSession<J extends string>(
   /** Goes to the start of a segment, through a blend if the pose on screen differs. */
   function goToSegment(segment: number): void {
     const round = rounds.findIndex((candidate) => candidate.segment === segment);
-    const from = getPose();
-    const blendFrom = posesDiffer(from, rounds[round].startPose) ? from : null;
-    enter(round, blendFrom, position.began + position.elapsed);
+    const blend = blendBetween(lesson.movement, skeleton, getPose(), rounds[round].startPose);
+    enter(round, blend, position.began + position.elapsed);
     startCues();
   }
 
@@ -297,11 +313,10 @@ export function createSession<J extends string>(
 
   function getPose(): Pose<J> {
     if (posedAt !== position) {
-      const { round, blendFrom, elapsed } = position;
+      const { round, blend, elapsed } = position;
       const { startPose, timing } = rounds[round];
-      if (blendFrom !== null) {
-        const u = elapsed / BLEND_DURATION;
-        pose = blendPoses(lesson.movement, skeleton, blendFrom, startPose, u);
+      if (blend !== null) {
+        pose = blend.poseAt(elapsed);
       } else if (timing.speed === 0) {
         pose = startPose;
       } else {
@@ -378,19 +393,19 @@ export function createSession<J extends string>(
       let elapsed = position.elapsed + dtMs / 1000;
       // Each turn ends one round or blend and carries the leftover time into the next.
       for (;;) {
-        const { round, blendFrom, began } = position;
-        const duration = blendFrom === null ? rounds[round].timing.duration : BLEND_DURATION;
+        const { round, blend, began } = position;
+        const duration = blend === null ? rounds[round].timing.duration : blend.duration;
         const ends = reached(elapsed, duration);
-        position = { round, blendFrom, began, elapsed: ends ? duration : elapsed };
+        position = { round, blend, began, elapsed: ends ? duration : elapsed };
         startCues();
         if (!ends) {
           publish();
           return;
         }
-        if (blendFrom !== null) {
+        if (blend !== null) {
           enter(round, null, began + duration);
         } else if (round + 1 < rounds.length) {
-          enter(round + 1, rounds[round + 1].blendFrom, began + duration);
+          enter(round + 1, rounds[round + 1].blend, began + duration);
         } else {
           complete();
           return;

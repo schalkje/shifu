@@ -103,7 +103,7 @@ with its numbers as named constants.
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/session.ts`, `app/src/lessons/types.ts`
 - **Covers:** LESSON-4.1, LESSON-4.3
-- **Status:** todo
+- **Status:** done
 
 Replace the fixed blend by a transition, planned once for the reported spans and
 again at Next and Back. The segment time, the spans and the total use the

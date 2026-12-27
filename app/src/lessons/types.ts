@@ -97,7 +97,11 @@ export interface Lesson<J extends string = string> {
  */
 export type SessionState = 'ready' | 'playing' | 'paused' | 'completed';
 
-/** One stretch of the plan: one repetition of a segment, or a blend. */
+/**
+ * One stretch of the plan: one repetition of a segment, or a blend. A blend
+ * lasts 1 s where the feet of its two poses stand in the same places, otherwise
+ * as long as the figure takes to step there (LESSON-4).
+ */
 export interface PlannedSpan {
   readonly kind: LessonSegment['kind'] | 'blend';
   /** For a blend: the segment and repetition it leads into. */
@@ -133,7 +137,7 @@ export interface SessionSnapshot {
   readonly repetition: number;
   /** Seconds since the segment began, 0 during the blend that leads into it. */
   readonly segmentTime: number;
-  /** In any blend, also one between two repetitions. */
+  /** In any blend, also one between two repetitions, and one in which the figure steps. */
   readonly blending: boolean;
   readonly cue: ActiveCue | null;
   /** Indexes of the skipped segments, ascending. */
