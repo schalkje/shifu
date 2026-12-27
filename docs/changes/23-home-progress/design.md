@@ -39,11 +39,12 @@ lesson path is data in the lessons layer. Home reads both.
    today does not count yet. A day counts with 60 seconds of practice or a
    lesson first completed on it.
 5. **The store** in `progress/store.ts`:
-   `createProgressStore({ storage, now })` with `getSnapshot`, `subscribe`,
+   `createProgressStore({ storage, now, events })` with `getSnapshot`, `subscribe`,
    `addPractice(seconds)` and `completeLesson(lesson)`. Every change reads the
    stored value again before it adds, so two tabs do not erase each other's
    practice, and it listens to the browser's `storage` event. Storage that is
-   missing or throws leaves the progress in memory. An unreadable value is
+   missing or throws leaves the progress in memory, and a later write that
+   succeeds stores what could not be written before. An unreadable value is
    replaced at the next change. A newer version is never written over: progress
    stays in memory. No case shows an error.
 6. **The recorder** in `progress/recorder.ts`: `createRecorder(store)` with
@@ -63,14 +64,15 @@ lesson path is data in the lessons layer. Home reads both.
    "Yang 24". The button is "Start lesson 1", for the first open lesson not
    completed; when every open lesson is completed it is "Practise lesson 1
    again", for the first. The progress line, "12 minutes practised" and
-   "3 days in a row", is there only once there is something to show. A
+   "3 days in a row", is there only once there is something to show; below 60
+   seconds it says "Less than a minute practised". A
    completed lesson has a tick and the word "Completed".
 10. **The path is an ordered list.** An open lesson is a link named by its
     number and name; another is plain text with "Coming soon". Home may now
     scroll down at every size; it still never scrolls sideways.
 11. **One store for the app,** made in `app/src/main.tsx`'s module graph as
     `progress/app-progress.ts`, which is the only file that touches
-    `localStorage`, `Date` and `pagehide`.
+    `localStorage` and `pagehide` and reads the clock.
 
 No ADR: the issue sets `localStorage` with a version, and no account or sync
 depends on it.
