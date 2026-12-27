@@ -2,7 +2,7 @@
 
 Part of the [Shifu documentation](../../README.md#documentation), in the
 decision layer of the
-[documentation model](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/documentation-model.md).
+[documentation model](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/documentation-model.md).
 
 An architecture decision record (ADR) records one decision that shapes Shifu:
 the context, the decision, the options that were considered, and the
@@ -13,13 +13,13 @@ say *what* it is now.
 ## Format and rules
 
 When to write an ADR, its format, numbering and statuses are Gimli's: see
-[Gimli's ADR README](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/adr/README.md).
+[Gimli's ADR README](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/adr/README.md).
 Start a new ADR from
-[Gimli's template](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/adr/template.md).
+[Gimli's template](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/adr/template.md).
 
 Shifu's ADRs start at 0006. Gimli numbers its own ADRs in the same way, and
 from 0006 on the two sets share numbers: Gimli's lifecycle and skills, which
-Shifu now follows from the plugin, cite Gimli's ADRs 0006 to 0011, while
+Shifu now follows from the plugin, cite Gimli's ADRs 0006 to 0014, while
 Shifu's ADRs from 0006 on are other decisions. So an ADR number in a Gimli
 document means Gimli's ADR, and Shifu's documents write Gimli's as "Gimli's
 ADR NNNN" with a link to Gimli's repository.

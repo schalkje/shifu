@@ -10,11 +10,11 @@ setup wrote, and what Shifu keeps of its own. The decision is
 
 ## Pinned release
 
-`v0.2.0`. The pin is in two places, and they move together:
+`v0.3.0`. The pin is in two places, and they move together:
 
 - `.claude/settings.json`: the marketplace `gimli`, from `schalkje/Gimli` at
-  ref `v0.2.0`, and the enabled plugin `gimli@gimli`.
-- `.github/workflows/ci.yml`: the job `trace` checks Gimli out at `v0.2.0`.
+  ref `v0.3.0`, and the enabled plugin `gimli@gimli`.
+- `.github/workflows/ci.yml`: the job `trace` checks Gimli out at `v0.3.0`.
 
 ## Installed at project scope
 
@@ -29,7 +29,7 @@ claude plugin install gimli@gimli --scope project
 
 Without it, a session in that folder has no `/gimli:*` skills.
 
-Gimli's [installing guide](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/installing.md)
+Gimli's [installing guide](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/installing.md)
 has the full steps.
 
 ## What setup wrote
@@ -68,6 +68,12 @@ and does not trace `docs/specs`.
    claude plugin marketplace add schalkje/Gimli#<tag> --scope project
    claude plugin update gimli@gimli --scope project
    ```
+
+3. Once, in a new session on the new release: run `/gimli:setup --ref <tag>`
+   again and commit what it changes. The run of step 1 still used the old
+   release, so it left the old Gimli block in `CLAUDE.md`, with the old rules on
+   what merges without the owner. This step is not needed when step 1 ran the
+   new release's own `scripts/setup.sh`.
 
 An account holds one marketplace named `gimli`. To work on Gimli itself on the
 same machine, start Claude Code with `claude --plugin-dir <path to Gimli>`

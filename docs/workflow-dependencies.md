@@ -7,18 +7,18 @@ Actions from outside this repository. Each is pinned to a commit SHA, so an
 upstream change cannot alter how pull requests are checked without a reviewed
 pull request here. The cost is that fixes upstream are not picked up
 automatically; every update is a deliberate pull request through the
-[Gimli lifecycle](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/lifecycle.md).
+[Gimli lifecycle](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/lifecycle.md).
 
 The other workflows, `claude.yml`, `claude-code-review.yml` and `ci.yml`, are
 written by Gimli's setup, pinned by Gimli, and updated by
 `/gimli:setup --ref <tag>` ([`gimli-adoption.md`](gimli-adoption.md)). What
 they pin and load, including what the AI review loads and may post, is in
-[Gimli's workflow dependencies](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/workflow-dependencies.md).
+[Gimli's workflow dependencies](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/workflow-dependencies.md).
 
 One of them is not pinned. The AI review, `claude-code-review.yml`, installs
 the `code-review@gimli` plugin from Gimli's marketplace at Gimli's default
 branch, not at the release in `.claude/settings.json`
-([Gimli's installing guide](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/installing.md#what-the-target-workflows-do),
+([Gimli's installing guide](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/installing.md#what-the-target-workflows-do),
 [ADR 0010](adr/0010-run-the-lifecycle-from-the-gimli-plugin.md#consequences)).
 A change to that plugin in Gimli therefore changes how Shifu's pull requests
 are reviewed, with the review's token, without a pull request here. Setup owns
