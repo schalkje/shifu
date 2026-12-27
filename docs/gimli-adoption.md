@@ -70,10 +70,11 @@ and does not trace `docs/specs`.
    ```
 
 3. Once, in a new session on the new release: run `/gimli:setup --ref <tag>`
-   again and commit what it changes. The run of step 1 still used the old
-   release, so it left the old Gimli block in `CLAUDE.md`, with the old rules on
-   what merges without the owner. This step is not needed when step 1 ran the
-   new release's own `scripts/setup.sh`.
+   again and bring what it changes to `main` in a pull request. The run of
+   step 1 still used the old release, so it left the old Gimli block in
+   `CLAUDE.md`, whose rules, such as what merges without the owner, can differ.
+   This step is not needed when step 1 ran the new release's own
+   `scripts/setup.sh`.
 
 An account holds one marketplace named `gimli`. To work on Gimli itself on the
 same machine, start Claude Code with `claude --plugin-dir <path to Gimli>`
