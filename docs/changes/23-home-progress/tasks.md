@@ -83,7 +83,7 @@ Implement decisions 7 to 10.
 - **Complexity:** medium
 - **Owns:** `app/e2e/home.spec.ts`, `app/e2e/shell.spec.ts`, `app/e2e/bar.spec.ts`, `app/e2e/theme.spec.ts`
 - **Covers:** PROGRESS-1.1, PROGRESS-1.2, PROGRESS-2.1, PROGRESS-2.2, PROGRESS-4.1, PROGRESS-4.2, SHELL-1.3, SHELL-9.1, SHELL-9.2, SHELL-9.3
-- **Status:** todo
+- **Status:** done
 
 Write `home.spec.ts` and update the tests of Home. With `SHIFU_EVIDENCE=1` it
 saves screenshots of Home at the three sizes, in both themes, to

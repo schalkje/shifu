@@ -116,6 +116,19 @@ test.describe('screens', () => {
     expect(hashOf(page)).toBe('#/');
   });
 
+  test('SHELL-1.3: lesson 1 in the path opens the lesson, and Home leads back', async ({
+    page,
+  }) => {
+    await page.goto('/#/');
+    await linkOf(page, '1. Commencing form').click();
+    await expectLesson(page);
+    expect(hashOf(page)).toBe('#/lesson/1');
+    await waitForFigure(page);
+    await linkOf(page, 'Home').click();
+    await expectHome(page);
+    expect(hashOf(page)).toBe('#/');
+  });
+
   test('SHELL-1.3: each opening of the lesson starts afresh', async ({ page }) => {
     await openApp(page);
     await clickBar(page, 'Play');
@@ -197,7 +210,10 @@ const SIZES = [
   { viewport: LAPTOP, leastHeight: 540 },
 ];
 
-const homeControls = (page: Page): Locator[] => [linkOf(page, 'Start lesson 1')];
+const homeControls = (page: Page): Locator[] => [
+  linkOf(page, 'Start lesson 1'),
+  linkOf(page, '1. Commencing form'),
+];
 const lessonControls = (page: Page): Locator[] => [
   linkOf(page, 'Home'),
   buttonOf(page, 'Play'),
