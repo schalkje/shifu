@@ -141,7 +141,7 @@ Write the cases of the test design.
 - **Complexity:** high
 - **Owns:** `app/src/lessons/session-steps.test.ts`
 - **Covers:** LESSON-4.1, LESSON-4.3
-- **Status:** todo
+- **Status:** done
 
 Write the cases of the test design: a repetition, a new segment, Next and Back,
 also while paused and in the middle of a step. Run the second trial break.

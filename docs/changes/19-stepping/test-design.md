@@ -483,6 +483,8 @@ script that is not committed, and never written again:
 2. **T10:** in the session use the 1 s `blendPoses` for every blend, run, revert.
    LESSON-4.3 cases a and b must fail: the total is
    `57.8 - 1.2 - 1.2 - 4.4 = 51` s, and both feet slide at once.
+   (in the walk at 32.4; in a one-step blend the left foot slides, which shows
+   because the foot that steps must be more than 0.04 m up 0.5 s before it lands).
 
 ## Cases
 
