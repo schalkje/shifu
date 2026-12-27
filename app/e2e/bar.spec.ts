@@ -37,9 +37,11 @@ const drawerControls = (page: Page): Locator[] => [
   speedOf(page),
   timelineOf(page),
   rotationOf(page),
+  buttonOf(page, 'Follow me'),
   buttonOf(page, 'Front'),
   buttonOf(page, 'Side'),
   buttonOf(page, 'Rear'),
+  buttonOf(page, 'Mirror'),
 ];
 
 async function expectOpen(page: Page, open: boolean): Promise<void> {
@@ -752,11 +754,11 @@ for (const theme of THEMES) {
       await expect(rotationOf(page)).toBeFocused();
       await press(page, 'ArrowRight');
       await expect(rotationOf(page)).toHaveValue('1');
-      await press(page, 'Tab', 2);
+      await press(page, 'Tab', 3);
       await expect(buttonOf(page, 'Side')).toBeFocused();
       await press(page, 'Enter');
       await expect(rotationOf(page)).toHaveValue('90');
-      await press(page, 'Shift+Tab', 3);
+      await press(page, 'Shift+Tab', 4);
       await expect(timelineOf(page)).toBeFocused();
       // The key Home puts the slider, and so the movement, at 0.
       await press(page, 'Home');

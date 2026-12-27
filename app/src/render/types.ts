@@ -208,12 +208,14 @@ export interface ViewOptions {
   readonly colors?: ViewColors;
   /** The starting azimuth in degrees. Default: 0, the front preset. */
   readonly azimuth?: number;
+  /** Whether the figure starts mirrored, as described at `View.setMirrored`. Default: false. */
+  readonly mirrored?: boolean;
   /**
    * Called at the start of every drawn frame, before rendering. The app
    * advances playback here and sets the pose for the new time. Calls to
-   * `setPose`, `setColors`, `setAzimuth`, `preset`, `requestFrame` or
-   * `setAnimating` made inside it are drawn in this frame and request no extra
-   * frame.
+   * `setPose`, `setColors`, `setMirrored`, `setAzimuth`, `preset`,
+   * `requestFrame` or `setAnimating` made inside it are drawn in this frame and
+   * request no extra frame.
    */
   readonly onFrame?: (frame: FrameInfo) => void;
   /**
@@ -246,6 +248,13 @@ export interface View {
    * material, and changes no pose, azimuth or playback.
    */
   setColors(colors: ViewColors): void;
+  /**
+   * Draws the figure as its mirror image, left to right, or no longer so
+   * (FIGURE-17), and requests a frame, also when nothing changes. Reflects only
+   * the figure's meshes: changes no pose, azimuth, camera, light, ground or
+   * playback.
+   */
+  setMirrored(mirrored: boolean): void;
   /**
    * Turns the camera to `azimuthDeg` degrees, any real number, normalised to
    * `[0, 360)`, at the same height and distance, and requests a frame.
