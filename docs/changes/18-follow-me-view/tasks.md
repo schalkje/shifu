@@ -50,7 +50,7 @@ new controls and what Rear does, and name `viewpoint.spec.ts` in the layout.
 - **Complexity:** medium
 - **Owns:** `app/src/render/types.ts`, `app/src/render/view.ts`, `app/src/ui/FigureStage.tsx`, `app/src/ui/CameraControls.tsx`, `app/src/ui/screens.css`
 - **Covers:** FIGURE-10.2, FIGURE-17.1, FIGURE-17.2, FIGURE-17.3
-- **Status:** todo
+- **Status:** done
 
 Implement decisions 1 to 6 of `design.md`. Every existing unit test still
 passes.

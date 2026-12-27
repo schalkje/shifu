@@ -105,6 +105,23 @@ main:focus-visible,
   pointer-events: none;
 }
 
+/*
+ * A toggle that is on, such as Mirror: a bar along its lower edge, so that it
+ * does not rest on colour alone, takes no room and is unlike the focus ring.
+ */
+button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 -4px 0 var(--color-accent);
+}
+
+/* Forced colours drop the shadow. */
+@media (forced-colors: active) {
+  button[aria-pressed="true"] {
+    text-decoration-line: underline;
+    text-decoration-thickness: 3px;
+  }
+}
+
 /* Wide enough for Pause and Play alike, so that no button moves when it changes. */
 .play {
   min-width: 5.5rem;
@@ -141,6 +158,12 @@ main:focus-visible,
   transition:
     transform var(--duration-drawer),
     visibility var(--duration-drawer);
+}
+
+/* Narrow, so that "Follow me" stays on one line in a column of three. */
+.drawer button {
+  padding-inline: var(--space-2);
+  white-space: nowrap;
 }
 
 .drawer label {
@@ -198,6 +221,12 @@ main:focus-visible,
   gap: var(--space-2) var(--space-3);
 }
 
+/* Narrower than elsewhere, so that the camera buttons take fewer rows. */
+.controls button {
+  padding-inline: var(--space-3);
+  white-space: nowrap;
+}
+
 .controls label {
   display: flex;
   align-items: center;
@@ -205,7 +234,11 @@ main:focus-visible,
 }
 
 @media (orientation: portrait) {
-  /* A row of its own, so that Front, Side and Rear stay together. */
+  .controls {
+    column-gap: var(--space-2);
+  }
+
+  /* A row of its own, so that the camera buttons start a row below it. */
   .controls label {
     flex: 1 0 100%;
   }
