@@ -46,7 +46,7 @@ controls and the settings.
 - **Complexity:** medium
 - **Owns:** `app/src/voice/types.ts`, `app/src/voice/voice.ts`, `app/src/voice/settings.ts`, `app/src/voice/fit.ts`
 - **Covers:** VOICE-1.1, VOICE-1.2, VOICE-2.1, VOICE-2.2, VOICE-3.1, VOICE-3.2, VOICE-4.1, VOICE-5.1
-- **Status:** todo
+- **Status:** done
 
 Implement decisions 1 to 7 and 9.
 
