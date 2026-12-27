@@ -82,7 +82,7 @@ Connect the voice to the session page and add its controls: decision 8.
 - **Complexity:** medium
 - **Owns:** `app/e2e/voice.spec.ts`, `app/e2e/lesson.spec.ts`
 - **Covers:** VOICE-1.1, VOICE-2.1, VOICE-2.2, VOICE-3.1, VOICE-3.2, VOICE-4.1
-- **Status:** todo
+- **Status:** done
 
 Write `voice.spec.ts` with a fake synthesiser in the page, and keep
 `lesson.spec.ts` true.

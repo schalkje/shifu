@@ -96,6 +96,15 @@ async function canvasSize(page: Page): Promise<{ width: number; height: number }
 }
 
 test.describe('lesson page', () => {
+  // No speech, so that the machine's voices change neither the layout nor the sound.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      for (const name of ['speechSynthesis', 'SpeechSynthesisUtterance']) {
+        Object.defineProperty(window, name, { configurable: true, value: undefined });
+      }
+    });
+  });
+
   test('LESSON-9.1: the sample lesson plays to its end with no input', async ({ page }) => {
     await openLesson(page);
     // The controlled clock: one step is one frame of 250 ms.
