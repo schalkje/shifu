@@ -55,12 +55,15 @@ up with `/gimli:setup` and update to a new release is in
   no bypass for anyone; see
   `${CLAUDE_PLUGIN_ROOT}/docs/repository-settings.md`. Everything else in
   Review, including human approval, is a process rule GitHub does not check.
-- Merge a `risk:medium` or higher pull request only on the owner's explicit
-  instruction in that session, and record it in a pull request comment first:
+- Merge a `risk:high` or higher pull request, or a `risk:medium` one that adds
+  an ADR, only on the owner's explicit instruction in that session, and record
+  it in a pull request comment first:
   `Human approval: <owner> instructed the merge on <date>.` `/gimli:merge`
-  follows this rule: it merges `risk:low` pull requests with no human step,
-  except one that adds an ADR, and asks the owner for `risk:medium` and
-  higher.
+  follows this rule: it merges `risk:low` and `risk:medium` pull requests that
+  meet the Review exit criteria with no human step, except one that adds an
+  ADR, which stays with the owner. It waits while a person's objection is
+  open, and for `risk:medium` records a `Standing approval:` comment first, as
+  Review in `${CLAUDE_PLUGIN_ROOT}/docs/lifecycle.md` says.
 - Do not change, disable or delete the ruleset or the repository's merge
   settings unless the owner asks in that session. The admin credentials Claude
   runs with could; that is why this rule exists.
@@ -97,7 +100,7 @@ workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh`; Shifu has no
 - `docs/specs/`, `docs/architecture/`, `docs/adr/`, `docs/changes/`: Shifu's
   capability specs, architecture, decisions and change folders.
 - `docs/workflow-dependencies.md`: the pins of `app-ci.yml`.
-- `.claude/settings.json`: the Gimli pin: the marketplace at `v0.2.0` and the
+- `.claude/settings.json`: the Gimli pin: the marketplace at `v0.3.0` and the
   enabled plugin `gimli@gimli`.
 - `.github/`: the work item and pull request templates and the workflows
   `claude.yml`, `claude-code-review.yml` and `ci.yml`, all written by Gimli's
@@ -124,16 +127,16 @@ as a lesson (below).
   implements.
 - Documentation is the specification. When behaviour and `docs/` disagree,
   fix one of them in the same change, following the documentation rule in
-  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/lifecycle.md#documentation-rule).
+  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/lifecycle.md#documentation-rule).
   Where a new document goes is in
-  [Gimli's documentation model](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/documentation-model.md).
+  [Gimli's documentation model](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/documentation-model.md).
 
 ### Working style
 
 - One change is one issue and one pull request. A large change gets a change
   folder at Plan instead of being split; work that is really several changes
   becomes children of a parent issue (Parent issues in
-  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/lifecycle.md)).
+  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/lifecycle.md)).
 - When a stage cannot be completed as specified, say so explicitly in the issue
   or pull request rather than silently adapting the process.
 - Fix small review findings in the current change. Dismiss a nit with a

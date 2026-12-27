@@ -1,7 +1,7 @@
 # Change folders
 
 Part of the [Shifu documentation](../../README.md#documentation). The decisions
-behind change folders are in [ADR 0003](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/adr/0003-change-folders.md).
+behind change folders are in [ADR 0003](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/adr/0003-change-folders.md).
 
 A change folder holds the plan of one large change: how it is built, the work
 split into tasks, and what it changes in the capability specs.
@@ -10,9 +10,9 @@ split into tasks, and what it changes in the capability specs.
 
 When a change gets a folder, the files in it, the `tasks.md` and spec delta
 formats, and the life of a folder are Gimli's: see
-[Gimli's change folders README](https://github.com/schalkje/Gimli/blob/v0.2.0/docs/changes/README.md).
+[Gimli's change folders README](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/changes/README.md).
 Start a folder from
-[Gimli's templates](https://github.com/schalkje/Gimli/tree/v0.2.0/docs/changes/_template).
+[Gimli's templates](https://github.com/schalkje/Gimli/tree/v0.3.0/docs/changes/_template).
 Adding a task kind is a [lesson for Gimli](../../CLAUDE.md#lessons-for-gimli):
 the routing table lives in Gimli.
 
