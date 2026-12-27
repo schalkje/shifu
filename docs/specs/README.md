@@ -27,10 +27,10 @@ or any other prefix in Gimli's specs.
 Gimli's `trace.sh` checks that every scenario is tested, evidenced or marked
 not yet, as Gimli's
 [traceability spec](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/specs/traceability/spec.md)
-says. In Shifu, `ci.yml` runs it from the pinned Gimli, but only where a
-`scripts/tests` folder exists; Shifu has none, so it passes with a notice. A
-Shifu scenario is evidenced by a **Verified by** link to its test, or marked
-not yet.
+says. In Shifu, `ci.yml` runs it from the pinned Gimli on every pull request and
+fails on a scenario that is none of these. A Shifu scenario is evidenced by a
+**Verified by** link to its test, or marked not yet. The trace checks that the
+line is there; App CI runs the tests it links to.
 
 ## Index
 

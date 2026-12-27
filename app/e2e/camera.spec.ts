@@ -200,7 +200,9 @@ test.describe('camera', () => {
     expectWithin(width.Rear, width.Front, 0.08, 'rear width');
   });
 
-  test('FIGURE-10.3: camera changes during playback keep the time advancing', async ({ page }) => {
+  test('FIGURE-10.3: camera changes during playback keep the time advancing', {
+    tag: '@real-time',
+  }, async ({ page }) => {
     await openApp(page);
     // Half speed: the actions take most of the 12 s of the movement on a slow machine.
     await setSpeed(page, '0.5');
