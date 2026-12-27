@@ -31,7 +31,7 @@ The app SHALL stop speaking at once when the session stops or moves on.
 
 - **WHEN** the user pauses while a cue is being spoken, and resumes
 - **THEN** speech stops at the pause, and the cue is spoken again from its start
-- **AND** a cue that was finished before the pause is not spoken again
+- **AND** a cue that was finished before the pause, or is no longer the caption, is not spoken again
 
 #### Scenario VOICE-2.2: Moving on and leaving
 
@@ -47,12 +47,13 @@ English voices, choose one. The app SHALL remember both.
 
 - **WHEN** the user presses "Mute"
 - **THEN** speech stops, no cue is spoken until it is pressed again, and the captions stay
+- **AND** pressed again, the cue on screen is spoken from its start, unless it was finished
 - **AND** the setting is the same after a reload
 
 #### Scenario VOICE-3.2: Choosing a voice
 
 - **WHEN** the device has at least two English voices
-- **THEN** the user can choose one, cues are spoken with it, and it is still chosen after a reload
+- **THEN** the user can choose one, the next cue is spoken with it, and it is still chosen after a reload
 - **AND** with fewer than two there is no choice to make
 
 ### Requirement VOICE-4: Captions are enough

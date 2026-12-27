@@ -22,16 +22,19 @@ The session page gets a Mute button and a voice choice.
    the lessons layer changes. The synthesiser, the settings' storage and the way
    to make an utterance are passed in, so unit tests use a fake.
 2. **When it speaks.** A cue is spoken when the session is `playing`, the cue's
-   `speak` is true, and its `activation` is one the voice has not spoken. The
+   `speak` is true, and its `activation` is one the voice has not finished; a
+   cue that runs on is not started twice. The
    text is the caption's. Before each cue it calls `cancel()`, so speech never
    queues up and never falls behind the movement. A cue with `speak` false
    does not cut off the one before it.
 3. **When it stops.** `cancel()` when the session is not `playing`, when the
-   segment changes, on Mute and on `dispose()`.
+   segment changes or starts again (Back), when the cue on screen clears, on
+   Mute and on `dispose()`.
 4. **Pause without `pause()`.** The synthesiser's own `pause()` is not used,
    as browsers differ in what it does. When a pause cuts a cue off and the
    session resumes with the same activation, that cue is spoken again from its
-   start. One that was finished is not.
+   start. One that was finished is not. The same holds for unmuting, and
+   for voices that arrive late. Only the cue on screen is ever spoken.
 5. **Voices.** Those whose `lang` is English (`en`, `en-*`, `en_*`), local ones first, then by
    name. The list is read at the start and at `voiceschanged`, since browsers
    may fill it late. The chosen voice is remembered by its `voiceURI`; without a
@@ -72,7 +75,11 @@ session page depends on it.
 
 - Voices differ per device in quality, speed and offline use. The captions
   carry every word, and #22 checks real phones.
-- A browser may refuse speech until the user has pressed something. The session
-  is opened by a press, and decision 6 covers the rest.
+- A browser may refuse speech until the user has pressed something. Nothing
+  links to `#/session` yet, and it plays when it opens, so after opening the
+  address or a reload the first cue may stay silent. The caption shows it, and
+  the next cue tries again. From #22 a press on Home opens the lesson.
+- Voices that arrive late make the voice controls appear after the page has
+  opened.
 - Some browsers do not report `end`. The voice then only treats a finished cue
   as cut off, and may say it again after a pause.

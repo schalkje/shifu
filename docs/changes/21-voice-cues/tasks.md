@@ -20,7 +20,7 @@ it. The format is in
 - **Complexity:** medium
 - **Owns:** `docs/changes/21-voice-cues/test-design.md`
 - **Covers:** VOICE-1.1, VOICE-1.2, VOICE-2.1, VOICE-2.2, VOICE-3.1, VOICE-3.2, VOICE-4.1, VOICE-5.1
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values, the fake synthesiser the unit and
 end-to-end tests use, and the exported names.
