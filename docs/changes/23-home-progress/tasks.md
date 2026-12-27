@@ -71,7 +71,7 @@ Write the unit cases of `test-design.md`.
 - **Complexity:** medium
 - **Owns:** `app/src/ui/HomeScreen.tsx`, `app/src/ui/LessonScreen.tsx`, `app/src/ui/SessionScreen.tsx`, `app/src/ui/FigureStage.tsx`, `app/src/ui/screens.css`
 - **Covers:** PROGRESS-1.1, PROGRESS-1.2, PROGRESS-2.1, PROGRESS-2.2, SHELL-1.3, SHELL-9.1, SHELL-9.2, SHELL-9.3
-- **Status:** todo
+- **Status:** done
 
 Implement decisions 7 to 10.
 
