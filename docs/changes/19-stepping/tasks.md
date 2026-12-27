@@ -36,7 +36,7 @@ key fails FIGURE-18.3, and the 1 s blend instead of the steps fails LESSON-4.3.
 - **Complexity:** medium
 - **Owns:** `docs/specs/figure-animation/spec.md`, `docs/specs/lessons/spec.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply both deltas. Give each new or changed scenario a **Verified by** line that
 links the test files of T3, T8, T9 and T10.
