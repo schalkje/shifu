@@ -11,8 +11,8 @@ Part of the [change folders](../README.md).
 
 ## Approach
 
-A movement gets a second kind of constraint, `steps`, beside today's `plant`.
-It says for one foot what it does over time: stand flat, roll or turn on the
+A movement gets a list `steps` beside today's `constraints`. An entry says for
+one foot what it does over time: stand flat, roll or turn on the
 heel or the ball, or move through the air to a new place. The engine works out
 where the ankle is at any time and lets the existing two-bone solver set the
 leg. `plant` and its code stay as they are, so movements without steps do not
@@ -23,14 +23,15 @@ the feet stand still, that is today's 1 s blend. Where they stand elsewhere,
 the figure walks there, one foot at a time.
 
 A throwaway prototype on the Stick+ skeleton, on 2026-12-27, tried this with a
-side step, a heel landing, a turn on the heel, a heel lift, and ways back of
-0.2, 0.8 and 2.5 m. No joint moved more than 1.2 mm per ms, nothing went below
-the ground, and the leg angles of the ways back stayed within their limits
-with the values of decision 6.
+side step, a heel landing, a turn on the heel, a heel lift, and ways of 0.2, 0.8,
+1.2 (sideways) and 2.5 m, there and back. With the values of decision 6 no joint moved more
+than 1.1 mm per ms, nothing went below the ground, and the angles of these ways
+stayed within their limits.
 
 ## Decisions
 
-1. **A new `steps` constraint, next to `plant`** (ADR 0013). It has the leg's
+1. **A new list `steps` on a movement, next to `constraints`** (ADR 0013), so
+   that code and tests that read a plant do not change. An entry has the leg's
    `chain`, the foot's `sole` (heel and ball in the ankle's frame), a `start`
    (`x`, `z`, `heading`) and `keys` in time order. A key says what the foot
    does until its `time`:
@@ -57,15 +58,26 @@ with the values of decision 6.
 6. **A transition walks.** `planTransition` takes two poses and gives a
    duration and the pose at each moment. It reads each foot's place from the
    poses, so it also starts in the middle of a step or of another transition.
-   - A foot in the air is set down first; otherwise the foot with the longest
-     way goes first, and the feet take turns.
-   - A foot's way is split into equal steps of at most 0.4 m.
+   - One foot that has to move takes one step. When both have to, they take
+     turns, in one of two patterns. *Walking*: each step passes the other foot,
+     and step `k` of `K` is at the fraction `k / (K - 1)` of the way, at most 1.
+     *Side stepping*: one foot goes out and the other closes up beside it, and
+     step `k` is at the fraction `ceil(k / 2) / (K / 2)`.
+   - On the way the feet stand side by side, square to the way they face, 0.1 to
+     0.2 m apart, on either side of the straight line between the two stances.
+     The last step of each foot ends in the new stance.
+   - After every step the feet are at most 0.45 m apart, or as far as in the
+     first or last stance beside it, and the left foot is at least 0.08 m to the
+     left of the right one, or as far as in the closer of the two stances. The
+     engine takes the pattern, the starting foot and the smallest `K` for which
+     that holds; on a tie the one that keeps the feet closest.
+   - A foot in the air is set down first.
    - For each step the pelvis first moves over the standing ankle in 0.6 s,
      then the other foot moves in 1 s, lifted 5 cm. Last, the pelvis goes to
      its end place in 0.6 s.
    - The pelvis lowers just enough that no ankle is more than 0.82 m from its
      hip (0.84 m is a straight leg).
-   - On a way of more than 0.3 m the heel lifts 20 degrees before the foot
+   - For a step of more than 0.3 m the heel lifts 20 degrees before the foot
      leaves the ground.
    - The rest of the body eases to its end pose over the whole transition.
 7. **Without a step, nothing changes.** When no foot differs, a transition is
@@ -97,9 +109,9 @@ This section is the plan's Documentation entry.
 
 ## Risks
 
-- **A long way back takes long.** At these values a side step back takes 2.2 s,
-  0.8 m about 7 s and 2.5 m about 23 s. #24 must choose how often its movement
-  repeats with that in mind.
+- **A long way takes long.** A side step back takes 2.2 s, 0.8 m takes 5.4 s and
+  2.5 m takes 13.4 s. #24 must choose how often its movement repeats with that
+  in mind.
 - **A leg that comes close to straight** makes the knee move fast. The reach
   limit guards the transitions; the test movement is sampled for it, and #22
   and #24 have to sample theirs.

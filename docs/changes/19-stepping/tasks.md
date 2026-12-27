@@ -20,7 +20,7 @@ it. The format is in [`docs/changes/README.md`](../README.md).
 - **Complexity:** high
 - **Owns:** `docs/changes/19-stepping/test-design.md`
 - **Covers:** FIGURE-18.1, FIGURE-18.2, FIGURE-18.3, FIGURE-18.4, FIGURE-18.5, FIGURE-18.6, FIGURE-18.7, FIGURE-19.1, FIGURE-19.2, FIGURE-19.3, LESSON-4.1, LESSON-4.3
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values from `design.md`: the test movement's keys and
 places, the pose pairs of FIGURE-19, one case per refused key, and a lesson on
@@ -65,7 +65,7 @@ them within 1e-9.
 - **Covers:** FIGURE-18.1, FIGURE-18.2, FIGURE-18.3, FIGURE-18.4, FIGURE-18.6, FIGURE-18.7
 - **Status:** todo
 
-Add the `steps` constraint and its evaluation as decisions 1, 2, 3 and 5 say, and
+Add the `steps` list and its evaluation as decisions 1, 2, 3 and 5 say, and
 the heel and ball points of decision 8. Leave the `plant` path of `evaluate`
 as it is.
 
@@ -152,13 +152,15 @@ also while paused and in the middle of a step. Run the second trial break.
 - **Depends on:** T2, T7
 - **Kind:** docs
 - **Complexity:** high
-- **Owns:** `docs/adr/0013-steps-as-foot-keys.md`, `docs/adr/0011-lessons-as-data.md`, `docs/adr/README.md`, `docs/architecture/README.md`, `app/README.md`
+- **Owns:** `docs/adr/0013-steps-as-foot-keys.md`, `docs/adr/0011-lessons-as-data.md`, `docs/adr/README.md`, `docs/architecture/README.md`, `app/README.md`, `docs/specs/figure-animation/spec.md`, `docs/specs/lessons/spec.md`
 - **Covers:** none
 - **Status:** todo
 
 Write the ADR with the options: plants with a time range and a free foot moved by
 joint angles, and sliding or fading back in a session. If `main` has taken 0013,
-use the next number. Of ADR 0011, change only the status line. Update the other
+use the next number. Of ADR 0011, change only the status line. Add the
+ADR to the Decisions line of both specs, and the new files to their Implemented
+by lines. Update the other
 documents as "Where it lands" says.
 
 ### T12: Check the whole change and gather evidence
