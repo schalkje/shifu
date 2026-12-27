@@ -152,10 +152,11 @@ as a lesson (below).
 Several Claude sessions may work on Shifu at once. Each works in its own git
 worktree, so no session switches branches under another.
 
-- One issue, one worktree, at `.claude/worktrees/<short-description>`, on the
-  branch `<type>/<short-description>` from `origin/main`:
-  `git fetch origin`, then
-  `git worktree add --no-track -b <type>/<d> .claude/worktrees/<d> origin/main`,
+- One issue, one worktree, at `.claude/worktrees/<type>-<short-description>`,
+  on the branch `<type>/<short-description>` from `origin/main`. The folder is
+  the branch name with every `/` replaced by `-`, as the `/gimli:*` skills name
+  it. Run `git fetch origin`, then
+  `git worktree add --no-track -b <type>/<d> .claude/worktrees/<type>-<d> origin/main`,
   then enter it (Claude Code's worktree tool with `path`) and run
   `claude plugin install gimli@gimli --scope project` in it, since a
   project-scope install is recorded per folder. `--no-track` leaves the branch
