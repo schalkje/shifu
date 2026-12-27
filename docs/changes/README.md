@@ -30,3 +30,4 @@ in spec deltas follow the rules in [`specs/README.md`](../specs/README.md).
 | [17-app-shell](17-app-shell/design.md) | [#17](https://github.com/schalkje/shifu/issues/17) |
 | [25-gimli-plugin](25-gimli-plugin/design.md) | [#25](https://github.com/schalkje/shifu/issues/25) |
 | [20-guided-session](20-guided-session/design.md) | [#20](https://github.com/schalkje/shifu/issues/20) |
+| [23-home-progress](23-home-progress/design.md) | [#23](https://github.com/schalkje/shifu/issues/23) |
