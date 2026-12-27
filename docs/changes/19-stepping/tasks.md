@@ -117,7 +117,7 @@ transition's own duration. `session.test.ts` must pass unchanged.
 - **Complexity:** high
 - **Owns:** `app/src/animation/steps.test.ts`, `app/src/movements/test-steps.test.ts`
 - **Covers:** FIGURE-18.1, FIGURE-18.2, FIGURE-18.3, FIGURE-18.4, FIGURE-18.5, FIGURE-18.6
-- **Status:** todo
+- **Status:** done
 
 Write the cases of the test design and run the first trial break.
 
