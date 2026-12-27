@@ -33,3 +33,4 @@ in spec deltas follow the rules in [`specs/README.md`](../specs/README.md).
 | [18-follow-me-view](18-follow-me-view/design.md) | [#18](https://github.com/schalkje/shifu/issues/18) |
 | [23-home-progress](23-home-progress/design.md) | [#23](https://github.com/schalkje/shifu/issues/23) |
 | [21-voice-cues](21-voice-cues/design.md) | [#21](https://github.com/schalkje/shifu/issues/21) |
+| [19-stepping](19-stepping/design.md) | [#19](https://github.com/schalkje/shifu/issues/19) |
