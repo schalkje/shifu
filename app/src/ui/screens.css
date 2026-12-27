@@ -309,6 +309,12 @@ button[aria-pressed="true"] {
   gap: var(--space-2);
 }
 
+/* One width whatever the voices are called, so that a long name moves nothing. */
+.controls .voice select {
+  width: 10rem;
+  text-overflow: ellipsis;
+}
+
 @media (orientation: portrait) {
   .controls {
     column-gap: var(--space-2);
@@ -321,5 +327,10 @@ button[aria-pressed="true"] {
 
   .controls input {
     flex: 1;
+  }
+
+  /* Beside Mute, not on a row of its own as Rotation is. */
+  .controls label.voice {
+    flex: 0 1 auto;
   }
 }

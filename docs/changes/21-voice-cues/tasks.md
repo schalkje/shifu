@@ -70,7 +70,7 @@ Write the unit cases of `test-design.md`.
 - **Complexity:** low
 - **Owns:** `app/src/ui/SessionScreen.tsx`, `app/src/ui/LessonControls.tsx`, `app/src/ui/screens.css`
 - **Covers:** VOICE-2.2, VOICE-3.1, VOICE-3.2, VOICE-4.1
-- **Status:** todo
+- **Status:** done
 
 Connect the voice to the session page and add its controls: decision 8.
 
