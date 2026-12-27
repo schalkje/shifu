@@ -90,7 +90,7 @@ root keys until every angle is within its limits.
 - **Complexity:** high
 - **Owns:** `app/src/animation/transition.ts`, `app/src/animation/types.ts`
 - **Covers:** FIGURE-19.1, FIGURE-19.2, FIGURE-19.3
-- **Status:** todo
+- **Status:** done
 
 Write `planTransition` as decisions 6 and 7 say, for any skeleton and movement,
 with its numbers as named constants.

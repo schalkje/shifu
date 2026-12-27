@@ -1,11 +1,12 @@
 /**
  * Types of the animation layer: the movement definition format with its
  * constraints and steps, per-channel interpolation, evaluation into a pose,
- * blending between poses, and the playback state machine. Decisions 3, 4 and 5
- * of the change folder for #5 (`docs/changes/5-stick-plus-figure/design.md`);
- * blending is decisions 4 and 6 of the one for #20
- * (`docs/changes/20-guided-session/design.md`); steps are decisions 1, 2, 3 and
- * 5 of the one for #19 (`docs/changes/19-stepping/design.md`).
+ * blending and stepping between poses, and the playback state machine. Decisions
+ * 3, 4 and 5 of the change folder for #5
+ * (`docs/changes/5-stick-plus-figure/design.md`); blending is decisions 4 and 6
+ * of the one for #20 (`docs/changes/20-guided-session/design.md`); steps are
+ * decisions 1, 2, 3 and 5, and transitions 6 and 7, of the one for #19
+ * (`docs/changes/19-stepping/design.md`).
  *
  * This layer is pure (FIGURE-14): it imports no rendering library, no browser
  * API and no UI framework. It names no movement (FIGURE-13).
@@ -14,9 +15,9 @@
  * facing +z. Movement time is in seconds; only `Playback.advance` takes
  * milliseconds, because frame clocks count in milliseconds.
  *
- * Implementations live in `interpolate.ts`, `evaluate.ts`, `blend.ts` and
- * `playback.ts`, each exporting functions of the `...Fn` types here, and in
- * `steps.ts`, whose functions work on the step types here.
+ * Implementations live in `interpolate.ts`, `evaluate.ts`, `blend.ts`,
+ * `transition.ts` and `playback.ts`, each exporting functions of the `...Fn`
+ * types here, and in `steps.ts`, whose functions work on the step types here.
  */
 
 import type { EulerDeg, Pose, Skeleton, TwoBoneChain, Vec3 } from '../skeleton/types';
@@ -303,6 +304,62 @@ export type BlendPosesFn = <J extends string>(
  * or an angle by more than 1e-4 degrees. An absent joint counts as angles 0.
  */
 export type PosesDifferFn = <J extends string>(a: Pose<J>, b: Pose<J>) => boolean;
+
+// ---------------------------------------------------------------------------
+// Transitions (decisions 6 and 7 of #19)
+// ---------------------------------------------------------------------------
+
+/** One step of a transition: one foot goes to another place. */
+export interface TransitionStep<J extends string = string> {
+  /** The ankle: the `end` of the foot's chain. */
+  readonly foot: J;
+  /**
+   * The foot is off the ground from `start` to `end`, in seconds from the start
+   * of the transition. `start` is 0 for a foot that is in the air in the first
+   * pose, and `end` the duration for one that is in the last pose.
+   */
+  readonly start: number;
+  readonly end: number;
+  readonly from: FootPlace;
+  /**
+   * The heading turns the short way from the one in `from`, so it can go beyond
+   * 180 degrees.
+   */
+  readonly to: FootPlace;
+}
+
+/** The way from one pose to another, planned (FIGURE-19). */
+export interface Transition<J extends string = string> {
+  /** Seconds; 0 when the poses do not differ. */
+  readonly duration: number;
+  /** In order of time, one foot at a time; empty when no foot steps. */
+  readonly steps: readonly TransitionStep<J>[];
+  /**
+   * The pose at `t` seconds. At `t <= 0` or `NaN` it is the first pose itself,
+   * at `t >= duration` the last one itself. It depends only on `t`.
+   */
+  poseAt(t: number): Pose<J>;
+}
+
+/**
+ * Plans the way from `from` to `to`, two poses of `movement` (`transition.ts`).
+ * It reads from the poses where the feet of the movement's `steps` stand.
+ *
+ * - Poses that do not differ (`PosesDifferFn`) take no time.
+ * - Where no foot stands elsewhere, or the movement has no `steps`, it is a blend
+ *   of 1 s.
+ * - Otherwise the figure steps there, one foot at a time.
+ *
+ * Works for any two poses, also with a foot in the air, and never refuses them
+ * for being far apart. The movement has at most two feet in `steps`, and at most
+ * one of them is in the air in a pose. The arguments are not mutated.
+ */
+export type PlanTransitionFn = <J extends string>(
+  movement: Movement<J>,
+  skeleton: Skeleton<J>,
+  from: Pose<J>,
+  to: Pose<J>,
+) => Transition<J>;
 
 // ---------------------------------------------------------------------------
 // Playback (decision 5)
