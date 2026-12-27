@@ -88,9 +88,13 @@ For how it steps:
   way. The tests check both on the ways of
   [FIGURE-19.2](../specs/figure-animation/spec.md#requirement-figure-19-stepping-between-poses).
   From some poses in the middle of a step, or with the feet turned, an ankle goes
-  past its limit: in 21 of 110 pairs of poses tried, by at most 13 degrees. So
+  past its limit: in 21 of 110 pairs of poses tried, and by up to about 15 degrees
+  in a wider trial. So
   each lesson on a movement with steps has to be sampled
   ([#22](https://github.com/schalkje/shifu/issues/22),
   [#24](https://github.com/schalkje/shifu/issues/24)).
+- The root has to be low enough for the legs to reach the ground. A foot that
+  hangs above it counts as in the air, so a transition steps with it although its
+  place is the same.
 - A movement has at most two feet in `steps`, and a pose at most one foot in the
   air.

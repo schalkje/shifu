@@ -447,10 +447,10 @@ SHALL NOT slide.
 
 #### Scenario FIGURE-18.2: A step reaches its place
 
-- **WHEN** the stepping test movement is evaluated at the end of each step
+- **WHEN** the stepping test movement, and a movement in which the right foot steps sideways, are evaluated at the end of each step
 - **THEN** the foot stands at the place and in the direction the movement gives, for a step sideways and forward, with the left and the right foot
 
-**Verified by:** [`test-steps.test.ts`](../../../app/src/movements/test-steps.test.ts)
+**Verified by:** [`test-steps.test.ts`](../../../app/src/movements/test-steps.test.ts), [`steps.test.ts`](../../../app/src/animation/steps.test.ts)
 
 #### Scenario FIGURE-18.3: No jump where the contact changes
 
@@ -458,7 +458,7 @@ SHALL NOT slide.
 - **THEN** every joint's position and velocity are continuous within the limits of FIGURE-6.1
 - **AND** no joint moves more than 2 mm between consecutive samples
 
-**Verified by:** [`test-steps.test.ts`](../../../app/src/movements/test-steps.test.ts), [`steps.test.ts`](../../../app/src/animation/steps.test.ts)
+**Verified by:** [`test-steps.test.ts`](../../../app/src/movements/test-steps.test.ts)
 
 #### Scenario FIGURE-18.4: A step keeps the figure's guarantees
 

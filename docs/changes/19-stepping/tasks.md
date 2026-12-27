@@ -171,7 +171,7 @@ documents as "Where it lands" says.
 - **Complexity:** high
 - **Owns:** `docs/changes/19-stepping/evidence/`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Run `npm run check` and the pinned `trace.sh`. With a temporary page outside the
 repository, take pictures of the test movement in a side step, a heel landing,

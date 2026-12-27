@@ -21,7 +21,7 @@ SHALL NOT slide.
 
 #### Scenario FIGURE-18.2: A step reaches its place
 
-- **WHEN** the stepping test movement is evaluated at the end of each step
+- **WHEN** the stepping test movement, and a movement in which the right foot steps sideways, are evaluated at the end of each step
 - **THEN** the foot stands at the place and in the direction the movement gives, for a step sideways and forward, with the left and the right foot
 
 #### Scenario FIGURE-18.3: No jump where the contact changes

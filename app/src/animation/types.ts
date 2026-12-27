@@ -152,6 +152,9 @@ export type FootKey = FlatKey | RollKey | AirKey;
  * the leg so that the ankle follows, and the knee bends towards the foot's
  * heading. After the last key the foot stays as it is.
  *
+ * The root has to be low enough for the leg to reach. Otherwise the foot hangs
+ * above the ground, and a transition takes it for a foot in the air.
+ *
  * Key times are strictly increasing within `(0, duration]`. A `flat` key needs
  * a foot that is flat already, a `heel` key a pitch of at least 0 before and
  * after, a `ball` key one of at most 0. `resolveSteps` (`steps.ts`) refuses
