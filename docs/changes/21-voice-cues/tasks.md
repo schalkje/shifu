@@ -58,7 +58,7 @@ Implement decisions 1 to 7 and 9.
 - **Complexity:** medium
 - **Owns:** `app/src/voice/voice.test.ts`, `app/src/voice/settings.test.ts`, `app/src/voice/fit.test.ts`
 - **Covers:** VOICE-1.1, VOICE-1.2, VOICE-2.1, VOICE-2.2, VOICE-3.1, VOICE-3.2, VOICE-4.1, VOICE-5.1
-- **Status:** todo
+- **Status:** done
 
 Write the unit cases of `test-design.md`.
 
