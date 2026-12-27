@@ -309,7 +309,7 @@ Implemented by: T4 (a to h), in `voice.test.ts`; T6 (i), in `voice.spec.ts`.
 
 ### VOICE-2.2: Moving on and leaving
 
-Implemented by: T4 (a to i), in `voice.test.ts`; T6 (j to n), in
+Implemented by: T4 (a to i), in `voice.test.ts`; T6 (j to o), in
 `voice.spec.ts`.
 
 | Case | Kind | Given | Expected |
@@ -326,8 +326,9 @@ Implemented by: T4 (a to i), in `voice.test.ts`; T6 (j to n), in
 | j | normal | e2e: at 7 click Next; `step` 8 | `c`; `c s(E)` |
 | k | normal | e2e: at 7 click Back; `step` 8 | `c`; `c s(C)` |
 | l | normal | e2e: at 7 click Exit; `step` 4; click Play, `step` 2 | `c`; `-`; `c s(A)` |
-| m | normal | e2e: at 7 click the link `Home`; then `setVoices` with ANNA, `step` 4 | `c`; `-` |
+| m | normal | e2e: at 7 click the link `Home` and wait for the Home screen; then `setVoices` with ANNA, `step` 4 | `c`; `-` |
 | n | normal | e2e: `stepTo(49)` | The last call is `c`, its `at` in `[48.75, 49]` |
+| o | edge | e2e: at 7 dispatch `pagehide` on `window`; `step` 4; click Play | `c`, and `data-state` `paused`; `-`; `c s(C)` |
 
 ### VOICE-3.1: Mute
 

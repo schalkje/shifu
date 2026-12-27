@@ -29,7 +29,9 @@ The session page gets a Mute button and a voice choice.
    does not cut off the one before it.
 3. **When it stops.** `cancel()` when the session is not `playing`, when the
    segment changes or starts again (Back), when the cue on screen clears, on
-   Mute and on `dispose()`.
+   Mute and on `dispose()`. When the page is put away (`pagehide`: a reload, a
+   closed tab) the session page pauses the session, as no cleanup runs then and
+   some browsers would finish the sentence.
 4. **Pause without `pause()`.** The synthesiser's own `pause()` is not used,
    as browsers differ in what it does. When a pause cuts a cue off and the
    session resumes with the same activation, that cue is spoken again from its
