@@ -20,7 +20,7 @@ it. The format is in
 - **Complexity:** medium
 - **Owns:** `docs/changes/23-home-progress/test-design.md`
 - **Covers:** PROGRESS-1.1, PROGRESS-1.2, PROGRESS-2.1, PROGRESS-2.2, PROGRESS-3.1, PROGRESS-3.2, PROGRESS-4.1, PROGRESS-4.2, PROGRESS-4.3, PROGRESS-4.4, SHELL-1.3, SHELL-9.1, SHELL-9.2, SHELL-9.3
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values, the fake storage and clock the unit tests
 share, and which existing end-to-end tests of Home change.
