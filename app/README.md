@@ -99,7 +99,7 @@ Parallel sessions each work in their own git worktree (see "Parallel sessions an
 
 ## Continuous integration
 
-The workflow [`.github/workflows/app-ci.yml`](../.github/workflows/app-ci.yml) runs on every pull request to `main`, drafts included, and on every push to `main`. On Linux with Node 26, it runs `npm ci`, `npm run lint`, `npm run format:check`, `npm run build`, `npm test`, installs Chromium with `npx playwright install --with-deps chromium`, and runs `npm run test:e2e`: the same commands as above. It is not a required check.
+The workflow [`.github/workflows/app-ci.yml`](../.github/workflows/app-ci.yml) runs on every pull request to `main`, drafts included, and on every push to `main`. On Linux with Node 26, it runs the commands listed under Testing in [`CLAUDE.md`](../CLAUDE.md), with the same text and from the repository root: the install, lint, the formatting check, the type check and build, the unit tests, the Chromium install and the e2e tests, each as its own step. `npm --prefix app run lint` there is `npm run lint` here. One step is only in CI: `npm --prefix app exec -- playwright install-deps chromium`, which installs the Linux system packages Chromium needs. It is not a required check.
 
 When a run fails, the Playwright HTML report is attached to the run as the artifact `playwright-report`, kept for 14 days: download it from the run's Summary page, unzip it, and open it with `npx playwright show-report <folder>`. A run that failed before the e2e tests has no report.
 
