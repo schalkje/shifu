@@ -129,7 +129,7 @@ Write the cases of the test design and run the first trial break.
 - **Complexity:** high
 - **Owns:** `app/src/animation/transition.test.ts`
 - **Covers:** FIGURE-19.1, FIGURE-19.2, FIGURE-19.3
-- **Status:** todo
+- **Status:** done
 
 Write the cases of the test design.
 

@@ -636,7 +636,7 @@ Why these counts, by hand; places compared as those of the eight ways:
   (0.009528, 0.007837, -15), or the other way round, only 0.039 m sideways. R first
   in d and e with `K = 2` puts the feet 0.55 and 0.54 m apart, where 0.51 and 0.50
   are allowed; with `K = 3` it fails at 0.048 and 0.077 m sideways.
-- b: R stands in for the place (-0.0273, 0.4144, -7.5). With `K = 2` the feet end
+- b: R stands in for the place (-0.0288, 0.4176, -7.5) with the pitch of -35 that T5 set. With `K = 2` the feet end
   0.55 m apart after R. With `K = 3` L lands 0.0777 m sideways from R, under 0.08.
   That value depends on the pitch T5 sets, 0.0771 at -20 and below 0.0788 at -40;
   the count does not. With `K = 4` the walk's largest distance is 0.331, the
