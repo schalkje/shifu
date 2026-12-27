@@ -67,11 +67,11 @@ jobs:
         run: npm --prefix app test
 
       # Only CI needs this step: a fresh Linux runner lacks the system packages.
-      - name: Install Chromium's system packages
-        run: npm --prefix app exec -- playwright install-deps chromium
+      - name: Install the browsers' system packages
+        run: npm --prefix app exec -- playwright install-deps chromium webkit
 
-      - name: Install Chromium for the e2e tests
-        run: npm --prefix app exec -- playwright install chromium
+      - name: Install the browsers for the e2e tests
+        run: npm --prefix app exec -- playwright install chromium webkit
 
       - name: End-to-end tests
         run: npm --prefix app run test:e2e
