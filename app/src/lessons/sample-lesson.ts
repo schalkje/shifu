@@ -27,7 +27,7 @@ export const SAMPLE_LESSON: Lesson<StickPlusJointName> = {
       time: 0,
       duration: 3,
       cues: [
-        cue(0, 'We will raise and lower the arms.'),
+        cue(0, 'Raise and lower the arms.'),
         cue(1.5, 'Watch the figure first.', 'none', false),
       ],
     },
@@ -43,13 +43,13 @@ export const SAMPLE_LESSON: Lesson<StickPlusJointName> = {
       kind: 'hold',
       time: 6,
       duration: 2,
-      cues: [cue(0.5, 'Hold here and breathe softly.')],
+      cues: [cue(0.5, 'Breathe softly.')],
     },
     {
       kind: 'practise',
       repeat: 2,
       cues: [
-        cue(0, 'Now move along with the figure.'),
+        cue(0, 'Follow the figure.'),
         cue(2, 'Breathe in, arms up.', 'in'),
         cue(6, 'Breathe out, arms down.', 'out'),
         cue(10, 'Stand still.'),

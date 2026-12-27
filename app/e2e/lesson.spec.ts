@@ -28,12 +28,12 @@ import {
   waitForFigure,
 } from './helpers';
 
-const A = 'We will raise and lower the arms.';
+const A = 'Raise and lower the arms.';
 const B = 'Watch the figure first.';
 const C = 'Breathe in as the arms rise.';
 const D = 'Keep the shoulders relaxed.';
-const E = 'Hold here and breathe softly.';
-const F = 'Now move along with the figure.';
+const E = 'Breathe softly.';
+const F = 'Follow the figure.';
 const G = 'Breathe in, arms up.';
 const H = 'Breathe out, arms down.';
 const I = 'Stand still.';
