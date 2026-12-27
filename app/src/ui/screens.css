@@ -3,27 +3,103 @@
  * Colours come from tokens.css, and only in the pairs of SHELL-3.1.
  */
 
-/* Home */
+/* Home: one column, ink on paper; it scrolls down, never sideways. */
 
 .home {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-6);
   min-height: 100dvh;
-  padding: var(--space-8) var(--space-6);
+  /* The space above follows the height, so that the next step stays in view. */
+  padding: clamp(var(--space-8), 10dvh, calc(3 * var(--space-8))) var(--space-6)
+    calc(2 * var(--space-8));
   text-align: center;
 }
 
-.home h1 {
+.home h1,
+.home h2,
+.home p {
   margin: 0;
 }
 
-.home p {
-  margin: 0 0 var(--space-4);
+.home header p {
+  margin-top: var(--space-2);
   color: var(--color-text-muted);
   text-wrap: balance;
+}
+
+.home .button-primary {
+  padding: var(--space-3) var(--space-8);
+  font-size: var(--text-caption);
+}
+
+.home-progress {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-8);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The path: a quiet list, set apart by space alone. */
+
+.path {
+  width: 100%;
+  max-width: 36rem;
+  margin-top: var(--space-8);
+  text-align: left;
+}
+
+.path h2 {
+  margin-bottom: var(--space-4);
+}
+
+.path ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: var(--target-size);
+  padding: var(--space-2) 0;
+  font-size: var(--text-caption);
+  line-height: 1.3;
+}
+
+.path-status {
+  color: var(--color-text-muted);
+  font-size: var(--text-body);
+}
+
+.path-completed {
+  display: inline-flex;
+  gap: var(--space-2);
+  color: var(--color-text);
+}
+
+/* Wide enough for the state to stand beside the name. */
+@media (min-width: 40rem) {
+  .path li {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  /* The name takes the room, so that the states line up at the right. */
+  .path li > :first-child {
+    margin-right: auto;
+  }
+
+  .path-status {
+    flex: none;
+  }
 }
 
 /* The stage: the canvas fills it, the title floats over its top left corner. */
@@ -105,6 +181,23 @@ main:focus-visible,
   pointer-events: none;
 }
 
+/*
+ * A toggle that is on, such as Mirror: a bar along its lower edge, so that it
+ * does not rest on colour alone, takes no room and is unlike the focus ring.
+ */
+button[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  box-shadow: inset 0 -4px 0 var(--color-accent);
+}
+
+/* Forced colours drop the shadow. */
+@media (forced-colors: active) {
+  button[aria-pressed="true"] {
+    text-decoration-line: underline;
+    text-decoration-thickness: 3px;
+  }
+}
+
 /* Wide enough for Pause and Play alike, so that no button moves when it changes. */
 .play {
   min-width: 5.5rem;
@@ -141,6 +234,12 @@ main:focus-visible,
   transition:
     transform var(--duration-drawer),
     visibility var(--duration-drawer);
+}
+
+/* Narrow, so that "Follow me" stays on one line in a column of three. */
+.drawer button {
+  padding-inline: var(--space-2);
+  white-space: nowrap;
 }
 
 .drawer label {
@@ -198,6 +297,12 @@ main:focus-visible,
   gap: var(--space-2) var(--space-3);
 }
 
+/* Narrower than elsewhere, so that the camera buttons take fewer rows. */
+.controls button {
+  padding-inline: var(--space-3);
+  white-space: nowrap;
+}
+
 .controls label {
   display: flex;
   align-items: center;
@@ -205,7 +310,11 @@ main:focus-visible,
 }
 
 @media (orientation: portrait) {
-  /* A row of its own, so that Front, Side and Rear stay together. */
+  .controls {
+    column-gap: var(--space-2);
+  }
+
+  /* A row of its own, so that the camera buttons start a row below it. */
   .controls label {
     flex: 1 0 100%;
   }

@@ -163,7 +163,7 @@ test.describe('lesson page', () => {
     await expect(speedOf(page)).toHaveCount(0);
     await expect(buttonOf(page, 'More')).toHaveCount(0);
     await expect(rotationOf(page)).toBeVisible();
-    for (const name of ['Front', 'Side', 'Rear']) {
+    for (const name of ['Follow me', 'Front', 'Side', 'Rear', 'Mirror']) {
       await expect(buttonOf(page, name)).toBeVisible();
     }
   });

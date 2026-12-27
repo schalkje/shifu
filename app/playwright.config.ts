@@ -9,6 +9,8 @@ const VIEWPORT = { width: 1280, height: 720 };
 // CSS transition. Other work on the CPU, such as the software WebGL renderer of
 // another test, slows the app down and makes them fail.
 const REAL_TIME = /@real-time/;
+// The app shell, tested in WebKit too, the engine of the iPhone's browser (#37).
+const APP_SHELL = /(shell|theme|bar)\.spec\.ts/;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -36,14 +38,30 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'], viewport: VIEWPORT, deviceScaleFactor: 2 },
     },
     {
+      name: 'webkit',
+      testMatch: APP_SHELL,
+      grepInvert: REAL_TIME,
+      use: { ...devices['Desktop Safari'], viewport: VIEWPORT, deviceScaleFactor: 1 },
+    },
+    {
       // One at a time, and only after every other test has finished. When one of
       // those fails, these do not run.
       name: 'chromium-real-time',
       grep: REAL_TIME,
       workers: 1,
       fullyParallel: false,
-      dependencies: ['chromium', 'chromium-dpr2'],
+      dependencies: ['chromium', 'chromium-dpr2', 'webkit'],
       use: { ...devices['Desktop Chrome'], viewport: VIEWPORT, deviceScaleFactor: 1 },
+    },
+    {
+      // After Chromium's, so that these run alone too.
+      name: 'webkit-real-time',
+      testMatch: APP_SHELL,
+      grep: REAL_TIME,
+      workers: 1,
+      fullyParallel: false,
+      dependencies: ['chromium-real-time'],
+      use: { ...devices['Desktop Safari'], viewport: VIEWPORT, deviceScaleFactor: 1 },
     },
   ],
   webServer: {

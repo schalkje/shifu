@@ -36,6 +36,8 @@ export function useFigure(source: FigureSource): Figure {
   const stageRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<View>(null);
   const [azimuthStore] = useState(() => createValueStore(0));
+  // Every opening starts in the follow-me view: azimuth 0, mirrored (FIGURE-17.1).
+  const [mirroredStore] = useState(() => createValueStore(true));
   const [failed, setFailed] = useState(false);
 
   // Before the first paint, so that a failure never shows the controls.
@@ -57,6 +59,7 @@ export function useFigure(source: FigureSource): Figure {
     try {
       view = createView(canvas, {
         colors,
+        mirrored: mirroredStore.getSnapshot(),
         onFrame: ({ dtMs }) => {
           view.setPose(forwardKinematics(STICK_PLUS_SKELETON, source.step(dtMs)));
         },
@@ -80,7 +83,13 @@ export function useFigure(source: FigureSource): Figure {
       view.dispose();
       canvas.remove();
     };
-  }, [source, azimuthStore]);
+  }, [source, azimuthStore, mirroredStore]);
+
+  // The view reports no mirroring back, so the store is set beside it.
+  const setMirrored = (mirrored: boolean) => {
+    viewRef.current?.setMirrored(mirrored);
+    mirroredStore.set(mirrored);
+  };
 
   return {
     stageRef,
@@ -88,7 +97,17 @@ export function useFigure(source: FigureSource): Figure {
     camera: {
       azimuthStore,
       onRotate: (deg) => viewRef.current?.setAzimuth(deg),
-      onPreset: (name) => viewRef.current?.preset(name),
+      onPreset: (name) => {
+        viewRef.current?.preset(name);
+        // From behind, the figure's own left is on the user's left only unmirrored.
+        if (name === 'rear') setMirrored(false);
+      },
+      mirroredStore,
+      onMirror: setMirrored,
+      onFollowMe: () => {
+        viewRef.current?.preset('front');
+        setMirrored(true);
+      },
     },
   };
 }

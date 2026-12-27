@@ -37,9 +37,11 @@ const drawerControls = (page: Page): Locator[] => [
   speedOf(page),
   timelineOf(page),
   rotationOf(page),
+  buttonOf(page, 'Follow me'),
   buttonOf(page, 'Front'),
   buttonOf(page, 'Side'),
   buttonOf(page, 'Rear'),
+  buttonOf(page, 'Mirror'),
 ];
 
 async function expectOpen(page: Page, open: boolean): Promise<void> {
@@ -58,6 +60,17 @@ async function canvasPoint(page: Page): Promise<{ x: number; y: number }> {
 async function pressCanvas(page: Page): Promise<void> {
   const { x, y } = await canvasPoint(page);
   await page.mouse.click(x, y);
+}
+
+/**
+ * As in Safari by default, Tab goes past links in Playwright's WebKit, except on
+ * Linux, where CI runs these tests in it. On Windows no key reaches a link.
+ */
+function skipWhereTabPassesLinks(browserName: string): void {
+  test.skip(
+    browserName === 'webkit' && process.platform !== 'linux',
+    'Tab goes past links in this WebKit',
+  );
 }
 
 /** Presses Tab until `target` has the focus. */
@@ -393,7 +406,11 @@ test.describe('fade', () => {
     await expectStays(page);
   });
 
-  test('SHELL-6.2: the bar stays after Enter on Play, until focus leaves it', async ({ page }) => {
+  test('SHELL-6.2: the bar stays after Enter on Play, until focus leaves it', async ({
+    page,
+    browserName,
+  }) => {
+    skipWhereTabPassesLinks(browserName);
     await openOnClock(page);
     await tabTo(page, buttonOf(page, 'Play'));
     await page.keyboard.press('Enter');
@@ -651,7 +668,9 @@ for (const theme of THEMES) {
   test.describe(`keyboard, ${theme} theme`, () => {
     test('SHELL-8.1: Tab and Enter open the lesson, and Tab goes through its bar', async ({
       page,
+      browserName,
     }) => {
+      skipWhereTabPassesLinks(browserName);
       await page.emulateMedia({ colorScheme: theme });
       await page.goto('/#/');
       await expect(linkOf(page, 'Start lesson 1')).toBeVisible();
@@ -671,9 +690,26 @@ for (const theme of THEMES) {
       }
     });
 
+    test('SHELL-8.1: Tab twice and Enter open lesson 1 from the path', async ({
+      page,
+      browserName,
+    }) => {
+      skipWhereTabPassesLinks(browserName);
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto('/#/');
+      await expect(linkOf(page, '1. Commencing form')).toBeVisible();
+      await press(page, 'Tab', 2);
+      await expectRing(linkOf(page, '1. Commencing form'), theme);
+      await press(page, 'Enter');
+      await expect(canvasOf(page)).toBeVisible();
+      expect(new URL(page.url()).hash).toBe('#/lesson/1');
+    });
+
     test('SHELL-8.1: Tab goes through the open drawer, and Escape and Shift+Tab lead Home', async ({
       page,
+      browserName,
     }) => {
+      skipWhereTabPassesLinks(browserName);
       await openOnClock(page, theme);
       const more = buttonOf(page, 'More');
       await tabTo(page, more);
@@ -701,7 +737,8 @@ for (const theme of THEMES) {
       expect(new URL(page.url()).hash).toBe('#/');
     });
 
-    test('SHELL-8.1: every control works with its keys', async ({ page }) => {
+    test('SHELL-8.1: every control works with its keys', async ({ page, browserName }) => {
+      skipWhereTabPassesLinks(browserName);
       await openOnClock(page, theme);
       await press(page, 'Tab', 2);
       await expect(buttonOf(page, 'Play')).toBeFocused();
@@ -732,11 +769,11 @@ for (const theme of THEMES) {
       await expect(rotationOf(page)).toBeFocused();
       await press(page, 'ArrowRight');
       await expect(rotationOf(page)).toHaveValue('1');
-      await press(page, 'Tab', 2);
+      await press(page, 'Tab', 3);
       await expect(buttonOf(page, 'Side')).toBeFocused();
       await press(page, 'Enter');
       await expect(rotationOf(page)).toHaveValue('90');
-      await press(page, 'Shift+Tab', 3);
+      await press(page, 'Shift+Tab', 4);
       await expect(timelineOf(page)).toBeFocused();
       // The key Home puts the slider, and so the movement, at 0.
       await press(page, 'Home');

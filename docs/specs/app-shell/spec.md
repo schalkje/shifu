@@ -4,7 +4,8 @@ Part of the [Shifu specs](../README.md).
 
 - **Prefix:** `SHELL`
 - **Implemented by:** `app/src/ui/`, `app/src/styles/`,
-  `app/src/assets/fonts/`, `app/src/render/`, `app/src/main.tsx`.
+  `app/src/assets/fonts/`, `app/src/render/`, `app/src/lessons/path.ts`,
+  `app/src/main.tsx`.
 - **Decisions:** [ADR 0006](../../adr/0006-web-technology-stack.md),
   [ADR 0008](../../adr/0008-ui-framework-react.md),
   [ADR 0012](../../adr/0012-hash-routes-with-react-router.md).
@@ -18,7 +19,7 @@ beginner 2-3 m from a phone or laptop.
 ### Requirement SHELL-1: Screens
 
 The app SHALL have a Home screen at `#/` and a Lesson screen at
-`#/lesson/<id>`. Lesson 1 is the only lesson.
+`#/lesson/<id>`. Lesson 1 is the only lesson with content.
 
 #### Scenario SHELL-1.1: Addresses
 
@@ -37,7 +38,7 @@ The app SHALL have a Home screen at `#/` and a Lesson screen at
 
 #### Scenario SHELL-1.3: To the lesson and back
 
-- **WHEN** the user presses "Start lesson 1" on Home
+- **WHEN** the user presses "Start lesson 1" on Home, or lesson 1 in the path
 - **THEN** `#/lesson/1` opens
 - **AND** a control on the Lesson screen leads back to Home
 
@@ -96,8 +97,8 @@ The screens SHALL work equally on a phone, upright or sideways, and a laptop.
 ### Requirement SHELL-5: Control bar and drawer
 
 The Lesson screen SHALL have a bar with Play or Pause, Restart and "More".
-"More" SHALL open a drawer with speed, timeline, rotation and the Front, Side
-and Rear views.
+"More" SHALL open a drawer with speed, timeline, rotation, the Follow me, Front,
+Side and Rear views and Mirror.
 
 #### Scenario SHELL-5.1: The drawer opens and closes
 
@@ -169,6 +170,35 @@ alone, with a visible focus ring.
 - **THEN** every control can be reached and used, and the focused one shows a focus ring
 
 **Verified by:** [`bar.spec.ts`](../../../app/e2e/bar.spec.ts)
+
+### Requirement SHELL-9: Home
+
+Home SHALL show the next step, the user's progress and the path of the 24
+lessons of Yang 24.
+
+#### Scenario SHELL-9.1: The path
+
+- **WHEN** Home is shown
+- **THEN** it lists 24 lessons in order, each with its number and name
+- **AND** a lesson with content is a link that opens it, and every other one says "Coming soon" and is no link
+
+**Verified by:** [`path.test.ts`](../../../app/src/lessons/path.test.ts), [`home.spec.ts`](../../../app/e2e/home.spec.ts)
+
+#### Scenario SHELL-9.2: The next step
+
+- **WHEN** an open lesson is not completed
+- **THEN** the primary button starts the first such lesson
+- **AND** when every open lesson is completed, it offers to practise the first one again
+
+**Verified by:** [`home.spec.ts`](../../../app/e2e/home.spec.ts)
+
+#### Scenario SHELL-9.3: Progress
+
+- **WHEN** the user has practised or completed a lesson
+- **THEN** Home shows the whole minutes practised, the streak when it is at least 1, and "Completed" at each completed lesson
+- **AND** before that it shows none of them
+
+**Verified by:** [`home.spec.ts`](../../../app/e2e/home.spec.ts)
 
 ## Retired scenario IDs
 
