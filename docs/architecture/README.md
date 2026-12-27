@@ -118,7 +118,10 @@ meshes in [`render/figure.ts`](../../app/src/render/figure.ts).
   `webglcontextrestored` listener redraws after a lost context.
 - **Camera.** A perspective camera on a horizontal circle around the figure,
   with orbit controls limited to horizontal rotation (no pan or zoom) and
-  presets for front, side and rear. The camera never changes the pose.
+  presets for front, side and rear. The camera never changes the pose. The
+  view can also mirror the figure left to right without changing the pose; the
+  screens open mirrored, facing the user
+  ([FIGURE-17](../specs/figure-animation/spec.md#requirement-figure-17-follow-me-view)).
 
 The app is linted and formatted with Biome
 ([ADR 0007](../adr/0007-lint-and-format-with-biome.md)), and the workflow

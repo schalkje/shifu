@@ -34,7 +34,7 @@ drawer's controls and get the two new ones.
 - **Complexity:** low
 - **Owns:** `docs/specs/figure-animation/spec.md`, `docs/specs/app-shell/spec.md`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply both deltas to the living specs, each new scenario with a **Verified by**
 line to `app/src/render/view.test.ts`, `app/e2e/viewpoint.spec.ts` or both. In
