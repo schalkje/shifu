@@ -16,6 +16,7 @@ import {
   type PerspectiveCamera,
   Raycaster,
   type Scene,
+  Matrix4,
   Vector3,
 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -310,7 +311,9 @@ interface Harness {
   hooks: { onFrame?: (frame: FrameInfo) => void };
 }
 
-function createHarness(options: { azimuth?: number; colors?: ViewColors } = {}): Harness {
+function createHarness(
+  options: { azimuth?: number; colors?: ViewColors; mirrored?: boolean } = {},
+): Harness {
   const fake = createFakeCanvas();
   const stub = createStubRenderer(fake);
   const sched = createManualScheduler();
@@ -329,6 +332,7 @@ function createHarness(options: { azimuth?: number; colors?: ViewColors } = {}):
     environment: env.api,
     azimuth: options.azimuth,
     colors: options.colors,
+    mirrored: options.mirrored,
     onFrame: (frame) => {
       frames.push(frame);
       hooks.onFrame?.(frame);
@@ -422,6 +426,26 @@ function moveCameraToAzimuth(h: Harness, azimuthDeg: number): void {
   camera.position.x = h.controls.target.x + r * Math.sin(a);
   camera.position.z = h.controls.target.z + r * Math.cos(a);
 }
+
+/** The figure's root: its scale.x is -1 when mirrored (FIGURE-17). */
+function figureRoot(scene: Scene): Object3D {
+  const figure = scene.getObjectByName('figure');
+  if (figure === undefined) throw new Error('the scene has no figure');
+  return figure;
+}
+
+/** Screen x of a named object after the frame's matrices are current; negative on the left. */
+function screenX(h: Harness, name: string): number {
+  h.view.scene.updateMatrixWorld(true);
+  h.view.camera.updateMatrixWorld();
+  const object = h.view.scene.getObjectByName(name);
+  if (object === undefined) throw new Error(`the scene has no ${name}`);
+  return object.getWorldPosition(new Vector3()).project(h.view.camera).x;
+}
+
+/** The Wuji to Qi Shi transforms at 6 s, as the app sets them during playback. */
+const pose6s = () =>
+  forwardKinematics(STICK_PLUS_SKELETON, evaluate(WUJI_QISHI, STICK_PLUS_SKELETON, 6));
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -778,6 +802,30 @@ describe('FIGURE-10.2: presets', () => {
       expect(Math.abs(camera.position.x - target.x - offset.x)).toBeLessThan(1e-9);
       expect(Math.abs(camera.position.y - target.y - offset.y)).toBeLessThan(1e-9);
       expect(Math.abs(camera.position.z - target.z - offset.z)).toBeLessThan(1e-9);
+    }
+  });
+
+  const presetsInOrder: [CameraPreset, number][] = [
+    ['front', 0],
+    ['side', 90],
+    ['rear', 180],
+  ];
+
+  it('FIGURE-10.2 a: when mirrored at creation, the presets keep the mirroring', () => {
+    const h = createHarness({ mirrored: true });
+    for (const [name, azimuth] of presetsInOrder) {
+      h.view.preset(name);
+      expect(Math.abs(h.view.getAzimuth() - azimuth)).toBeLessThan(1e-9);
+      expect(figureRoot(h.view.scene).scale.x).toBe(-1);
+    }
+  });
+
+  it('FIGURE-10.2 b: when not mirrored, the presets keep the figure plain', () => {
+    const h = createHarness({ mirrored: false });
+    for (const [name, azimuth] of presetsInOrder) {
+      h.view.preset(name);
+      expect(Math.abs(h.view.getAzimuth() - azimuth)).toBeLessThan(1e-9);
+      expect(figureRoot(h.view.scene).scale.x).toBe(1);
     }
   });
 });
@@ -1366,5 +1414,267 @@ describe('FIGURE-15.3: dispose releases resources', () => {
     expect(env.activeLists().length).toBe(0);
     expect(sched.pendingCount).toBe(0);
     expect(geometryDispose).toHaveBeenCalled();
+  });
+});
+
+// ---------------------------------------------------------------------------
+// FIGURE-17.1
+// ---------------------------------------------------------------------------
+
+describe('FIGURE-17.1: a screen opens in the follow-me view', () => {
+  it('FIGURE-17.1 a: a view created mirrored is mirrored before its first tick, at azimuth 0, with one request and one render', () => {
+    const h = createHarness({ mirrored: true });
+    const figure = figureRoot(h.view.scene);
+    expect(figure.scale.x).toBe(-1);
+    expect(figure.scale.y).toBe(1);
+    expect(figure.scale.z).toBe(1);
+    expect(h.view.getAzimuth()).toBe(0);
+    expect(h.sched.requestCount).toBe(1);
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(1);
+    expect(h.sched.requestCount).toBe(1);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
+  it('FIGURE-17.1 b: when mirrored, the figure left hand is on the user left and the right hand on the right', () => {
+    const h = createHarness({ mirrored: true });
+    h.sched.tick();
+    expect(screenX(h, 'leftPalm')).toBeLessThan(0);
+    expect(screenX(h, 'rightPalm')).toBeGreaterThan(0);
+  });
+
+  it('FIGURE-17.1 c: without the mirrored option the figure is plain, its left hand on the right', () => {
+    const h = createHarness();
+    h.sched.tick();
+    expect(figureRoot(h.view.scene).scale.x).toBe(1);
+    expect(screenX(h, 'leftPalm')).toBeGreaterThan(0);
+    expect(screenX(h, 'rightPalm')).toBeLessThan(0);
+  });
+
+  it('FIGURE-17.1 d: a pose and colours set later keep the mirroring and the hand sides', () => {
+    const h = createHarness({ mirrored: true });
+    h.sched.tick();
+    h.view.setPose(pose6s());
+    h.view.setColors(DARK);
+    h.sched.tick();
+    expect(figureRoot(h.view.scene).scale.x).toBe(-1);
+    expect(screenX(h, 'leftPalm')).toBeLessThan(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// FIGURE-17.2
+// ---------------------------------------------------------------------------
+
+describe('FIGURE-17.2: mirror on and off', () => {
+  /** An idle view with a pose at 6 s set and drawn, at azimuth 120. */
+  function frozenPoseHarness() {
+    const h = createIdleHarness();
+    h.view.setAzimuth(120);
+    h.sched.tick();
+    const transforms = deepFreeze(pose6s());
+    const clone = structuredClone(transforms);
+    h.view.setPose(transforms);
+    h.sched.tick();
+    return { h, transforms, clone };
+  }
+
+  const descendantsOf = (root: Object3D): Object3D[] => {
+    const objects: Object3D[] = [];
+    root.traverse((o) => {
+      if (o !== root) objects.push(o);
+    });
+    return objects;
+  };
+
+  it('FIGURE-17.2 a: setMirrored on then off, each followed by a tick, requests and draws one frame each', () => {
+    const h = createIdleHarness();
+    const requests = h.sched.requestCount;
+    const renders = h.stub.renders();
+
+    h.view.setMirrored(true);
+    expect(h.sched.requestCount).toBe(requests + 1);
+    expect(figureRoot(h.view.scene).scale.x).toBe(-1);
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 1);
+    expect(h.sched.pendingCount).toBe(0);
+
+    h.view.setMirrored(false);
+    expect(h.sched.requestCount).toBe(requests + 2);
+    expect(figureRoot(h.view.scene).scale.x).toBe(1);
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 2);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
+  it('FIGURE-17.2 b: setMirrored(false) on an unmirrored view requests and draws one frame', () => {
+    const h = createIdleHarness();
+    const requests = h.sched.requestCount;
+    const renders = h.stub.renders();
+    h.view.setMirrored(false);
+    expect(h.sched.requestCount).toBe(requests + 1);
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 1);
+    expect(figureRoot(h.view.scene).scale.x).toBe(1);
+  });
+
+  it('FIGURE-17.2 c: several mirror changes and other changes before a tick draw one frame', () => {
+    const h = createIdleHarness();
+    const requests = h.sched.requestCount;
+    const renders = h.stub.renders();
+    h.view.setMirrored(true);
+    h.view.setMirrored(false);
+    h.view.setMirrored(true);
+    h.view.setAzimuth(10);
+    h.view.setColors(DARK);
+    h.sched.tick();
+    expect(h.sched.requestCount).toBe(requests + 1);
+    expect(h.stub.renders()).toBe(renders + 1);
+    expect(figureRoot(h.view.scene).scale.x).toBe(-1);
+  });
+
+  it('FIGURE-17.2 d: setMirrored called inside onFrame is drawn in that frame and requests no more', () => {
+    const h = createIdleHarness();
+    h.hooks.onFrame = () => {
+      h.view.setMirrored(true);
+    };
+    const renders = h.stub.renders();
+    const drawnScales: number[] = [];
+    const renderer = h.stub.renderer;
+    const originalRender = renderer.render;
+    renderer.render = (scene, camera) => {
+      drawnScales.push(figureRoot(h.view.scene).scale.x);
+      originalRender(scene, camera);
+    };
+    h.view.requestFrame();
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 1);
+    expect(h.sched.pendingCount).toBe(0);
+    expect(drawnScales).toEqual([-1]);
+  });
+
+  it('FIGURE-17.2 e: while animating, setMirrored adds no request, and each tick draws one frame', () => {
+    const h = createIdleHarness();
+    h.view.setAnimating(true);
+    const requests = h.sched.requestCount;
+    const renders = h.stub.renders();
+    h.view.setMirrored(true);
+    expect(h.sched.requestCount).toBe(requests);
+    h.sched.tick();
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 2);
+    expect(figureRoot(h.view.scene).scale.x).toBe(-1);
+  });
+
+  it('FIGURE-17.2 f: after dispose, setMirrored does nothing and does not throw', () => {
+    const h = createIdleHarness();
+    h.view.dispose();
+    const requests = h.sched.requestCount;
+    const calls = h.stub.calls.length;
+    expect(() => h.view.setMirrored(true)).not.toThrow();
+    expect(h.sched.requestCount).toBe(requests);
+    expect(h.stub.calls.length).toBe(calls);
+    expect(figureRoot(h.view.scene).scale.x).toBe(1);
+  });
+
+  it('FIGURE-17.2 g: mirroring leaves the pose object, the local transforms and the figure data alone', () => {
+    const { h, transforms, clone } = frozenPoseHarness();
+    h.view.scene.updateMatrixWorld(true);
+    const figure = figureRoot(h.view.scene);
+    const before = descendantsOf(figure).map((o) => ({
+      object: o,
+      position: o.position.clone(),
+      quaternion: o.quaternion.clone(),
+      matrixWorld: o.matrixWorld.clone(),
+    }));
+    expect(() => h.view.setMirrored(true)).not.toThrow();
+    expect(transforms).toEqual(clone);
+    h.view.scene.updateMatrixWorld(true);
+    const reflect = new Matrix4().makeScale(-1, 1, 1);
+    expect(before.length).toBeGreaterThan(30);
+    for (const b of before) {
+      expect(b.object.position).toEqual(b.position);
+      expect(b.object.quaternion.toArray()).toEqual(b.quaternion.toArray());
+      const expected = reflect.clone().multiply(b.matrixWorld);
+      for (let i = 0; i < 16; i += 1) {
+        expect(
+          Math.abs(b.object.matrixWorld.elements[i] - expected.elements[i]),
+          b.object.name,
+        ).toBeLessThan(1e-12);
+      }
+    }
+  });
+
+  it('FIGURE-17.2 h: mirroring leaves the azimuth, the camera and the azimuth callback alone', () => {
+    const { h } = frozenPoseHarness();
+    const { camera } = h.view;
+    const position = camera.position.clone();
+    const quaternion = camera.quaternion.toArray();
+    const projection = [...camera.projectionMatrix.elements];
+    const azimuths = h.azimuths.length;
+    h.view.setMirrored(true);
+    expect(Math.abs(h.view.getAzimuth() - 120)).toBeLessThan(1e-9);
+    expect(h.azimuths.length).toBe(azimuths);
+    expect(camera.position).toEqual(position);
+    expect(camera.quaternion.toArray()).toEqual(quaternion);
+    expect(camera.projectionMatrix.elements).toEqual(projection);
+  });
+
+  it('FIGURE-17.2 i: mirroring leaves the grid, the ground and the lights where they are, and the scene unmirrored', () => {
+    const h = createIdleHarness();
+    const { scene } = h.view;
+    const lightsOf = () =>
+      allObjects(scene).filter((o) => (o as { isLight?: boolean }).isLight === true);
+    const watched = () => [
+      scene.getObjectByName('grid'),
+      scene.getObjectByName('ground'),
+      ...lightsOf(),
+    ];
+    const snapshot = () => {
+      scene.updateMatrixWorld(true);
+      return watched().map((o) => ({
+        matrixWorld: o?.matrixWorld.clone(),
+        position: o?.position.clone(),
+      }));
+    };
+    const before = snapshot();
+    expect(before.length).toBeGreaterThanOrEqual(4);
+    h.view.setMirrored(true);
+    expect(snapshot()).toEqual(before);
+    expect(scene.scale.x).toBe(1);
+  });
+
+  it('FIGURE-17.2 j: from azimuth 0, the left hand is on the user left when mirrored and on the right when not', () => {
+    const h = createHarness();
+    h.view.setMirrored(true);
+    expect(screenX(h, 'leftPalm')).toBeLessThan(0);
+    h.view.setMirrored(false);
+    expect(screenX(h, 'leftPalm')).toBeGreaterThan(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// FIGURE-17.3
+// ---------------------------------------------------------------------------
+
+describe('FIGURE-17.3: from behind and back', () => {
+  it('FIGURE-17.3 a: from behind, unmirrored, the left hand is on the user left', () => {
+    const h = createHarness({ azimuth: 180 });
+    h.sched.tick();
+    expect(screenX(h, 'leftPalm')).toBeLessThan(0);
+    expect(screenX(h, 'rightPalm')).toBeGreaterThan(0);
+  });
+
+  it('FIGURE-17.3 b: turning to the front and mirroring in one frame draws the mirrored figure once', () => {
+    const h = createHarness({ azimuth: 180 });
+    h.sched.tick();
+    const renders = h.stub.renders();
+    h.view.setAzimuth(0);
+    h.view.setMirrored(true);
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 1);
+    expect(h.sched.pendingCount).toBe(0);
+    expect(screenX(h, 'leftPalm')).toBeLessThan(0);
+    expect(figureRoot(h.view.scene).scale.x).toBe(-1);
   });
 });

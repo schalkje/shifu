@@ -63,7 +63,7 @@ passes.
 - **Complexity:** low
 - **Owns:** `app/src/render/view.test.ts`
 - **Covers:** FIGURE-17.2
-- **Status:** todo
+- **Status:** done
 
 Add the unit cases of `test-design.md`.
 
