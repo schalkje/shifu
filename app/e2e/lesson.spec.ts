@@ -188,7 +188,9 @@ test.describe('lesson page', () => {
     });
   }
 
-  test('LESSON-9.1: the lesson plays on the real clock without a page error', async ({ page }) => {
+  test('LESSON-9.1: the lesson plays on the real clock without a page error', {
+    tag: '@real-time',
+  }, async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto('/#/session');
@@ -262,9 +264,9 @@ test.describe('lesson page', () => {
     await expectState(page, 'completed');
   });
 
-  test('FIGURE-15.1: the page requests no frame while the lesson does not play', async ({
-    page,
-  }) => {
+  test('FIGURE-15.1: the page requests no frame while the lesson does not play', {
+    tag: '@real-time',
+  }, async ({ page }) => {
     await page.addInitScript(() => {
       const w = window as unknown as { __rafCount: number };
       w.__rafCount = 0;

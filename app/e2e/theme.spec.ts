@@ -110,7 +110,9 @@ test.describe('theme', () => {
     expect(await imageDiffOf(fresh, changed, await shot(fresh), 2)).toBeLessThanOrEqual(20);
   });
 
-  test('SHELL-2.2: a change of theme leaves the movement playing', async ({ page }) => {
+  test('SHELL-2.2: a change of theme leaves the movement playing', {
+    tag: '@real-time',
+  }, async ({ page }) => {
     await openApp(page, 'dark');
     await clickBar(page, 'Play');
     for (const theme of ['light', 'dark'] as const) {
