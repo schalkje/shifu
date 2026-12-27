@@ -75,7 +75,7 @@ Add the unit cases of `test-design.md`.
 - **Complexity:** medium
 - **Owns:** `app/e2e/viewpoint.spec.ts`, `app/e2e/bar.spec.ts`, `app/e2e/shell.spec.ts`, `app/e2e/lesson.spec.ts`
 - **Covers:** FIGURE-10.2, FIGURE-17.1, FIGURE-17.2, FIGURE-17.3
-- **Status:** todo
+- **Status:** done
 
 Write `viewpoint.spec.ts` from the end-to-end cases, and add the two new
 controls to the lists of the drawer's controls in the existing tests. With
