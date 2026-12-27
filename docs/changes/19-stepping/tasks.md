@@ -49,7 +49,7 @@ links the test files of T3, T8, T9 and T10.
 - **Complexity:** medium
 - **Owns:** `app/src/animation/unchanged.test.ts`, `app/src/testing/recorded-poses.json`
 - **Covers:** FIGURE-18.7
-- **Status:** todo
+- **Status:** done
 
 Before any engine code changes, record the poses the test design names, of both
 existing movements and of blends between them, and write the test that compares
