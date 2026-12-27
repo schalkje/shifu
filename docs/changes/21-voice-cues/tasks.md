@@ -33,7 +33,7 @@ end-to-end tests use, and the exported names.
 - **Complexity:** medium
 - **Owns:** `docs/specs/voice/spec.md`, `docs/specs/README.md`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Create the voice spec from its delta, and describe the voice folder, the
 controls and the settings.

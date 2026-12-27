@@ -71,9 +71,14 @@ The first press on a faded bar only brings it back.
 The address `#/session` plays a sample lesson as soon as it opens
 ([lessons spec](../docs/specs/lessons/spec.md)); the lesson is a placeholder
 with no teaching authority, and nothing links to it yet. The current cue is
-shown as a caption. Playing it to the end completes lesson 1, whose movement it
-practises, until [#22](https://github.com/schalkje/shifu/issues/22) replaces
-it. The controls are below the canvas.
+shown as a caption, and the cues marked to be spoken are also spoken, in English
+([voice spec](../docs/specs/voice/spec.md)). A browser may stay silent until you
+have pressed something, for example right after you open the address or reload;
+the next cue tries again. Without speech or an English voice, the captions carry
+every word and there are no voice controls. Playing the lesson to the end
+completes lesson 1, whose movement it practises, until
+[#22](https://github.com/schalkje/shifu/issues/22) replaces it. The controls are
+below the canvas.
 
 - **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
   Exit, **Play** starts it from the beginning.
@@ -81,7 +86,12 @@ it. The controls are below the canvas.
   ([LESSON-7](../docs/specs/lessons/spec.md#requirement-lesson-7-back)).
 - **Next** skips to the next segment.
 - **Exit** stops the lesson and returns to its start.
+- **Mute** silences the voice until you press it again.
+- **Voice** chooses the voice. It is there only with two English voices or more.
 - The camera controls, as below.
+
+The app remembers whether the voice is muted and which voice you chose, in
+`localStorage` under the key `shifu.voice`, only in this browser.
 
 ### The camera controls
 
@@ -150,8 +160,11 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   - the types (`types.ts`), the pure rules (`progress.ts`), the store
     (`store.ts`) and the recorder that the playing screens feed
     (`recorder.ts`);
-  - `app-progress.ts`: the app's one store, and the only file that touches
+  - `app-progress.ts`: the app's one store, and the only file there that touches
     `localStorage`, the clock and `pagehide`.
+- `src/voice/`: the spoken cues: the types (`types.ts`), the voice that follows
+  a session (`voice.ts`), the store of its settings (`settings.ts`) and the check
+  that a lesson's cues fit their time (`fit.ts`).
 - `src/render/`: the Three.js view, figure meshes and colours.
 - `src/ui/`: the React screens and controls:
   - `App.tsx` (the routes), `HomeScreen.tsx`, `LessonScreen.tsx` and
@@ -175,8 +188,9 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   `src/test-commands.test.ts` that every test command in `CLAUDE.md` is a step
   of `app-ci.yml`.
 - `e2e/`: the Playwright tests: `home.spec.ts`, `shell.spec.ts`, `theme.spec.ts`,
-  `bar.spec.ts`, `lesson.spec.ts`, `stickplus.spec.ts`, `playback.spec.ts`,
-  `camera.spec.ts`, `density.spec.ts` and `viewpoint.spec.ts`, with `helpers.ts`.
+  `bar.spec.ts`, `lesson.spec.ts`, `voice.spec.ts`, `stickplus.spec.ts`,
+  `playback.spec.ts`, `camera.spec.ts`, `density.spec.ts` and
+  `viewpoint.spec.ts`, with `helpers.ts`.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and
   TypeScript configuration.
 - `biome.json`: lint and format configuration (Biome). `app/` is checked out
