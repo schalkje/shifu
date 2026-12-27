@@ -159,7 +159,9 @@ test.describe('drawer', () => {
     expect(await drawerOf(page).evaluate((el) => el.contains(document.activeElement))).toBe(false);
   });
 
-  test('SHELL-5.1: the movement plays on while the drawer opens and closes', async ({ page }) => {
+  test('SHELL-5.1: the movement plays on while the drawer opens and closes', {
+    tag: '@real-time',
+  }, async ({ page }) => {
     await openApp(page);
     await clickBar(page, 'Play');
     await expect.poll(() => readTime(page)).toBeGreaterThan(0);
@@ -615,7 +617,9 @@ test.describe('reduced motion', () => {
     ]);
   });
 
-  test('SHELL-6.4: without it the bar fades in 0.3 s', async ({ page }) => {
+  test('SHELL-6.4: without it the bar fades in 0.3 s', {
+    tag: '@real-time',
+  }, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' });
     await openOnClock(page);
     await recordChanges(page);

@@ -48,7 +48,7 @@ async function timelineMax(page: Page): Promise<number> {
   return Number(await timelineOf(page).getAttribute('max'));
 }
 
-test.describe('playback', () => {
+test.describe('playback', { tag: '@real-time' }, () => {
   test('FIGURE-9.1: Play advances the time readout and the Timeline with it', async ({ page }) => {
     await openApp(page);
     expect(await readTime(page)).toBe(0);
@@ -284,7 +284,7 @@ test.describe('playback', () => {
   });
 });
 
-test.describe('frames on demand', () => {
+test.describe('frames on demand', { tag: '@real-time' }, () => {
   test.beforeEach(async ({ page }) => {
     // Counts the page's animation frame requests (a test-side wrapper; the app has no hook).
     await page.addInitScript(() => {

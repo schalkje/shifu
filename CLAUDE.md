@@ -91,8 +91,8 @@ it off port 5199 (see Parallel sessions and worktrees below). In CI, the
 workflow `App CI` (`.github/workflows/app-ci.yml`) runs every command above,
 with the same text and from the root, so `/gimli:test` takes CI's result and
 does not run them again. Change a command in both files together. The
-workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh`; Shifu has no
-`scripts/tests`, so it passes with a notice.
+workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh` on
+`docs/specs`, and fails on a scenario without a **Verified by** line.
 
 ## Repository layout
 
@@ -103,6 +103,8 @@ workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh`; Shifu has no
 - `docs/specs/`, `docs/architecture/`, `docs/adr/`, `docs/changes/`: Shifu's
   capability specs, architecture, decisions and change folders.
 - `docs/workflow-dependencies.md`: the pins of `app-ci.yml`.
+- `scripts/tests/`: empty on purpose; Gimli's `CI` workflow traces the specs
+  only when this folder exists (`docs/gimli-adoption.md`).
 - `.claude/settings.json`: the Gimli pin: the marketplace at `v0.3.0` and the
   enabled plugin `gimli@gimli`.
 - `.github/`: the work item and pull request templates and the workflows
@@ -152,10 +154,11 @@ as a lesson (below).
 Several Claude sessions may work on Shifu at once. Each works in its own git
 worktree, so no session switches branches under another.
 
-- One issue, one worktree, at `.claude/worktrees/<short-description>`, on the
-  branch `<type>/<short-description>` from `origin/main`:
-  `git fetch origin`, then
-  `git worktree add --no-track -b <type>/<d> .claude/worktrees/<d> origin/main`,
+- One issue, one worktree, at `.claude/worktrees/<type>-<short-description>`,
+  on the branch `<type>/<short-description>` from `origin/main`. The folder is
+  the branch name with every `/` replaced by `-`, as the `/gimli:*` skills name
+  it. Run `git fetch origin`, then
+  `git worktree add --no-track -b <type>/<d> .claude/worktrees/<type>-<d> origin/main`,
   then enter it (Claude Code's worktree tool with `path`) and run
   `claude plugin install gimli@gimli --scope project` in it, since a
   project-scope install is recorded per folder. `--no-track` leaves the branch
@@ -168,13 +171,13 @@ worktree, so no session switches branches under another.
   the same way, and work in it.
 - To branch from or compare with `main`, `git fetch origin` and `origin/main`
   are enough; the worktree command above already branches from `origin/main`.
-  To update local `main` itself, which the main checkout keeps checked out,
-  run `git -C <main checkout> pull --ff-only` from any worktree, where
-  `<main checkout>` is the first path `git worktree list` prints. Do this only
-  when that checkout's working tree is clean and no other session works in
-  it: it fast-forwards `main` and updates that checkout's files, and switches
-  no branch. `git fetch origin main:main` does not work here: git refuses it
-  while any checkout has `main` checked out.
+  Update local `main` only with `git pull --ff-only` in the main checkout
+  itself, never from another worktree, as
+  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/lifecycle.md#parallel-sessions-and-worktrees)
+  says, and only when that checkout's working tree is clean and no other
+  session works in it: the pull updates that checkout's files.
+  `git fetch origin main:main` does not work here: git refuses it while any
+  checkout has `main` checked out.
 - Take a commit SHA from the pull request
   (`gh pr view <pr> --json headRefOid`) or from the worktree's own `HEAD`,
   never from another checkout.

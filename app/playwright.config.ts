@@ -5,13 +5,18 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.SHIFU_E2E_PORT ?? 5199);
 const BASE_URL = `http://localhost:${PORT}`;
 const VIEWPORT = { width: 1280, height: 720 };
+// Tests that measure real time or count frames: playing on the real clock, or a
+// CSS transition. Other work on the CPU, such as the software WebGL renderer of
+// another test, slows the app down and makes them fail.
+const REAL_TIME = /@real-time/;
 
 export default defineConfig({
   testDir: 'e2e',
   reporter: [['list'], ['html', { open: 'never' }]],
-  // The playback tests depend on real time; one worker keeps them from
-  // competing for the CPU with the software WebGL renderer.
-  workers: 1,
+  // Tests run side by side, on a third of the owner's 12 processors and most of
+  // the CI runner's 4, except the @real-time ones (see the projects).
+  workers: process.env.CI ? 3 : 4,
+  fullyParallel: true,
   use: {
     baseURL: BASE_URL,
     // A failing test keeps its trace and a screenshot in the HTML report.
@@ -21,6 +26,7 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      grepInvert: REAL_TIME,
       use: { ...devices['Desktop Chrome'], viewport: VIEWPORT, deviceScaleFactor: 1 },
     },
     {
@@ -28,6 +34,16 @@ export default defineConfig({
       name: 'chromium-dpr2',
       testMatch: /density\.spec\.ts/,
       use: { ...devices['Desktop Chrome'], viewport: VIEWPORT, deviceScaleFactor: 2 },
+    },
+    {
+      // One at a time, and only after every other test has finished. When one of
+      // those fails, these do not run.
+      name: 'chromium-real-time',
+      grep: REAL_TIME,
+      workers: 1,
+      fullyParallel: false,
+      dependencies: ['chromium', 'chromium-dpr2'],
+      use: { ...devices['Desktop Chrome'], viewport: VIEWPORT, deviceScaleFactor: 1 },
     },
   ],
   webServer: {
