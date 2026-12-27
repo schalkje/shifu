@@ -688,7 +688,11 @@ for (const theme of THEMES) {
       }
     });
 
-    test('SHELL-8.1: Tab twice and Enter open lesson 1 from the path', async ({ page }) => {
+    test('SHELL-8.1: Tab twice and Enter open lesson 1 from the path', async ({
+      page,
+      browserName,
+    }) => {
+      skipWhereTabPassesLinks(browserName);
       await page.emulateMedia({ colorScheme: theme });
       await page.goto('/#/');
       await expect(linkOf(page, '1. Commencing form')).toBeVisible();
