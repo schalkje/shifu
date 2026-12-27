@@ -59,7 +59,7 @@ Implement decisions 1 to 6 and 11.
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/path.test.ts`, `app/src/progress/progress.test.ts`, `app/src/progress/store.test.ts`, `app/src/progress/recorder.test.ts`
 - **Covers:** PROGRESS-1.1, PROGRESS-1.2, PROGRESS-2.1, PROGRESS-3.1, PROGRESS-3.2, PROGRESS-4.2, PROGRESS-4.3, PROGRESS-4.4, SHELL-9.1
-- **Status:** todo
+- **Status:** done
 
 Write the unit cases of `test-design.md`.
 
