@@ -55,7 +55,8 @@ SHALL NOT slide.
 
 The engine SHALL go from any pose of a movement to another whose feet stand
 elsewhere by stepping, one foot at a time, and SHALL report beforehand how
-long that takes.
+long that takes. The joint limits are kept on the ways of FIGURE-19.2; from the
+middle of a step or a turned stance an ankle can pass its limit on the way.
 
 #### Scenario FIGURE-19.1: One foot at a time
 

@@ -7,7 +7,8 @@ Part of the [Shifu specs](../README.md).
   `app/src/animation/`, `app/src/movements/`, `app/src/render/`,
   `app/src/ui/`, `app/src/main.tsx`.
 - **Decisions:** [ADR 0006](../../adr/0006-web-technology-stack.md),
-  [ADR 0008](../../adr/0008-ui-framework-react.md).
+  [ADR 0008](../../adr/0008-ui-framework-react.md),
+  [ADR 0013](../../adr/0013-steps-as-foot-keys.md).
 
 Shifu shows an articulated 3D figure, Stick+, performing movements that you
 can play, pause, scrub and watch from any side. Movements are data played by
@@ -492,7 +493,8 @@ SHALL NOT slide.
 
 The engine SHALL go from any pose of a movement to another whose feet stand
 elsewhere by stepping, one foot at a time, and SHALL report beforehand how
-long that takes.
+long that takes. The joint limits are kept on the ways of FIGURE-19.2; from the
+middle of a step or a turned stance an ankle can pass its limit on the way.
 
 #### Scenario FIGURE-19.1: One foot at a time
 

@@ -115,8 +115,10 @@ This section is the plan's Documentation entry.
 - **A leg that comes close to straight** makes the knee move fast. The reach
   limit guards the transitions; the test movement is sampled for it, and #22
   and #24 have to sample theirs.
-- **A pose no step can reach within the limits.** The limits are tested on the
-  ways listed in the test design, not proven for every pair of poses.
+- **An ankle can pass its limit on some ways.** The limits are tested on the ways
+  listed in the test design. Of 110 other pairs of poses tried, most of them from
+  the middle of a step or a turned stance, 21 passed an ankle limit, by at most 13
+  degrees; nothing slid or jumped. #22 and #24 have to sample their own ways.
 - **Today's movements change by accident.** Their poses are recorded from the
   code before the change and compared (T3).
 - **The drawn shoe reaches 2 cm past the toe joint,** so its tip can dip a few

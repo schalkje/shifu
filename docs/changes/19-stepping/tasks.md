@@ -154,7 +154,7 @@ also while paused and in the middle of a step. Run the second trial break.
 - **Complexity:** high
 - **Owns:** `docs/adr/0013-steps-as-foot-keys.md`, `docs/adr/0011-lessons-as-data.md`, `docs/adr/README.md`, `docs/architecture/README.md`, `app/README.md`, `docs/specs/figure-animation/spec.md`, `docs/specs/lessons/spec.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write the ADR with the options: plants with a time range and a free foot moved by
 joint angles, and sliding or fading back in a session. If `main` has taken 0013,

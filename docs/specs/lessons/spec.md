@@ -4,8 +4,10 @@ Part of the [Shifu specs](../README.md).
 
 - **Prefix:** `LESSON`
 - **Implemented by:** `app/src/lessons/`, `app/src/animation/blend.ts`,
+  `app/src/animation/steps.ts`, `app/src/animation/transition.ts`,
   `app/src/ui/LessonControls.tsx`, `app/src/ui/SessionScreen.tsx`.
-- **Decisions:** [ADR 0011](../../adr/0011-lessons-as-data.md).
+- **Decisions:** [ADR 0011](../../adr/0011-lessons-as-data.md),
+  [ADR 0013](../../adr/0013-steps-as-foot-keys.md).
 
 A lesson guides practice of one movement through segments with timed cues. The
 app plays it hands-free, so that you can follow along and step in only to
