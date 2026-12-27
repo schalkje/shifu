@@ -54,9 +54,9 @@ Gimli").
 - the `app/** text=auto eol=lf` line in `.gitattributes`: Biome checks LF line
   endings, and Git on Windows with `core.autocrlf=true` checks files out with
   CRLF (#4, [ADR 0007](adr/0007-lint-and-format-with-biome.md))
-
-`ci.yml` finds no `scripts/tests` folder in Shifu, so it passes with a notice
-and does not trace `docs/specs`.
+- `scripts/tests/`, empty but for a `.gitkeep`: `ci.yml` traces `docs/specs`
+  only when this folder exists. Shifu has no shell tests; the app's tests run in
+  `app-ci.yml`.
 
 ## Update
 

@@ -91,8 +91,8 @@ it off port 5199 (see Parallel sessions and worktrees below). In CI, the
 workflow `App CI` (`.github/workflows/app-ci.yml`) runs every command above,
 with the same text and from the root, so `/gimli:test` takes CI's result and
 does not run them again. Change a command in both files together. The
-workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh`; Shifu has no
-`scripts/tests`, so it passes with a notice.
+workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh` on
+`docs/specs`, and fails on a scenario without a **Verified by** line.
 
 ## Repository layout
 
@@ -103,6 +103,8 @@ workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh`; Shifu has no
 - `docs/specs/`, `docs/architecture/`, `docs/adr/`, `docs/changes/`: Shifu's
   capability specs, architecture, decisions and change folders.
 - `docs/workflow-dependencies.md`: the pins of `app-ci.yml`.
+- `scripts/tests/`: empty on purpose; Gimli's `CI` workflow traces the specs
+  only when this folder exists (`docs/gimli-adoption.md`).
 - `.claude/settings.json`: the Gimli pin: the marketplace at `v0.3.0` and the
   enabled plugin `gimli@gimli`.
 - `.github/`: the work item and pull request templates and the workflows
