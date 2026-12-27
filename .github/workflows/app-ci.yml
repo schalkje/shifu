@@ -6,7 +6,9 @@
 # When a run fails, the Playwright HTML report, with the trace and screenshot
 # of a failing test, is uploaded as the artifact playwright-report and kept
 # for 14 days (issue #8).
-# These are the same npm scripts that run locally; see app/README.md.
+# Every command under Testing in CLAUDE.md is a run line here, with the same
+# text and run from the repository root, so Gimli's Test stage takes this
+# run's result instead of running it again (issue #40). Change both together.
 #
 # This is not a required check: the protect-main ruleset is unchanged (see
 # Gimli's docs/repository-settings.md). The job uses no secrets, and its
@@ -36,9 +38,6 @@ jobs:
     name: Lint, build and test the app
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: app
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,29 +52,32 @@ jobs:
           cache-dependency-path: app/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm --prefix app ci
 
       - name: Lint
-        run: npm run lint
+        run: npm --prefix app run lint
 
       - name: Check formatting
-        run: npm run format:check
+        run: npm --prefix app run format:check
 
       - name: Type check and build
-        run: npm run build
+        run: npm --prefix app run build
 
       - name: Unit tests
-        run: npm test
+        run: npm --prefix app test
+
+      # Only CI needs this step: a fresh Linux runner lacks the system packages.
+      - name: Install Chromium's system packages
+        run: npm --prefix app exec -- playwright install-deps chromium
 
       - name: Install Chromium for the e2e tests
-        run: npx playwright install --with-deps chromium
+        run: npm --prefix app exec -- playwright install chromium
 
       - name: End-to-end tests
-        run: npm run test:e2e
+        run: npm --prefix app run test:e2e
 
-      # upload-artifact resolves path from the workspace root, not from the
-      # job's working-directory. A run that failed before the e2e tests has
-      # no report, and the step then uploads nothing.
+      # A run that failed before the e2e tests has no report, and the step then
+      # uploads nothing.
       - name: Upload the Playwright report
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
