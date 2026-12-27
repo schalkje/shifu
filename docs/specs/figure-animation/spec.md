@@ -410,7 +410,7 @@ change the movement, the pose or the camera.
 - **THEN** the camera is at azimuth 0 and the figure is mirrored: its left hand is on the user's left
 - **AND** "Mirror" shows that it is on
 
-**Verified by:** [`viewpoint.spec.ts`](../../../app/e2e/viewpoint.spec.ts)
+**Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts), [`viewpoint.spec.ts`](../../../app/e2e/viewpoint.spec.ts)
 
 #### Scenario FIGURE-17.2: Mirror on and off
 

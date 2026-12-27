@@ -690,6 +690,21 @@ for (const theme of THEMES) {
       }
     });
 
+    test('SHELL-8.1: Tab twice and Enter open lesson 1 from the path', async ({
+      page,
+      browserName,
+    }) => {
+      skipWhereTabPassesLinks(browserName);
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto('/#/');
+      await expect(linkOf(page, '1. Commencing form')).toBeVisible();
+      await press(page, 'Tab', 2);
+      await expectRing(linkOf(page, '1. Commencing form'), theme);
+      await press(page, 'Enter');
+      await expect(canvasOf(page)).toBeVisible();
+      expect(new URL(page.url()).hash).toBe('#/lesson/1');
+    });
+
     test('SHELL-8.1: Tab goes through the open drawer, and Escape and Shift+Tab lead Home', async ({
       page,
       browserName,

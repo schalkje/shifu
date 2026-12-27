@@ -3,8 +3,9 @@
 Part of the [Shifu documentation](../README.md#documentation).
 
 The Shifu web app shows Stick+, an articulated 3D figure, performing the Wuji
-to Qi Shi opening. It opens on a Home screen that leads to lesson 1, where you
-play the movement, and it has a page with a sample guided session. The stack is
+to Qi Shi opening. It opens on a Home screen with your progress and the lesson
+path, which leads to lesson 1, where you play the movement, and it has a page
+with a sample guided session. The stack is
 decided in [ADR 0006](../docs/adr/0006-web-technology-stack.md), React for the
 UI in [ADR 0008](../docs/adr/0008-ui-framework-react.md) and the routing in
 [ADR 0012](../docs/adr/0012-hash-routes-with-react-router.md). How it is built
@@ -18,8 +19,29 @@ following the system's setting.
 
 ### Home
 
-The address `#/`. **Start lesson 1** opens the Lesson screen. An unknown
-address leads here.
+The address `#/`. An unknown address leads here. From top to bottom it has:
+
+- the title and its line;
+- the primary button, **Start lesson 1**, or **Practise lesson 1 again** once
+  lesson 1 is completed;
+- your progress: the minutes practised and the days in a row, once there is
+  something to show;
+- **Yang 24**, the path of its 24 lessons. Lesson 1 is a link; the others say
+  "Coming soon".
+
+The exact rules are
+[SHELL-9](../docs/specs/app-shell/spec.md#requirement-shell-9-home).
+
+### Your progress
+
+The app stores the lessons you completed, with the day of the first time, and
+the seconds you practised per day. What counts is in the
+[progress spec](../docs/specs/progress/spec.md). It is in `localStorage` under
+the key `shifu.progress`, only in this browser, and is sent nowhere.
+
+To clear it, clear the site's data in the browser's settings, or run
+`localStorage.removeItem('shifu.progress')` in the console of the browser's
+developer tools. Then reload the page.
 
 ### The Lesson screen
 
@@ -49,7 +71,9 @@ The first press on a faded bar only brings it back.
 The address `#/session` plays a sample lesson as soon as it opens
 ([lessons spec](../docs/specs/lessons/spec.md)); the lesson is a placeholder
 with no teaching authority, and nothing links to it yet. The current cue is
-shown as a caption. The controls are below the canvas.
+shown as a caption. Playing it to the end completes lesson 1, whose movement it
+practises, until [#22](https://github.com/schalkje/shifu/issues/22) replaces
+it. The controls are below the canvas.
 
 - **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
   Exit, **Play** starts it from the beginning.
@@ -91,7 +115,7 @@ Run all commands from `app/`.
 | `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js and React ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences), [ADR 0008](../docs/adr/0008-ui-framework-react.md#consequences)). |
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium webkit` | One-time download of the browsers the e2e tests use. On Linux, add `--with-deps`. |
-| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the app shell's tests (`shell`, `theme` and `bar.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the seven keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to `docs/changes/17-app-shell/evidence/`. |
+| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the app shell's tests (`shell`, `theme` and `bar.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to `docs/changes/17-app-shell/evidence/`. |
 | `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
 | `npm run format` | Formats the code with Biome, writing the changes. |
@@ -120,8 +144,14 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
 - `src/movements/`: the movement data (`wuji-qishi.ts`; `test-wave.ts` is a
   test fixture).
 - `src/lessons/`: the lesson format (`types.ts`), its validator
-  (`validate.ts`), the session that plays a lesson (`session.ts`) and the
-  sample lesson (`sample-lesson.ts`).
+  (`validate.ts`), the session that plays a lesson (`session.ts`), the sample
+  lesson (`sample-lesson.ts`) and the lesson path of Yang 24 (`path.ts`).
+- `src/progress/`: what the user has practised:
+  - the types (`types.ts`), the pure rules (`progress.ts`), the store
+    (`store.ts`) and the recorder that the playing screens feed
+    (`recorder.ts`);
+  - `app-progress.ts`: the app's one store, and the only file that touches
+    `localStorage`, the clock and `pagehide`.
 - `src/render/`: the Three.js view, figure meshes and colours.
 - `src/ui/`: the React screens and controls:
   - `App.tsx` (the routes), `HomeScreen.tsx`, `LessonScreen.tsx` and
@@ -144,7 +174,7 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   checks the dependency rule between the layers, and
   `src/test-commands.test.ts` that every test command in `CLAUDE.md` is a step
   of `app-ci.yml`.
-- `e2e/`: the Playwright tests: `shell.spec.ts`, `theme.spec.ts`,
+- `e2e/`: the Playwright tests: `home.spec.ts`, `shell.spec.ts`, `theme.spec.ts`,
   `bar.spec.ts`, `lesson.spec.ts`, `stickplus.spec.ts`, `playback.spec.ts`,
   `camera.spec.ts`, `density.spec.ts` and `viewpoint.spec.ts`, with `helpers.ts`.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and
