@@ -580,7 +580,10 @@ async function measure<T>(
             colorSpaceConversion: 'none',
             premultiplyAlpha: 'none',
           });
-          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+          // Not an OffscreenCanvas: Playwright's WebKit for Windows has none.
+          const canvas = document.createElement('canvas');
+          canvas.width = bitmap.width;
+          canvas.height = bitmap.height;
           const ctx = canvas.getContext('2d', { willReadFrequently: true });
           if (!ctx) throw new Error('No 2D context');
           ctx.drawImage(bitmap, 0, 0);
