@@ -87,11 +87,17 @@ it. The controls are below the canvas.
 
 The Lesson screen's drawer and the session page have them.
 
+- **Follow me** is the default view: the camera faces the figure and the figure
+  is mirrored, so you copy it as your mirror image.
+- **Mirror** turns the mirroring on and off.
 - **Rotation** turns the camera around the figure. Dragging the canvas does the
   same: the camera orbits horizontally only.
 - **Front**, **Side** and **Rear** put the camera at 0, 90 and 180 degrees.
+  **Rear** also turns the mirroring off, so you follow the figure from behind.
 
-The camera never changes the figure's pose.
+The camera never changes the figure's pose. The rules are in
+[FIGURE-10](../docs/specs/figure-animation/spec.md#requirement-figure-10-camera)
+and [FIGURE-17](../docs/specs/figure-animation/spec.md#requirement-figure-17-follow-me-view).
 
 ## Prerequisites
 
@@ -170,7 +176,7 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   of `app-ci.yml`.
 - `e2e/`: the Playwright tests: `home.spec.ts`, `shell.spec.ts`, `theme.spec.ts`,
   `bar.spec.ts`, `lesson.spec.ts`, `stickplus.spec.ts`, `playback.spec.ts`,
-  `camera.spec.ts` and `density.spec.ts`, with `helpers.ts`.
+  `camera.spec.ts`, `density.spec.ts` and `viewpoint.spec.ts`, with `helpers.ts`.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and
   TypeScript configuration.
 - `biome.json`: lint and format configuration (Biome). `app/` is checked out

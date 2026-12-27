@@ -224,9 +224,11 @@ const drawerControls = (page: Page): Locator[] => [
   speedOf(page),
   timelineOf(page),
   rotationOf(page),
+  buttonOf(page, 'Follow me'),
   buttonOf(page, 'Front'),
   buttonOf(page, 'Side'),
   buttonOf(page, 'Rear'),
+  buttonOf(page, 'Mirror'),
 ];
 
 /** Case a: the page does not scroll sideways, nor down when `vertically` is given. */

@@ -8,6 +8,9 @@
  *   background colour. Tone mapping is off, so the flat colours are exact.
  * - Colours: given as `ViewColors` and changed by `setColors` (decision 5 of
  *   `docs/changes/17-app-shell/design.md`); the view reads no CSS.
+ * - Mirroring: `setMirrored` reflects the figure's root left to right and
+ *   leaves the camera, lights and ground as they are (decisions 1 and 2 of
+ *   `docs/changes/18-follow-me-view/design.md`; FIGURE-17).
  * - Camera: a perspective camera on a horizontal circle around the figure,
  *   a little above the point it looks at, framing the figure with its arms
  *   raised at any aspect ratio. The controls hold its polar angle fixed, so a
@@ -214,6 +217,11 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
   // The scene, built before the renderer so an error here leaks no context.
   const scene = new Scene();
   const figure = createFigure(undefined, colors);
+  // A negative scale mirrors; Three.js turns the winding order and the normals with it.
+  const mirrorFigure = (mirrored: boolean): void => {
+    figure.root.scale.x = mirrored ? -1 : 1;
+  };
+  mirrorFigure(options.mirrored ?? false);
   scene.add(figure.root);
 
   const ground = new Mesh(
@@ -356,6 +364,14 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     requestFrame();
   };
 
+  // Mirroring (FIGURE-17).
+
+  const setMirrored = (mirrored: boolean): void => {
+    if (disposed) return;
+    mirrorFigure(mirrored);
+    requestFrame();
+  };
+
   // Size and pixel ratio (decision 10).
 
   /** Applies the current size and ratio; returns whether either changed. */
@@ -459,6 +475,7 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
       requestFrame();
     },
     setColors,
+    setMirrored,
     setAzimuth,
     getAzimuth: () => azimuth,
     preset: (name) => setAzimuth(CAMERA_PRESETS[name]),

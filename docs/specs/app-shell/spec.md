@@ -97,8 +97,8 @@ The screens SHALL work equally on a phone, upright or sideways, and a laptop.
 ### Requirement SHELL-5: Control bar and drawer
 
 The Lesson screen SHALL have a bar with Play or Pause, Restart and "More".
-"More" SHALL open a drawer with speed, timeline, rotation and the Front, Side
-and Rear views.
+"More" SHALL open a drawer with speed, timeline, rotation, the Follow me, Front,
+Side and Rear views and Mirror.
 
 #### Scenario SHELL-5.1: The drawer opens and closes
 
