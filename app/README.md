@@ -135,7 +135,9 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   OFL-1.1, with its licence in `source-serif-4-LICENSE.txt`.
 - `src/testing/helpers.ts`: helpers shared by unit tests.
 - Unit tests sit next to their sources (`*.test.ts`). `src/layers.test.ts`
-  checks the dependency rule between the layers.
+  checks the dependency rule between the layers, and
+  `src/test-commands.test.ts` that every test command in `CLAUDE.md` is a step
+  of `app-ci.yml`.
 - `e2e/`: the Playwright tests: `shell.spec.ts`, `theme.spec.ts`,
   `bar.spec.ts`, `lesson.spec.ts`, `stickplus.spec.ts`, `playback.spec.ts`,
   `camera.spec.ts` and `density.spec.ts`, with `helpers.ts`.
