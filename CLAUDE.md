@@ -82,8 +82,8 @@ the app's npm scripts in `app/` (details in [`app/README.md`](app/README.md)):
 - `npm --prefix app run format:check`: the Biome formatting check.
 - `npm --prefix app run build`: the type check and production build.
 - `npm --prefix app test`: the unit tests.
-- `npm --prefix app exec -- playwright install chromium`: the browser the
-  end-to-end tests drive.
+- `npm --prefix app exec -- playwright install chromium webkit`: the
+  browsers the end-to-end tests drive.
 - `npm --prefix app run test:e2e`: the end-to-end tests.
 
 Run the e2e suite in one worktree at a time, and set `SHIFU_E2E_PORT` to move
