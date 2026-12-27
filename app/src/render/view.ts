@@ -6,6 +6,8 @@
  * - Scene: the figure's meshes (`figure.ts`), a hemisphere light and a key
  *   light that follows the camera, and a ground grid on an unlit plane in the
  *   background colour. Tone mapping is off, so the flat colours are exact.
+ * - Colours: given as `ViewColors` and changed by `setColors` (decision 5 of
+ *   `docs/changes/17-app-shell/design.md`); the view reads no CSS.
  * - Camera: a perspective camera on a horizontal circle around the figure,
  *   a little above the point it looks at, framing the figure with its arms
  *   raised at any aspect ratio. The controls hold its polar angle fixed, so a
@@ -34,7 +36,7 @@ import {
   WebGLRenderer,
 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { BACKGROUND_COLOR, GRID_COLOR } from './colors';
+import { DEFAULT_VIEW_COLORS } from './colors';
 import { createFigure } from './figure';
 import {
   CAMERA_PRESETS,
@@ -44,6 +46,7 @@ import {
   type MediaQueryListLike,
   type RendererLike,
   type ResizeObserverLike,
+  type ViewColors,
   type ViewEnvironment,
 } from './types';
 
@@ -206,17 +209,18 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
   const createRenderer = options.createRenderer ?? createWebGLRenderer;
   const createControls = options.createControls ?? createOrbitControls;
   const { onFrame, onAzimuthChange } = options;
+  const colors = options.colors ?? DEFAULT_VIEW_COLORS;
 
   // The scene, built before the renderer so an error here leaks no context.
   const scene = new Scene();
-  const figure = createFigure();
+  const figure = createFigure(undefined, colors);
   scene.add(figure.root);
 
   const ground = new Mesh(
     new PlaneGeometry(GRID_SIZE, GRID_SIZE),
     // Unlit and pushed back in depth: exactly the background colour, under the grid.
     new MeshBasicMaterial({
-      color: BACKGROUND_COLOR,
+      color: colors.background,
       polygonOffset: true,
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1,
@@ -226,11 +230,11 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
-  const grid = new GridHelper(GRID_SIZE, GRID_DIVISIONS, GRID_COLOR, GRID_COLOR);
+  const grid = new GridHelper(GRID_SIZE, GRID_DIVISIONS, colors.grid, colors.grid);
   grid.name = 'grid';
   // One flat colour from the material, not from the vertex colours.
   grid.material.vertexColors = false;
-  grid.material.color.setHex(GRID_COLOR);
+  grid.material.color.setHex(colors.grid);
   scene.add(grid);
 
   const hemisphere = new HemisphereLight(HEMISPHERE_SKY, HEMISPHERE_GROUND, HEMISPHERE_INTENSITY);
@@ -341,6 +345,17 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     requestFrame();
   };
 
+  // Colours.
+
+  const setColors = (next: ViewColors): void => {
+    if (disposed || renderer === null) return;
+    figure.setColors(next);
+    ground.material.color.setHex(next.background);
+    grid.material.color.setHex(next.grid);
+    renderer.setClearColor(next.background, 1);
+    requestFrame();
+  };
+
   // Size and pixel ratio (decision 10).
 
   /** Applies the current size and ratio; returns whether either changed. */
@@ -413,7 +428,7 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
 
   try {
     renderer = createRenderer(canvas);
-    renderer.setClearColor(BACKGROUND_COLOR, 1);
+    renderer.setClearColor(colors.background, 1);
 
     controls = createControls(camera, canvas);
     controls.target.copy(target);
@@ -443,6 +458,7 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
       figure.update(transforms);
       requestFrame();
     },
+    setColors,
     setAzimuth,
     getAzimuth: () => azimuth,
     preset: (name) => setAzimuth(CAMERA_PRESETS[name]),

@@ -159,6 +159,25 @@ export const CAMERA_PRESETS = { front: 0, side: 90, rear: 180 } as const;
 export type CameraPreset = keyof typeof CAMERA_PRESETS;
 
 // ---------------------------------------------------------------------------
+// Colours (decision 5 of `docs/changes/17-app-shell/design.md`)
+// ---------------------------------------------------------------------------
+
+/**
+ * The view's colours, each a hex number (`0xrrggbb`, sRGB). The caller decides
+ * them; the view reads no CSS.
+ */
+export interface ViewColors {
+  /** The clear colour, and the ground between the grid lines. */
+  readonly background: number;
+  /** The ground grid's lines. */
+  readonly grid: number;
+  /** The limbs, the spine, the shoulder and pelvis bars, the head, the backs of the hands, the feet. */
+  readonly segment: number;
+  /** The joint spheres, the palm side of each hand and the face marker. */
+  readonly joint: number;
+}
+
+// ---------------------------------------------------------------------------
 // createView (decision 9)
 // ---------------------------------------------------------------------------
 
@@ -185,13 +204,16 @@ export interface ViewOptions {
   readonly createControls?: ControlsFactory;
   /** Members not given take the browser defaults of `ViewEnvironment`. */
   readonly environment?: Partial<ViewEnvironment>;
+  /** The starting colours. Default: `DEFAULT_VIEW_COLORS` (`colors.ts`). */
+  readonly colors?: ViewColors;
   /** The starting azimuth in degrees. Default: 0, the front preset. */
   readonly azimuth?: number;
   /**
    * Called at the start of every drawn frame, before rendering. The app
    * advances playback here and sets the pose for the new time. Calls to
-   * `setPose`, `setAzimuth`, `preset`, `requestFrame` or `setAnimating` made
-   * inside it are drawn in this frame and request no extra frame.
+   * `setPose`, `setColors`, `setAzimuth`, `preset`, `requestFrame` or
+   * `setAnimating` made inside it are drawn in this frame and request no extra
+   * frame.
    */
   readonly onFrame?: (frame: FrameInfo) => void;
   /**
@@ -218,6 +240,12 @@ export interface View {
    * the view does changes a pose (FIGURE-10.3).
    */
   setPose(transforms: WorldTransforms<StickPlusJointName>): void;
+  /**
+   * Recolours the figure, the ground grid, the ground and the clear colour, and
+   * requests a frame, also when the colours are unchanged. Replaces no
+   * material, and changes no pose, azimuth or playback.
+   */
+  setColors(colors: ViewColors): void;
   /**
    * Turns the camera to `azimuthDeg` degrees, any real number, normalised to
    * `[0, 360)`, at the same height and distance, and requests a frame.

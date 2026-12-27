@@ -3,22 +3,53 @@
 Part of the [Shifu documentation](../README.md#documentation).
 
 The Shifu web app shows Stick+, an articulated 3D figure, performing the Wuji
-to Qi Shi opening. It opens on a lesson that guides you through the movement,
-and also has a movement player. The stack is decided in
-[ADR 0006](../docs/adr/0006-web-technology-stack.md), and React for the
-controls in [ADR 0008](../docs/adr/0008-ui-framework-react.md). How it is built
+to Qi Shi opening. It opens on a Home screen that leads to lesson 1, where you
+play the movement, and it has a page with a sample guided session. The stack is
+decided in [ADR 0006](../docs/adr/0006-web-technology-stack.md), React for the
+UI in [ADR 0008](../docs/adr/0008-ui-framework-react.md) and the routing in
+[ADR 0012](../docs/adr/0012-hash-routes-with-react-router.md). How it is built
 is in the [architecture overview](../docs/architecture/README.md#parts).
 
 ## Using the app
 
-Run `npm run dev` and open the URL it prints. The app has two pages, each with
-its controls below the canvas.
+Run `npm run dev` and open the URL it prints. What the screens do is in the
+[app shell spec](../docs/specs/app-shell/spec.md). The app is light or dark,
+following the system's setting.
 
-### The lesson page
+### Home
 
-The address `/` plays a sample lesson as soon as it opens
+The address `#/`. **Start lesson 1** opens the Lesson screen. An unknown
+address leads here.
+
+### The Lesson screen
+
+The address `#/lesson/1` plays the movement. It starts paused. **Home**, at the
+top left, leads back.
+
+The bar below the canvas has:
+
+- **Play / Pause**, which starts and stops the movement.
+- **Restart**, which goes back to the start.
+- **More**, which opens and closes a drawer over the canvas; Escape closes it
+  too. The drawer is a bottom sheet in portrait and a side panel otherwise.
+
+The drawer has:
+
+- **Speed**, which sets the playback speed: 0.25x, 0.5x, 1x or 2x.
+- **Timeline**, which scrubs through the movement; the readout shows the time
+  and the duration in seconds.
+- The camera controls, as below.
+
+While the movement plays, the bar fades out, and any input brings it back
+([SHELL-6](../docs/specs/app-shell/spec.md#requirement-shell-6-the-bar-fades)).
+The first press on a faded bar only brings it back.
+
+### The session page
+
+The address `#/session` plays a sample lesson as soon as it opens
 ([lessons spec](../docs/specs/lessons/spec.md)); the lesson is a placeholder
-with no teaching authority. The current cue is shown as a caption.
+with no teaching authority, and nothing links to it yet. The current cue is
+shown as a caption. The controls are below the canvas.
 
 - **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
   Exit, **Play** starts it from the beginning.
@@ -28,20 +59,9 @@ with no teaching authority. The current cue is shown as a caption.
 - **Exit** stops the lesson and returns to its start.
 - The camera controls, as below.
 
-### The movement player
-
-The address `/?player` plays the movement on its own. It starts paused.
-
-- **Play / Pause** starts and stops the movement. **Restart** goes back to the
-  start.
-- **Speed** sets the playback speed: 0.25x, 0.5x, 1x or 2x.
-- **Timeline** scrubs through the movement; the readout next to it shows the
-  time and the duration in seconds.
-- The camera controls, as below.
-
 ### The camera controls
 
-Both pages have them.
+The Lesson screen's drawer and the session page have them.
 
 - **Rotation** turns the camera around the figure. Dragging the canvas does the
   same: the camera orbits horizontally only.
@@ -65,7 +85,7 @@ Run all commands from `app/`.
 | `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js and React ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences), [ADR 0008](../docs/adr/0008-ui-framework-react.md#consequences)). |
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium` | One-time download of the browser the e2e tests use. On Linux, add `--with-deps`. |
-| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. It runs two projects: `chromium`, and `chromium-dpr2`, which runs the density tests at device pixel ratio 2. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the FIGURE-2.2 screenshots to `docs/changes/5-stick-plus-figure/evidence/`. |
+| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. It runs two projects: `chromium`, and `chromium-dpr2`, which runs the density tests at device pixel ratio 2. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to `docs/changes/17-app-shell/evidence/`. |
 | `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
 | `npm run format` | Formats the code with Biome, writing the changes. |
@@ -85,8 +105,7 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
 
 ## Layout
 
-- `src/main.tsx`: wires the layers into the two pages: the lesson session or
-  playback, the view and the controls.
+- `src/main.tsx`: loads the stylesheets and mounts the app.
 - `src/math/`: vectors and quaternions.
 - `src/skeleton/`: the Stick+ figure, pose limits, forward and inverse
   kinematics.
@@ -98,16 +117,28 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   (`validate.ts`), the session that plays a lesson (`session.ts`) and the
   sample lesson (`sample-lesson.ts`).
 - `src/render/`: the Three.js view, figure meshes and colours.
-- `src/ui/`: the React controls of the lesson page (`LessonControls.tsx`) and
-  the player (`Controls.tsx`), the camera controls both use
-  (`CameraControls.tsx`), and the stores that connect them to playback and the
-  camera.
+- `src/ui/`: the React screens and controls:
+  - `App.tsx` (the routes), `HomeScreen.tsx`, `LessonScreen.tsx` and
+    `SessionScreen.tsx`;
+  - `FigureStage.tsx`: the canvas, the view's lifetime and the way back to
+    Home;
+  - the Lesson screen's `ControlBar.tsx`, `MoreDrawer.tsx` and `bar-fade.ts`
+    (when the bar fades);
+  - the session's `LessonControls.tsx`, and `CameraControls.tsx`, which both
+    screens use;
+  - `theme.ts` (reads the colours), `playback-store.ts` (the stores that
+    connect the controls to playback and the camera) and `screens.css` (the
+    screens' layout).
+- `src/styles/`: `tokens.css` (colours, type sizes, spacing and durations) and
+  `base.css` (the font and element styles).
+- `src/assets/fonts/`: Source Serif 4, the font of headings and captions, under
+  OFL-1.1, with its licence in `source-serif-4-LICENSE.txt`.
 - `src/testing/helpers.ts`: helpers shared by unit tests.
 - Unit tests sit next to their sources (`*.test.ts`). `src/layers.test.ts`
   checks the dependency rule between the layers.
-- `e2e/`: the Playwright tests: `lesson.spec.ts`, `stickplus.spec.ts`,
-  `playback.spec.ts`, `camera.spec.ts` and `density.spec.ts`, with
-  `helpers.ts`.
+- `e2e/`: the Playwright tests: `shell.spec.ts`, `theme.spec.ts`,
+  `bar.spec.ts`, `lesson.spec.ts`, `stickplus.spec.ts`, `playback.spec.ts`,
+  `camera.spec.ts` and `density.spec.ts`, with `helpers.ts`.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and
   TypeScript configuration.
 - `biome.json`: lint and format configuration (Biome). `app/` is checked out

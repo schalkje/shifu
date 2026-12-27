@@ -1,5 +1,5 @@
 /**
- * The controls of the lesson page (LESSON-9; "The page (T8)" of
+ * The controls of the sample session at `#/session` (LESSON-9; "The page (T8)" of
  * `docs/changes/20-guided-session/test-design.md`): the caption line with the
  * active cue, Pause or Play, Back, Next and Exit, and the camera controls.
  * They read the session through its snapshot and call its methods; they hold

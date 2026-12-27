@@ -1,0 +1,177 @@
+/*
+ * The font and the element styles. Colours come from tokens.css, and only in the
+ * pairs of SHELL-3.1. Screen layout is not here.
+ */
+
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("../assets/fonts/source-serif-4-latin-wght-normal.woff2") format("woff2");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+/* Type */
+
+h1,
+h2,
+.caption {
+  font-family: var(--font-serif);
+  line-height: 1.2;
+}
+
+h1,
+h2 {
+  margin: 0 0 var(--space-4);
+  font-weight: 600;
+}
+
+h1 {
+  font-size: var(--text-title);
+}
+
+h2 {
+  font-size: var(--text-heading);
+}
+
+.caption {
+  font-size: var(--text-caption);
+}
+
+p {
+  margin: 0 0 var(--space-4);
+}
+
+a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--target-size);
+  min-height: var(--target-size);
+  color: var(--color-accent);
+}
+
+/* Buttons and the select */
+
+button,
+.button-primary,
+select {
+  min-width: var(--target-size);
+  min-height: var(--target-size);
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+button,
+.button-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  text-decoration: none;
+}
+
+.button-primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+select {
+  padding: var(--space-2) var(--space-3);
+}
+
+button:disabled,
+select:disabled {
+  border-style: dashed;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  cursor: default;
+}
+
+/* Sliders: the input is the target, the track and the thumb are drawn inside it. */
+
+input[type="range"] {
+  appearance: none;
+  min-width: var(--target-size);
+  height: var(--target-size);
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: var(--space-1);
+  border-radius: var(--radius);
+  background: var(--color-border);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--space-6);
+  height: var(--space-6);
+  /* Centres the thumb on the track. */
+  margin-top: calc((var(--space-1) - var(--space-6)) / 2);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+input[type="range"]::-moz-range-track {
+  height: var(--space-1);
+  border-radius: var(--radius);
+  background: var(--color-border);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: var(--space-6);
+  height: var(--space-6);
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+input[type="range"]:disabled {
+  cursor: default;
+}
+
+input[type="range"]:disabled::-webkit-slider-thumb {
+  background: var(--color-border);
+}
+
+input[type="range"]:disabled::-moz-range-thumb {
+  background: var(--color-border);
+}
+
+/* Focus */
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}

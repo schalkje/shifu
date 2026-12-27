@@ -1,25 +1,29 @@
 /**
- * LESSON-9: the lesson page at `/`, which plays the sample lesson on load, and
- * its buttons; and FIGURE-15.1 on that page. Cases and expected values from
- * `docs/changes/20-guided-session/test-design.md`; the captions are written
+ * LESSON-9: the session screen at `/#/session`, which plays the sample lesson on
+ * load, and its buttons; and FIGURE-15.1 on that screen. Cases and expected
+ * values from `docs/changes/20-guided-session/test-design.md`, with LESSON-9.1 b
+ * to d from `docs/changes/17-app-shell/test-design.md`; the captions are written
  * here as literals, not imported from the app, so a wrong cue in the app fails
  * the tests.
  *
- * All cases but 9.1 d and e and 15.1 run on Playwright's controlled clock, paused
- * before the page loads: each step of 250 ms draws one frame of 250 ms, the
- * longest the view takes, so the lesson plays only as far as a test steps it.
+ * All cases but the 9.1 ones on the controls, the links and the real clock, and
+ * 15.1, run on Playwright's controlled clock, paused before the page loads: each
+ * step of 250 ms draws one frame of 250 ms, the longest the view takes, so the
+ * lesson plays only as far as a test steps it.
  */
 
 import { expect, type Locator, type Page, test } from '@playwright/test';
 import {
   buttonOf,
   canvasOf,
+  expectMinimums,
   imageDiffOf,
-  openApp,
-  outputOf,
-  readTime,
+  installClock,
+  linkOf,
   rotationOf,
   speedOf,
+  THEMES,
+  type ThemeName,
   timelineOf,
   waitForFigure,
 } from './helpers';
@@ -65,18 +69,18 @@ async function stepTo(page: Page, t: number): Promise<void> {
  * Loads the lesson page on a paused clock and draws its first frame, whose
  * step is 0, so the session is at time 0 and every later step counts.
  */
-async function openLesson(page: Page): Promise<void> {
-  await page.clock.install({ time: 0 });
-  await page.clock.pauseAt(1000);
-  await page.goto('/');
+async function openLesson(page: Page, theme: ThemeName = 'dark'): Promise<void> {
+  await installClock(page);
+  await page.emulateMedia({ colorScheme: theme });
+  await page.goto('/#/session');
   await expect(canvasOf(page)).toBeVisible();
   await expect(lessonOf(page)).toBeVisible();
   await step(page);
 }
 
 /** Loads the lesson page and plays it to `t` seconds. */
-async function openLessonAt(page: Page, t: number): Promise<void> {
-  await openLesson(page);
+async function openLessonAt(page: Page, t: number, theme: ThemeName = 'dark'): Promise<void> {
+  await openLesson(page, theme);
   await stepTo(page, t);
 }
 
@@ -150,31 +154,44 @@ test.describe('lesson page', () => {
     expect(await canvasSize(page)).toEqual(withCaption);
   });
 
-  test('LESSON-9.1: the lesson page has no player controls, which are at /?player', async ({
+  test('LESSON-9.1: the session screen has the camera controls, and none of the player', async ({
     page,
   }) => {
-    await page.goto('/');
+    await page.goto('/#/session');
     await expect(lessonOf(page)).toBeVisible();
     await expect(timelineOf(page)).toHaveCount(0);
     await expect(speedOf(page)).toHaveCount(0);
+    await expect(buttonOf(page, 'More')).toHaveCount(0);
     await expect(rotationOf(page)).toBeVisible();
     for (const name of ['Front', 'Side', 'Rear']) {
       await expect(buttonOf(page, name)).toBeVisible();
     }
-
-    await openApp(page);
-    await expect(timelineOf(page)).toBeVisible();
-    await expect(speedOf(page)).toBeVisible();
-    await expect(lessonOf(page)).toHaveCount(0);
-    await expect(outputOf(page)).toHaveAttribute('data-time', '0.00');
-    expect(await readTime(page)).toBe(0);
-    await expect(buttonOf(page, 'Play')).toBeVisible();
   });
+
+  test('LESSON-9.1: no link on Home leads to the session', async ({ page }) => {
+    await page.goto('/#/');
+    await expect(linkOf(page, 'Start lesson 1')).toBeVisible();
+    const hrefs = await page
+      .locator('a')
+      .evaluateAll((links) => links.map((link) => (link as HTMLAnchorElement).href));
+    expect(hrefs.length).toBeGreaterThanOrEqual(1);
+    for (const href of hrefs) expect(new URL(href).hash).not.toBe('#/session');
+  });
+
+  for (const theme of THEMES) {
+    test(`LESSON-9.1: the session's figure has the colours of the ${theme} theme`, async ({
+      page,
+    }) => {
+      await openLessonAt(page, 1, theme);
+      const { counts } = await waitForFigure(page, theme);
+      expectMinimums(counts, ['background', 'segment', 'joint']);
+    });
+  }
 
   test('LESSON-9.1: the lesson plays on the real clock without a page error', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto('/');
+    await page.goto('/#/session');
     await expect(canvasOf(page)).toBeVisible();
     await expect.poll(() => lessonTime(page), { timeout: 10_000 }).toBeGreaterThanOrEqual(0.5);
     expect(errors).toEqual([]);
@@ -259,7 +276,7 @@ test.describe('lesson page', () => {
     });
     const rafCount = () =>
       page.evaluate(() => (window as unknown as { __rafCount: number }).__rafCount);
-    await page.goto('/');
+    await page.goto('/#/session');
     await expectState(page, 'playing');
     const first = await rafCount();
     await expect.poll(rafCount).toBeGreaterThan(first + 5);

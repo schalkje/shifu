@@ -1,0 +1,72 @@
+$ npm ci
+
+added 63 packages, and audited 64 packages in 5s
+
+13 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+exit 0
+
+$ npm run check
+
+> shifu@0.0.0 check
+> npm run lint && npm run format:check && npm run build && npm test
+
+> shifu@0.0.0 lint
+> biome lint --error-on-warnings .
+
+Checked 72 files in 59ms. No fixes applied.
+
+> shifu@0.0.0 format:check
+> biome format .
+
+Checked 71 files in 28ms. No fixes applied.
+
+> shifu@0.0.0 build
+> tsc --noEmit && vite build
+
+vite v8.4.1 building client environment for production...
+transforming...
+✓ 128 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                0.44 kB │ gzip:   0.28 kB
+dist/assets/source-serif-4-latin-wght-normal-Bkqotg1l.woff2   50.51 kB
+dist/assets/index-CzeCQTwQ.css                                 6.30 kB │ gzip:   1.86 kB
+dist/assets/index-DAt__LZT.js                                877.49 kB │ gzip: 240.52 kB
+
+[plugin builtin:vite-reporter]
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 356ms
+
+> shifu@0.0.0 test
+> vitest run
+
+ RUN  v5.1.2 C:/repo/shifu/.claude/worktrees/feature-app-shell/app
+
+ Test Files  18 passed (18)
+      Tests  384 passed (384)
+   Start at  16:15:28
+   Duration  3.01s (tests 51%, transform 23%, import 23%, worker 2%)
+
+    Isolate  18 workers spawned · ~505ms startup each (spawn + environment, per file)
+             at least ~322ms faster with isolate: false — reuses workers across files instead of one per file
+
+exit 0
+
+Production build in the browser: npm run build, then
+npx vite preview --port 5323 --strictPort, opened in Chromium by a script
+light {"bg":"rgb(246, 242, 233)","color":"rgb(34, 37, 42)","tokens":["#f6f2e9","#d5cfc2","#24474a","#5f9088"],"font":["Source Serif 4 loaded"],"h1":"\"Source Serif 4\", Georgia, serif"}
+dark {"bg":"rgb(20, 24, 31)","color":"rgb(236, 231, 220)","tokens":["#14181f","#343b46","#1a8c8a","#a3d9cf"],"font":["Source Serif 4 loaded"],"h1":"\"Source Serif 4\", Georgia, serif"}
+origins [ 'http://localhost:5323' ] errors []
+
+- The minified stylesheet keeps the four --figure-* values as six-digit hex.
+- Page and figure have the theme's colours in both themes, also after a change
+  of theme without a reload.
+- Source Serif 4 is loaded, every request goes to the app's own origin, and
+  there is no page or console error.
+- The home-*, lesson-*, lesson-open-* and focus-* pictures are from this build.

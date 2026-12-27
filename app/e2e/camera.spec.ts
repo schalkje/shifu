@@ -2,7 +2,8 @@
  * FIGURE-10: the camera orbits the figure horizontally, the presets set its
  * azimuth, and camera changes leave the playback alone. Cases from
  * `docs/changes/5-stick-plus-figure/test-design.md`. The camera is seen
- * through the figure's bounds in screenshots; the app has no test hook.
+ * through the figure's bounds in screenshots; the app has no test hook. The
+ * controls are in the Lesson screen's drawer, which the helpers open.
  */
 
 import { expect, type Page, test } from '@playwright/test';
@@ -10,22 +11,26 @@ import {
   type Bounds,
   buttonOf,
   canvasOf,
+  clickBar,
   circularDistance,
   dragCanvas,
   figureBoundsOf,
   imageDiffOf,
   openApp,
+  openDrawer,
   outputOf,
   pauseAt,
+  preset,
   readTime,
+  rotate,
   rotationOf,
-  setRange,
+  setSpeed,
   settle,
   shot,
-  speedOf,
 } from './helpers';
 
 async function rotationValue(page: Page): Promise<number> {
+  await openDrawer(page);
   return Number(await rotationOf(page).inputValue());
 }
 
@@ -53,7 +58,7 @@ test.describe('camera', () => {
     const widths = new Map<number, number>();
     let first: Bounds | null = null;
     for (const azimuth of [0, 45, 90, 135, 180, 225, 270, 315, 359]) {
-      await setRange(rotationOf(page), azimuth);
+      await rotate(page, azimuth);
       await settle(page);
       const b = await boundsNow(page);
       first ??= b;
@@ -113,9 +118,10 @@ test.describe('camera', () => {
   }) => {
     await openApp(page);
     await pauseAt(page, 0);
-    await setRange(rotationOf(page), 90);
+    await rotate(page, 90);
     await settle(page);
     const a = await shot(page);
+    await openDrawer(page);
     await rotationOf(page).focus();
     await page.keyboard.press('ArrowRight');
     await expect(rotationOf(page)).toHaveValue('91');
@@ -127,34 +133,34 @@ test.describe('camera', () => {
   test('FIGURE-10.2: Front, Side and Rear set the azimuth to 0, 90 and 180', async ({ page }) => {
     await openApp(page);
     await pauseAt(page, 0);
-    for (const [preset, value] of [
+    for (const [name, value] of [
       ['Front', 0],
       ['Side', 90],
       ['Rear', 180],
     ] as const) {
-      await buttonOf(page, preset).click();
-      expect(await rotationValue(page), preset).toBe(value);
+      await preset(page, name);
+      expect(await rotationValue(page), name).toBe(value);
     }
   });
 
   test('FIGURE-10.2: a preset and the Rotation slider reach the same view', async ({ page }) => {
     await openApp(page);
     await pauseAt(page, 0);
-    for (const [preset, value] of [
+    for (const [name, value] of [
       ['Front', 0],
       ['Side', 90],
       ['Rear', 180],
     ] as const) {
-      await buttonOf(page, preset).click();
+      await preset(page, name);
       await settle(page);
       const byPreset = await shot(page);
       // Move away first, so setting the slider is a change.
-      await setRange(rotationOf(page), 45);
+      await rotate(page, 45);
       await settle(page);
-      await setRange(rotationOf(page), value);
+      await rotate(page, value);
       await settle(page);
       const bySlider = await shot(page);
-      expect(await imageDiffOf(page, byPreset, bySlider, 2), preset).toBeLessThanOrEqual(20);
+      expect(await imageDiffOf(page, byPreset, bySlider, 2), name).toBeLessThanOrEqual(20);
     }
   });
 
@@ -165,16 +171,16 @@ test.describe('camera', () => {
     await pauseAt(page, 0);
     const value: Record<string, number> = { Front: 0, Side: 90, Rear: 180 };
     const order = ['Front', 'Side', 'Rear', 'Rear', 'Side', 'Front'];
-    for (const preset of order) {
-      await buttonOf(page, preset).click();
-      expect(await rotationValue(page), preset).toBe(value[preset]);
+    for (const name of order) {
+      await preset(page, name);
+      expect(await rotationValue(page), name).toBe(value[name]);
     }
     for (const from of [200, 340]) {
-      for (const preset of ['Front', 'Side', 'Rear']) {
-        await setRange(rotationOf(page), from);
+      for (const name of ['Front', 'Side', 'Rear']) {
+        await rotate(page, from);
         expect(await rotationValue(page)).toBe(from);
-        await buttonOf(page, preset).click();
-        expect(await rotationValue(page), `${preset} from ${from}`).toBe(value[preset]);
+        await preset(page, name);
+        expect(await rotationValue(page), `${name} from ${from}`).toBe(value[name]);
       }
     }
   });
@@ -185,10 +191,10 @@ test.describe('camera', () => {
     await openApp(page);
     await pauseAt(page, 0);
     const width: Record<string, number> = {};
-    for (const preset of ['Front', 'Side', 'Rear']) {
-      await buttonOf(page, preset).click();
+    for (const name of ['Front', 'Side', 'Rear']) {
+      await preset(page, name);
       await settle(page);
-      width[preset] = (await boundsNow(page)).width;
+      width[name] = (await boundsNow(page)).width;
     }
     expect(width.Front).toBeGreaterThanOrEqual(1.15 * width.Side);
     expectWithin(width.Rear, width.Front, 0.08, 'rear width');
@@ -196,15 +202,16 @@ test.describe('camera', () => {
 
   test('FIGURE-10.3: camera changes during playback keep the time advancing', async ({ page }) => {
     await openApp(page);
-    await speedOf(page).selectOption('1');
-    await buttonOf(page, 'Play').click();
+    // Half speed: the actions take most of the 12 s of the movement on a slow machine.
+    await setSpeed(page, '0.5');
+    await clickBar(page, 'Play');
     const height = await canvasClientHeight(page);
     const actions: (() => Promise<unknown>)[] = [
-      () => setRange(rotationOf(page), 90),
-      () => buttonOf(page, 'Side').click(),
-      () => buttonOf(page, 'Rear').click(),
+      () => rotate(page, 90),
+      () => preset(page, 'Side'),
+      () => preset(page, 'Rear'),
       () => dragCanvas(page, height / 8, 0, { startDx: 0, steps: 20 }),
-      () => buttonOf(page, 'Front').click(),
+      () => preset(page, 'Front'),
     ];
     const values = [await readTime(page)];
     const start = Date.now();
@@ -230,17 +237,17 @@ test.describe('camera', () => {
   test('FIGURE-10.3: camera changes while paused leave the pose as it was', async ({ page }) => {
     await openApp(page);
     await pauseAt(page, 6);
-    await buttonOf(page, 'Front').click();
+    await preset(page, 'Front');
     await settle(page);
     const a = await shot(page);
     const height = await canvasClientHeight(page);
     const actions: (() => Promise<unknown>)[] = [
-      () => setRange(rotationOf(page), 137),
-      () => setRange(rotationOf(page), 271),
-      () => buttonOf(page, 'Side').click(),
-      () => buttonOf(page, 'Rear').click(),
+      () => rotate(page, 137),
+      () => rotate(page, 271),
+      () => preset(page, 'Side'),
+      () => preset(page, 'Rear'),
       () => dragCanvas(page, height / 8, 0, { startDx: 0, steps: 20 }),
-      () => buttonOf(page, 'Front').click(),
+      () => preset(page, 'Front'),
     ];
     for (const action of actions) {
       await action();

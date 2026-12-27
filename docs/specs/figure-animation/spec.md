@@ -31,9 +31,9 @@ Its segment lengths are in human proportions.
 
 #### Scenario FIGURE-1.1: The figure is drawn
 
-- **WHEN** the app opens
+- **WHEN** the Lesson screen opens, in the light or the dark theme
 - **THEN** a canvas with role `img` and label "Stick+ figure performing Wuji to Qi Shi" is visible
-- **AND** it shows pixels of the segment colour, the joint colour and the ground grid colour on the background colour
+- **AND** it shows pixels of the theme's segment colour, joint colour and ground grid colour on its background colour
 
 **Verified by:** [`stickplus.spec.ts`](../../../app/e2e/stickplus.spec.ts), [`view.test.ts`](../../../app/src/render/view.test.ts), [front](../../changes/5-stick-plus-figure/evidence/figure-front.png), [side](../../changes/5-stick-plus-figure/evidence/figure-side.png), [rear](../../changes/5-stick-plus-figure/evidence/figure-rear.png)
 
@@ -207,10 +207,10 @@ The app SHALL include a movement from Wuji to Qi Shi in four phases:
 
 ### Requirement FIGURE-9: Playback controls
 
-The app SHALL have a movement player, at the address `/?player`, that lets
-the user play, pause, resume and restart the movement. It SHALL offer speeds
-of 0.25x, 0.5x, 1x and 2x and a scrubbable timeline. The shown pose always
-matches the playback time.
+The Lesson screen SHALL let the user play, pause, resume and restart the
+movement from its control bar. Its drawer SHALL offer speeds of 0.25x, 0.5x,
+1x and 2x and a scrubbable timeline. The shown pose always matches the
+playback time.
 
 #### Scenario FIGURE-9.1: Play advances time
 
@@ -260,8 +260,9 @@ matches the playback time.
 
 ### Requirement FIGURE-10: Camera
 
-The user SHALL be able to orbit the camera through 360 degrees horizontally
-and jump to the front, side and rear presets, also during playback. The
+The user SHALL be able to orbit the camera through 360 degrees horizontally,
+by dragging the canvas or with the rotation slider in the drawer, and jump to
+the front, side and rear presets in the drawer, also during playback. The
 camera SHALL NOT change the figure's pose or orientation.
 
 #### Scenario FIGURE-10.1: Horizontal orbit
@@ -360,7 +361,7 @@ lesson session plays. When disposed, it SHALL release everything it holds.
 #### Scenario FIGURE-15.2: Changes draw one frame
 
 - **GIVEN** the view is idle
-- **WHEN** a scrub, a preset or a resize happens
+- **WHEN** a scrub, a preset, a resize or a theme change happens
 - **THEN** exactly one frame is drawn
 
 **Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts), [`playback.spec.ts`](../../../app/e2e/playback.spec.ts)

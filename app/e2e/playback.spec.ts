@@ -1,6 +1,8 @@
 /**
  * FIGURE-9 (playback controls) and FIGURE-15 (frames on demand) in the
- * browser. Cases from `docs/changes/5-stick-plus-figure/test-design.md`.
+ * browser, on the Lesson screen. Cases from
+ * `docs/changes/5-stick-plus-figure/test-design.md`, and FIGURE-15.2 n and o from
+ * `docs/changes/17-app-shell/test-design.md`.
  * Anything that depends on real time states a bound, not a point.
  */
 
@@ -8,16 +10,19 @@ import { expect, type Page, test } from '@playwright/test';
 import { WUJI_QISHI_PHASES } from '../src/movements/wuji-qishi';
 import {
   buttonOf,
+  clickBar,
   imageDiffOf,
   openApp,
+  openDrawer,
   outputOf,
   pauseAt,
+  preset,
   readTime,
-  rotationOf,
-  setRange,
+  rotate,
+  scrub,
+  setSpeed,
   settle,
   shot,
-  speedOf,
   timelineOf,
 } from './helpers';
 
@@ -39,6 +44,7 @@ function expectNonDecreasing(values: readonly number[]): void {
 
 /** The Timeline slider's `max` attribute: the duration. */
 async function timelineMax(page: Page): Promise<number> {
+  await openDrawer(page);
   return Number(await timelineOf(page).getAttribute('max'));
 }
 
@@ -46,7 +52,9 @@ test.describe('playback', () => {
   test('FIGURE-9.1: Play advances the time readout and the Timeline with it', async ({ page }) => {
     await openApp(page);
     expect(await readTime(page)).toBe(0);
-    await buttonOf(page, 'Play').click();
+    // Open, so that the Timeline can be read; the readout is always there.
+    await openDrawer(page);
+    await clickBar(page, 'Play');
     await expect(buttonOf(page, 'Pause')).toBeVisible();
     const output = await outputOf(page).elementHandle();
     const slider = await timelineOf(page).elementHandle();
@@ -74,12 +82,12 @@ test.describe('playback', () => {
 
   test('FIGURE-9.1: the figure moves while playing', async ({ page }) => {
     const { png: first } = await openApp(page);
-    await speedOf(page).selectOption('2');
-    await buttonOf(page, 'Play').click();
+    await setSpeed(page, '2');
+    await clickBar(page, 'Play');
     await expect
       .poll(() => readTime(page), { timeout: 10_000 })
       .toBeGreaterThanOrEqual(WUJI_QISHI_PHASES.peak);
-    await buttonOf(page, 'Pause').click();
+    await clickBar(page, 'Pause');
     await settle(page);
     const second = await shot(page);
     expect(await imageDiffOf(page, first, second, 24)).toBeGreaterThanOrEqual(500);
@@ -89,10 +97,10 @@ test.describe('playback', () => {
     page,
   }) => {
     await openApp(page);
-    await speedOf(page).selectOption('2');
-    await buttonOf(page, 'Play').click();
+    await setSpeed(page, '2');
+    await clickBar(page, 'Play');
     await expect.poll(() => readTime(page), { timeout: 10_000 }).toBeGreaterThanOrEqual(2);
-    await buttonOf(page, 'Pause').click();
+    await clickBar(page, 'Pause');
     await settle(page);
     const tp = await outputOf(page).getAttribute('data-time');
     const shot1 = await shot(page);
@@ -103,7 +111,7 @@ test.describe('playback', () => {
     await expect(buttonOf(page, 'Play')).toBeVisible();
 
     const paused = Number(tp);
-    await buttonOf(page, 'Play').click();
+    await clickBar(page, 'Play');
     const values = await readings(page, 11, 100);
     for (const value of values) expect(value).toBeGreaterThanOrEqual(paused);
     expect(values[0]).toBeLessThanOrEqual(paused + 1.0);
@@ -112,12 +120,12 @@ test.describe('playback', () => {
 
   test('FIGURE-9.2: quick Pause and Play never move the time back', async ({ page }) => {
     await openApp(page);
-    await buttonOf(page, 'Play').click();
+    await clickBar(page, 'Play');
     const values = [await readTime(page)];
     for (let i = 0; i < 5; i++) {
-      await buttonOf(page, 'Pause').click();
+      await clickBar(page, 'Pause');
       values.push(await readTime(page));
-      await buttonOf(page, 'Play').click();
+      await clickBar(page, 'Play');
       values.push(await readTime(page));
     }
     expectNonDecreasing(values);
@@ -127,7 +135,7 @@ test.describe('playback', () => {
     await openApp(page);
     await pauseAt(page, 4);
     const start = Date.now();
-    await buttonOf(page, 'Restart').click();
+    await clickBar(page, 'Restart');
     const values = await readings(page, 6, 100);
     // At speed 1 the time cannot pass 1.0 within 1 s of the click; later readings may.
     const elapsed = Date.now() - start;
@@ -143,10 +151,10 @@ test.describe('playback', () => {
 
   test('FIGURE-9.3: Restart while playing falls back to 0 and keeps playing', async ({ page }) => {
     await openApp(page);
-    await buttonOf(page, 'Play').click();
-    await setRange(timelineOf(page), 5);
+    await clickBar(page, 'Play');
+    await scrub(page, 5);
     await expect.poll(() => readTime(page)).toBeGreaterThanOrEqual(5);
-    await buttonOf(page, 'Restart').click();
+    await clickBar(page, 'Restart');
     await expect.poll(() => readTime(page), { timeout: 1000 }).toBeLessThan(1.0);
     await expect(buttonOf(page, 'Pause')).toBeVisible();
   });
@@ -154,11 +162,11 @@ test.describe('playback', () => {
   test('FIGURE-9.3: Restart at the end plays from 0', async ({ page }) => {
     await openApp(page);
     const max = await timelineMax(page);
-    await setRange(timelineOf(page), max);
+    await scrub(page, max);
     await expect(outputOf(page)).toHaveAttribute('data-time', max.toFixed(2));
     await expect(buttonOf(page, 'Play')).toBeVisible();
     const start = Date.now();
-    await buttonOf(page, 'Restart').click();
+    await clickBar(page, 'Restart');
     const values = await readings(page, 6, 100);
     const elapsed = Date.now() - start;
     expect(values[0]).toBeLessThan(1.0);
@@ -174,8 +182,8 @@ test.describe('playback', () => {
     await openApp(page);
     const rate = async (speed: string): Promise<number> => {
       await pauseAt(page, 0);
-      await speedOf(page).selectOption(speed);
-      await buttonOf(page, 'Play').click();
+      await setSpeed(page, speed);
+      await clickBar(page, 'Play');
       // Start once the first played frame has drawn, so the clocks agree.
       await expect.poll(() => readTime(page)).toBeGreaterThan(0);
       const sample = () =>
@@ -186,7 +194,7 @@ test.describe('playback', () => {
       const a = await sample();
       await page.waitForTimeout(1500);
       const b = await sample();
-      await buttonOf(page, 'Pause').click();
+      await clickBar(page, 'Pause');
       return (b.t - a.t) / ((b.n - a.n) / 1000);
     };
     const fast = await rate('2');
@@ -199,7 +207,7 @@ test.describe('playback', () => {
 
   test('FIGURE-9.5: the Timeline sets the time readout', async ({ page }) => {
     await openApp(page);
-    await setRange(timelineOf(page), 4.5);
+    await scrub(page, 4.5);
     await settle(page);
     await expect(outputOf(page)).toHaveAttribute('data-time', '4.50');
     expect(await outputOf(page).textContent()).toMatch(/^4\.5 \/ /);
@@ -229,15 +237,15 @@ test.describe('playback', () => {
   test('FIGURE-9.5: scrubbing to the end stops there', async ({ page }) => {
     await openApp(page);
     const max = await timelineMax(page);
-    await setRange(timelineOf(page), max);
+    await scrub(page, max);
     await expect(outputOf(page)).toHaveAttribute('data-time', max.toFixed(2));
     await expect(buttonOf(page, 'Play')).toBeVisible();
   });
 
   test('FIGURE-9.5: scrubbing while playing keeps playing from the new time', async ({ page }) => {
     await openApp(page);
-    await buttonOf(page, 'Play').click();
-    await setRange(timelineOf(page), 2);
+    await clickBar(page, 'Play');
+    await scrub(page, 2);
     await expect(buttonOf(page, 'Pause')).toBeVisible();
     await expect.poll(() => readTime(page), { timeout: 1000 }).toBeGreaterThanOrEqual(2.0);
     expect(await readTime(page)).toBeLessThanOrEqual(3.5);
@@ -251,7 +259,7 @@ test.describe('playback', () => {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await openApp(page);
-    await setRange(timelineOf(page), 0);
+    await scrub(page, 0);
     await settle(page);
     await expect(outputOf(page)).toHaveAttribute('data-time', '0.00');
     expect(errors).toEqual([]);
@@ -260,14 +268,14 @@ test.describe('playback', () => {
   test('FIGURE-9.6: playback stops at the end, and Play restarts from 0', async ({ page }) => {
     await openApp(page);
     const max = await timelineMax(page);
-    await speedOf(page).selectOption('2');
+    await setSpeed(page, '2');
     await pauseAt(page, 0);
-    await buttonOf(page, 'Play').click();
+    await clickBar(page, 'Play');
     await expect.poll(() => readTime(page), { timeout: 15_000 }).toBe(max);
     await expect(buttonOf(page, 'Play')).toBeVisible();
     await page.waitForTimeout(500);
     expect(await readTime(page)).toBe(max);
-    await buttonOf(page, 'Play').click();
+    await clickBar(page, 'Play');
     await expect.poll(() => readTime(page), { timeout: 1000 }).toBeLessThan(1.0);
     await expect(buttonOf(page, 'Pause')).toBeVisible();
     const values = await readings(page, 6, 100);
@@ -304,11 +312,12 @@ test.describe('frames on demand', () => {
 
   test('FIGURE-15.2: a scrub, a rotation and a preset each request one frame', async ({ page }) => {
     await openApp(page);
+    await openDrawer(page);
     await page.waitForTimeout(250);
     const steps: [string, () => Promise<void>][] = [
-      ['Timeline to 3', () => setRange(timelineOf(page), 3)],
-      ['Rotation to 120', () => setRange(rotationOf(page), 120)],
-      ['Side', () => buttonOf(page, 'Side').click()],
+      ['Timeline to 3', () => scrub(page, 3)],
+      ['Rotation to 120', () => rotate(page, 120)],
+      ['Side', () => preset(page, 'Side')],
     ];
     for (const [name, step] of steps) {
       const before = await rafCount(page);
@@ -320,6 +329,7 @@ test.describe('frames on demand', () => {
 
   test('FIGURE-15.2: a resize requests one or two frames, then none', async ({ page }) => {
     await openApp(page);
+    await openDrawer(page);
     await page.waitForTimeout(250);
     const before = await rafCount(page);
     await page.setViewportSize({ width: 1100, height: 700 });
@@ -329,5 +339,16 @@ test.describe('frames on demand', () => {
     expect(after - before).toBeLessThanOrEqual(2);
     await page.waitForTimeout(250);
     expect(await rafCount(page)).toBe(after);
+  });
+
+  test('FIGURE-15.2: a change of theme requests one frame', async ({ page }) => {
+    await openApp(page, 'dark');
+    await page.waitForTimeout(250);
+    for (const theme of ['light', 'dark'] as const) {
+      const before = await rafCount(page);
+      await page.emulateMedia({ colorScheme: theme });
+      await page.waitForTimeout(250);
+      expect(await rafCount(page), `to ${theme}`).toBe(before + 1);
+    }
   });
 });

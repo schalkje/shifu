@@ -32,7 +32,13 @@ import type {
   WorldTransforms,
 } from '../skeleton/types';
 import { deepFreeze } from '../testing/helpers';
-import { BACKGROUND_COLOR, GRID_COLOR, JOINT_COLOR, SEGMENT_COLOR } from './colors';
+import {
+  BACKGROUND_COLOR,
+  DEFAULT_VIEW_COLORS,
+  GRID_COLOR,
+  JOINT_COLOR,
+  SEGMENT_COLOR,
+} from './colors';
 import { createView } from './view';
 import type {
   CameraPreset,
@@ -42,9 +48,24 @@ import type {
   FrameScheduler,
   RendererLike,
   View,
+  ViewColors,
 } from './types';
 
 type Listener = () => void;
+
+/** The two palettes of docs/changes/17-app-shell/test-design.md ("Tokens"). */
+const LIGHT: ViewColors = {
+  background: 0xf6f2e9,
+  grid: 0xd5cfc2,
+  segment: 0x24474a,
+  joint: 0x5f9088,
+};
+const DARK: ViewColors = {
+  background: 0x14181f,
+  grid: 0x343b46,
+  segment: 0x1a8c8a,
+  joint: 0xa3d9cf,
+};
 
 // ---------------------------------------------------------------------------
 // The stubs
@@ -289,7 +310,7 @@ interface Harness {
   hooks: { onFrame?: (frame: FrameInfo) => void };
 }
 
-function createHarness(options: { azimuth?: number } = {}): Harness {
+function createHarness(options: { azimuth?: number; colors?: ViewColors } = {}): Harness {
   const fake = createFakeCanvas();
   const stub = createStubRenderer(fake);
   const sched = createManualScheduler();
@@ -307,6 +328,7 @@ function createHarness(options: { azimuth?: number } = {}): Harness {
     },
     environment: env.api,
     azimuth: options.azimuth,
+    colors: options.colors,
     onFrame: (frame) => {
       frames.push(frame);
       hooks.onFrame?.(frame);
@@ -318,8 +340,8 @@ function createHarness(options: { azimuth?: number } = {}): Harness {
 }
 
 /** A harness whose first frame is drawn: "idle" in the test design. */
-function createIdleHarness(): Harness {
-  const h = createHarness();
+function createIdleHarness(options: { colors?: ViewColors } = {}): Harness {
+  const h = createHarness(options);
   h.sched.tick();
   return h;
 }
@@ -444,6 +466,115 @@ describe('FIGURE-1.1: the figure is drawn', () => {
     expect(capsules.length).toBeGreaterThanOrEqual(14);
     const radii = capsules.map((m) => (m.geometry as CapsuleGeometry).parameters.radius);
     for (const radius of radii) expect(Math.abs(radius - radii[0])).toBeLessThan(1e-9);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SHELL-2.2
+// ---------------------------------------------------------------------------
+
+describe('SHELL-2.2: the figure follows the theme', () => {
+  const meshesOf = (scene: Scene) => allObjects(scene).filter(isMesh);
+  const meshesIn = (scene: Scene, hex: number) =>
+    meshesOf(scene).filter((m) => materialsOf(m).some((mat) => hexOf(mat) === hex));
+  const hexesOf = (scene: Scene, name: string) => {
+    const object = scene.getObjectByName(name);
+    if (object === undefined) throw new Error(`the scene has no ${name}`);
+    return materialsOf(object).map(hexOf);
+  };
+  const materialsByObject = (scene: Scene) => allObjects(scene).flatMap(materialsOf);
+
+  function expectColors(h: Harness, colors: ViewColors): void {
+    const { scene } = h.view;
+    expect(h.stub.last('setClearColor')?.args).toEqual([colors.background, 1]);
+    expect(meshesIn(scene, colors.segment).length).toBeGreaterThanOrEqual(14);
+    expect(meshesIn(scene, colors.joint).length).toBeGreaterThanOrEqual(17);
+    expect(hexesOf(scene, 'grid')).toEqual([colors.grid]);
+    expect(hexesOf(scene, 'ground')).toEqual([colors.background]);
+  }
+
+  it('SHELL-2.2 a: the given colours are those of the clear colour, figure, grid and ground', () => {
+    const h = createHarness({ colors: LIGHT });
+    const first = h.stub.calls.find((c) => c.name === 'setClearColor');
+    expect(first?.args).toEqual([0xf6f2e9, 1]);
+    expectColors(h, LIGHT);
+  });
+
+  it('SHELL-2.2 b: setColors recolours every material and the clear colour', () => {
+    const h = createIdleHarness({ colors: LIGHT });
+    const segments = meshesIn(h.view.scene, LIGHT.segment);
+    const joints = meshesIn(h.view.scene, LIGHT.joint);
+    expect(segments.length).toBeGreaterThanOrEqual(14);
+    expect(joints.length).toBeGreaterThanOrEqual(17);
+
+    h.view.setColors(DARK);
+
+    expectColors(h, DARK);
+    for (const mesh of segments)
+      expect(materialsOf(mesh).map(hexOf), mesh.name).toEqual([0x1a8c8a]);
+    for (const mesh of joints) expect(materialsOf(mesh).map(hexOf), mesh.name).toEqual([0xa3d9cf]);
+    const names = joints.map((m) => m.name);
+    for (const name of ['leftPalm', 'rightPalm', 'face']) expect(names).toContain(name);
+    const old = new Set(Object.values(LIGHT));
+    for (const material of materialsByObject(h.view.scene)) {
+      expect(old.has(hexOf(material))).toBe(false);
+    }
+  });
+
+  it('SHELL-2.2 c: switching back restores the colours on the same materials', () => {
+    const h = createHarness({ colors: LIGHT });
+    const before = materialsByObject(h.view.scene);
+    h.view.setColors(DARK);
+    h.view.setColors(LIGHT);
+    expectColors(h, LIGHT);
+    const after = materialsByObject(h.view.scene);
+    expect(after.length).toBe(before.length);
+    after.forEach((material, i) => {
+      expect(material).toBe(before[i]);
+    });
+  });
+
+  it('SHELL-2.2 d: recolouring leaves the pose and the azimuth alone', () => {
+    const h = createHarness({ colors: LIGHT });
+    h.view.setPose(
+      forwardKinematics(STICK_PLUS_SKELETON, evaluate(WUJI_QISHI, STICK_PLUS_SKELETON, 6)),
+    );
+    h.view.setAzimuth(120);
+    h.sched.tick();
+    const matrices = () => {
+      h.view.scene.updateMatrixWorld(true);
+      const figure = h.view.scene.getObjectByName('figure');
+      if (figure === undefined) throw new Error('the scene has no figure');
+      const result: number[][] = [];
+      figure.traverse((o) => result.push([...o.matrixWorld.elements]));
+      return result;
+    };
+    const before = matrices();
+    expect(before.length).toBeGreaterThan(30);
+
+    h.view.setColors(DARK);
+    h.sched.tick();
+
+    expect(matrices()).toEqual(before);
+    expect(Math.abs(h.view.getAzimuth() - 120)).toBeLessThan(1e-9);
+  });
+
+  it('SHELL-2.2 e: without colours the view has the default ones', () => {
+    const h = createHarness();
+    const defaults = { background: 0x353538, grid: 0x5a5a5e, segment: 0x1a8c8a, joint: 0xa3d9cf };
+    expect(DEFAULT_VIEW_COLORS).toEqual(defaults);
+    expectColors(h, defaults);
+  });
+
+  it('SHELL-2.2 f: setColors after dispose does nothing', () => {
+    const h = createIdleHarness({ colors: LIGHT });
+    h.view.dispose();
+    const calls = h.stub.calls.length;
+    const requests = h.sched.requestCount;
+    expect(() => h.view.setColors(DARK)).not.toThrow();
+    expect(h.stub.calls.length).toBe(calls);
+    expect(h.sched.requestCount).toBe(requests);
+    expect(h.sched.pendingCount).toBe(0);
   });
 });
 
@@ -969,6 +1100,7 @@ describe('FIGURE-15.2: changes draw one frame', () => {
       },
     ],
     ['a controls change', (h) => h.controls.emit('change')],
+    ['setColors (FIGURE-15.2 j)', (h) => h.view.setColors(LIGHT)],
   ];
 
   it.each(actions)('FIGURE-15.2 a: %s draws exactly one frame', (_name, act) => {
@@ -1048,6 +1180,58 @@ describe('FIGURE-15.2: changes draw one frame', () => {
     expect(steps[1]).toBe(250);
     expect(steps[2]).toBe(125);
     expect(steps[3]).toBe(250);
+  });
+
+  it('FIGURE-15.2 k: colour changes merge with other changes into one frame', () => {
+    const h = createIdleHarness();
+    const requests = h.sched.requestCount;
+    const renders = h.stub.renders();
+    h.view.setColors(DARK);
+    h.view.setColors(LIGHT);
+    h.view.setAzimuth(10);
+    expect(h.sched.requestCount).toBe(requests + 1);
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 1);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
+  it('FIGURE-15.2 k: setting the colours already set still requests and draws one frame', () => {
+    const h = createIdleHarness({ colors: LIGHT });
+    const requests = h.sched.requestCount;
+    const renders = h.stub.renders();
+    h.view.setColors(LIGHT);
+    expect(h.sched.requestCount).toBe(requests + 1);
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 1);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
+  it('FIGURE-15.2 l: setColors inside onFrame is drawn in that frame and requests no more', () => {
+    const h = createIdleHarness({ colors: LIGHT });
+    h.hooks.onFrame = () => h.view.setColors(DARK);
+    const renders = h.stub.renders();
+    h.view.requestFrame();
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 1);
+    expect(h.sched.pendingCount).toBe(0);
+    expect(h.stub.calls.at(-1)?.name).toBe('render');
+    expect(h.stub.last('setClearColor')?.args).toEqual([DARK.background, 1]);
+  });
+
+  it('FIGURE-15.2 m: while animating, setColors adds no frame and no request', () => {
+    const h = createIdleHarness();
+    h.view.setAnimating(true);
+    h.sched.tick();
+    const requests = h.sched.requestCount;
+    const renders = h.stub.renders();
+    h.view.setColors(DARK);
+    expect(h.sched.requestCount).toBe(requests);
+    expect(h.sched.pendingCount).toBe(1);
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 1);
+    h.sched.tick();
+    expect(h.stub.renders()).toBe(renders + 2);
+    expect(h.sched.requestCount).toBe(requests + 2);
   });
 });
 

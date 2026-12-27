@@ -11,13 +11,17 @@
  *
  * - Segments: capsules of one radius in metres, so their width on screen
  *   scales with the figure and not with the device pixel ratio.
- * - Joints: spheres slightly wider than the segments, in the light colour.
- * - Head: an ellipsoid reaching the skeleton's height, with a light face
- *   marker on the side the face points to (+z of the head).
- * - Hands: flat blocks from the wrist to the hand tip, light on the palm side
- *   and dark on the back, so the palm direction shows from every side.
+ * - Joints: spheres slightly wider than the segments, in the joint colour.
+ * - Head: an ellipsoid reaching the skeleton's height, with a face marker in
+ *   the joint colour on the side the face points to (+z of the head).
+ * - Hands: flat blocks from the wrist to the hand tip, in the joint colour on
+ *   the palm side and the segment colour on the back, so the palm direction
+ *   shows from every side.
  * - Feet: shoe-like wedges, tall at the heel and low at the toe, pointing at
  *   the toe joint.
+ *
+ * The figure has two materials, one per colour: segment and joint. Recolouring
+ * changes their colours and replaces neither.
  *
  * Lengths are in metres, in the joint's local frame (world axes at rest).
  */
@@ -42,7 +46,8 @@ import type {
   Vec3,
   WorldTransforms,
 } from '../skeleton/types';
-import { JOINT_COLOR, SEGMENT_COLOR } from './colors';
+import { DEFAULT_VIEW_COLORS } from './colors';
+import type { ViewColors } from './types';
 
 /** The radius of every segment capsule, in metres. */
 export const SEGMENT_RADIUS = 0.035;
@@ -88,7 +93,10 @@ const SIDES = ['left', 'right'] as const;
 
 const Y_AXIS = new Vector3(0, 1, 0);
 
-/** The meshes of one figure, and how to pose and release them. */
+/** The figure's two colours. */
+export type FigureColorSet = Pick<ViewColors, 'segment' | 'joint'>;
+
+/** The meshes of one figure, and how to pose, recolour and release them. */
 export interface FigureMeshes {
   /** Holds every mesh; add it to the scene. */
   readonly root: Group;
@@ -97,6 +105,8 @@ export interface FigureMeshes {
    * changes them.
    */
   update(transforms: WorldTransforms<StickPlusJointName>): void;
+  /** Recolours the figure's materials. */
+  setColors(colors: FigureColorSet): void;
   /** Disposes every geometry and material of the figure. */
   dispose(): void;
 }
@@ -106,16 +116,20 @@ function toVector(v: Vec3): Vector3 {
 }
 
 /**
- * Creates the Stick+ figure's meshes, at the rest pose. The shapes assume the
+ * Creates the Stick+ figure's meshes, at the rest pose, in the given colours
+ * (by default `DEFAULT_VIEW_COLORS`). The shapes assume the
  * Stick+ layout: hands hang along the wrist's local -y with the palm normal
  * along local x, and the toes point along the ankle's local +z.
  */
-export function createFigure(skeleton: StickPlusSkeleton = STICK_PLUS_SKELETON): FigureMeshes {
+export function createFigure(
+  skeleton: StickPlusSkeleton = STICK_PLUS_SKELETON,
+  colors: FigureColorSet = DEFAULT_VIEW_COLORS,
+): FigureMeshes {
   const root = new Group();
   root.name = 'figure';
 
-  const segmentMaterial = new MeshLambertMaterial({ color: SEGMENT_COLOR });
-  const jointMaterial = new MeshLambertMaterial({ color: JOINT_COLOR });
+  const segmentMaterial = new MeshLambertMaterial({ color: colors.segment });
+  const jointMaterial = new MeshLambertMaterial({ color: colors.joint });
   const geometries = new Set<BufferGeometry>();
   const frames = new Map<StickPlusJointName, Group>();
 
@@ -247,6 +261,10 @@ export function createFigure(skeleton: StickPlusSkeleton = STICK_PLUS_SKELETON):
   return {
     root,
     update,
+    setColors: ({ segment, joint }) => {
+      segmentMaterial.color.setHex(segment);
+      jointMaterial.color.setHex(joint);
+    },
     dispose: () => {
       for (const geometry of geometries) geometry.dispose();
       geometries.clear();
