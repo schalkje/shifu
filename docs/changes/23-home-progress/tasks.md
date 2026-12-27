@@ -9,8 +9,9 @@ it. The format is in
 
 | Stream | Tasks | Concern |
 |---|---|---|
-| A | T1, T3, T4, T5, T6 | Test design, code and tests |
+| A | T1, T3, T5, T6 | Test design, code and end-to-end tests |
 | B | T2 | Specs and documents |
+| C | T4 | Unit tests |
 
 ### T1: Test design
 
@@ -46,13 +47,13 @@ describe the progress folder, what is stored and how to clear it.
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/path.ts`, `app/src/progress/types.ts`, `app/src/progress/progress.ts`, `app/src/progress/store.ts`, `app/src/progress/recorder.ts`, `app/src/progress/app-progress.ts`
 - **Covers:** PROGRESS-1.1, PROGRESS-1.2, PROGRESS-2.1, PROGRESS-3.1, PROGRESS-3.2, PROGRESS-4.2, PROGRESS-4.3, PROGRESS-4.4, SHELL-9.1
-- **Status:** todo
+- **Status:** done
 
 Implement decisions 1 to 6 and 11.
 
 ### T4: Unit tests
 
-- **Stream:** A
+- **Stream:** C
 - **Depends on:** T1, T3
 - **Kind:** test-unit
 - **Complexity:** medium
