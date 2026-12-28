@@ -117,7 +117,7 @@ script, and say which end-to-end cases change on the lesson page as it is now.
 - **Complexity:** medium
 - **Owns:** `docs/specs/lessons/spec.md`, `docs/architecture/README.md`, `app/README.md`, `app/src/lessons/lesson-1.md`, `README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply the lessons delta as it is now, and write the references of the new script.
 

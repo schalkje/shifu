@@ -46,8 +46,10 @@ developer tools. Then reload the page.
 
 ### Lesson 1
 
-The address `#/lesson/1` plays lesson 1, a guided lesson of about 5 minutes, as
-soon as it opens ([lessons spec](../docs/specs/lessons/spec.md)). The
+The address `#/lesson/1` plays lesson 1, a guided lesson of under 2 minutes, as
+soon as it opens ([lessons spec](../docs/specs/lessons/spec.md)). It has five
+rounds of the movement, the first three at half speed
+([LESSON-12](../docs/specs/lessons/spec.md#requirement-lesson-12-lesson-1)). The
 references its teaching follows are in
 [`lesson-1.md`](src/lessons/lesson-1.md). **Home**, at the top left, leads back.
 Playing the lesson to the end completes it.
@@ -245,9 +247,9 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   `src/test-commands.test.ts` that every test command in `CLAUDE.md` is a step
   of `app-ci.yml`.
 - `e2e/`: the Playwright tests: `home.spec.ts`, `shell.spec.ts`, `theme.spec.ts`,
-  `bar.spec.ts`, `lesson.spec.ts`, `voice.spec.ts`, `stickplus.spec.ts`,
-  `playback.spec.ts`, `camera.spec.ts`, `density.spec.ts` and
-  `viewpoint.spec.ts`, with `helpers.ts`.
+  `bar.spec.ts`, `lesson.spec.ts`, `lesson-1.spec.ts`, `lesson-screen.spec.ts`,
+  `voice.spec.ts`, `stickplus.spec.ts`, `playback.spec.ts`, `camera.spec.ts`,
+  `density.spec.ts` and `viewpoint.spec.ts`, with `helpers.ts`.
 - `public/voice/`: the recordings, one folder per voice.
 - `tools/voice/`: the script that makes them (`record.mjs`), with its own
   `package.json` and lockfile.
