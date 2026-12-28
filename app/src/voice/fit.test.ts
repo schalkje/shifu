@@ -1,14 +1,15 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { PlaybackSpeed } from '../animation/types';
+import { LESSON_1 } from '../lessons/lesson-1';
 import { SAMPLE_LESSON } from '../lessons/sample-lesson';
 import type { Cue, Lesson, LessonSegment } from '../lessons/types';
-import { WUJI_QISHI } from '../movements/wuji-qishi';
+import { TEST_PLANTED } from '../movements/test-planted';
 import type { StickPlusJointName } from '../skeleton/types';
 import { cuesThatDoNotFit, estimateSpeechSeconds } from './fit';
 
 /** Every lesson the app ships. */
-const SHIPPED: readonly Lesson<StickPlusJointName>[] = [SAMPLE_LESSON];
+const SHIPPED: readonly Lesson<StickPlusJointName>[] = [LESSON_1, SAMPLE_LESSON];
 
 const cue = (at: number, text: string, speak = true): Cue => ({
   at,
@@ -21,7 +22,7 @@ const cue = (at: number, text: string, speak = true): Cue => ({
 const lesson = (...segments: LessonSegment[]): Lesson<StickPlusJointName> => ({
   id: 'fixture',
   title: 'Fixture',
-  movement: { ...WUJI_QISHI, duration: 12 },
+  movement: { ...TEST_PLANTED, duration: 12 },
   segments,
 });
 
@@ -45,6 +46,10 @@ const demonstrate = (speed: PlaybackSpeed, ...cues: Cue[]): LessonSegment => ({
 describe('the cues fit their time', () => {
   it.each(SHIPPED)('VOICE-5.1 a: every spoken cue of $id fits', (shipped) => {
     expect(cuesThatDoNotFit(shipped)).toEqual([]);
+  });
+
+  it('LESSON-10.1: every spoken cue of lesson 1 fits its time', () => {
+    expect(cuesThatDoNotFit(LESSON_1)).toEqual([]);
   });
 
   it('VOICE-5.1 b: finds the three cues that did not fit', () => {

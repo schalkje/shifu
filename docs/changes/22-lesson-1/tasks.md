@@ -62,7 +62,7 @@ writes the new movement's own test file.
 - **Complexity:** medium
 - **Owns:** `app/src/movements/wuji-qishi.test.ts`, `app/src/lessons/lesson-1.test.ts`, `app/src/lessons/path.test.ts`, `app/src/voice/fit.test.ts`
 - **Covers:** FIGURE-4.1, FIGURE-5.3, FIGURE-6.2, FIGURE-7.2, FIGURE-7.3, FIGURE-8.1, FIGURE-8.2, LESSON-10.1, LESSON-10.2, LESSON-10.3, LESSON-10.4
-- **Status:** todo
+- **Status:** done
 
 Write the unit cases of `test-design.md`.
 
