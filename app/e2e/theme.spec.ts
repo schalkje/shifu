@@ -32,7 +32,8 @@ const PAGE_COLOURS: Readonly<Record<ThemeName, { background: string; color: stri
 
 const SCREENS = [
   { name: 'Home', address: '/#/', heading: 'Shifu' },
-  { name: 'the lesson', address: '/#/lesson/1', heading: 'Wuji to Qi Shi' },
+  { name: 'lesson 1', address: '/#/lesson/1', heading: 'Commencing form' },
+  { name: 'the Movement screen', address: '/#/movement/1', heading: 'Wuji to Qi Shi' },
 ];
 
 const headingOf = (page: Page) => page.getByRole('heading', { level: 1 });
@@ -126,11 +127,13 @@ test.describe('theme', () => {
 });
 
 test.describe('font', () => {
-  /** Opens Home, the lesson and its drawer, and the session; calls `check` on each. */
+  /** Opens Home, lesson 1, the Movement screen and its drawer, and the session; calls `check` on each. */
   async function visitAll(page: Page, check: (heading: string) => Promise<void>): Promise<void> {
     await page.goto('/#/');
     await check('Shifu');
     await linkOf(page, 'Start lesson 1').click();
+    await check('Commencing form');
+    await page.goto('/#/movement/1');
     await check('Wuji to Qi Shi');
     await openDrawer(page);
     await page.goto('/#/session');

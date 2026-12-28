@@ -82,7 +82,7 @@ The screens SHALL work equally on a phone, upright or sideways, and a laptop.
 
 #### Scenario SHELL-4.1: Three sizes
 
-- **WHEN** either screen is shown at 390 × 844, 844 × 390 or 1440 × 900 CSS px
+- **WHEN** any screen is shown at 390 × 844, 844 × 390 or 1440 × 900 CSS px
 - **THEN** it does not scroll horizontally and every control can be reached
 - **AND** every touch target is at least 44 × 44 CSS px
 
@@ -154,7 +154,7 @@ app SHALL make no request to another origin.
 
 #### Scenario SHELL-7.1: The font is the app's own
 
-- **WHEN** both screens are opened
+- **WHEN** every screen is opened
 - **THEN** the serif font is loaded from the app's own origin and headings and captions use it
 - **AND** no request goes to another origin
 
@@ -167,7 +167,7 @@ alone, with a visible focus ring.
 
 #### Scenario SHELL-8.1: Keyboard only
 
-- **WHEN** the user moves through both screens and the drawer with the keyboard, in either theme
+- **WHEN** the user moves through every screen and the drawer with the keyboard, in either theme
 - **THEN** every control can be reached and used, and the focused one shows a focus ring
 
 **Verified by:** [`bar.spec.ts`](../../../app/e2e/bar.spec.ts)

@@ -118,7 +118,7 @@ async function expectFrame(
   expect(await facesOf(page), `a ${kind} frame`).toEqual(FRAMES[kind]);
 }
 
-/** Presses a button, opening the Lesson screen's drawer first; one frame follows. */
+/** Presses a button, opening the Movement screen's drawer first; one frame follows. */
 async function pressGives(page: Page, name: string, kind: FrameKind): Promise<void> {
   await openDrawer(page);
   await expectFrame(page, kind, () => buttonOf(page, name).click());
@@ -132,21 +132,26 @@ async function expectMirror(page: Page, pressed: boolean): Promise<void> {
 // Opening the screens
 // ---------------------------------------------------------------------------
 
-/** The Lesson screen on the controlled clock, paused at 0, with the probe. */
-async function openLessonScreen(page: Page): Promise<void> {
+/** The Movement screen on the controlled clock, paused at 0, with the probe. */
+async function openMovementScreen(page: Page): Promise<void> {
   await addProbe(page);
   await openOnClock(page);
 }
 
-/** The session screen on the controlled clock, its first frame drawn; it plays. */
-async function openSession(page: Page): Promise<void> {
+/** A lesson's page on the controlled clock, its first frame drawn; it plays. */
+async function openPlaying(page: Page, address: string): Promise<void> {
   await addProbe(page);
   await installClock(page);
-  await page.goto('/#/session');
+  await page.goto(address);
   await expect(canvasOf(page)).toBeVisible();
   await expect(lessonOf(page)).toBeVisible();
   await step(page);
 }
+
+/** The session screen, at the sample lesson. */
+const openSession = (page: Page): Promise<void> => openPlaying(page, '/#/session');
+/** The session screen, at lesson 1. */
+const openLesson1 = (page: Page): Promise<void> => openPlaying(page, '/#/lesson/1');
 
 async function pauseSession(page: Page): Promise<void> {
   await buttonOf(page, 'Pause').click();
@@ -154,7 +159,7 @@ async function pauseSession(page: Page): Promise<void> {
   await step(page);
 }
 
-/** Scrubs the Lesson screen's Timeline to `t` seconds and draws that frame. */
+/** Scrubs the Movement screen's Timeline to `t` seconds and draws that frame. */
 async function lessonAt(page: Page, t: number): Promise<void> {
   await scrub(page, t);
   await expect(outputOf(page)).toHaveAttribute('data-time', t.toFixed(2));
@@ -217,7 +222,7 @@ test.describe('presets and mirroring', () => {
     { mirrored: false, kind: 'plain' },
   ] as const) {
     test(`FIGURE-10.2: Front and Side leave the figure ${kind}`, async ({ page }) => {
-      await openLessonScreen(page);
+      await openMovementScreen(page);
       await openDrawer(page);
       if (!mirrored) await pressGives(page, 'Mirror', 'plain');
       await expectMirror(page, mirrored);
@@ -239,8 +244,9 @@ test.describe('presets and mirroring', () => {
 
 test.describe('opening', () => {
   for (const [screen, open] of [
-    ['the Lesson screen', openLessonScreen],
+    ['the Movement screen', openMovementScreen],
     ['the session screen', openSession],
+    ['lesson 1', openLesson1],
   ] as const) {
     test(`FIGURE-17.1: ${screen} opens from the front, mirrored`, async ({ page }) => {
       await open(page);
@@ -262,15 +268,15 @@ test.describe('opening', () => {
     });
   }
 
-  test('FIGURE-17.1: the Lesson screen opens mirrored again after Rear and Home', async ({
+  test('FIGURE-17.1: the Movement screen opens mirrored again after Rear and Home', async ({
     page,
   }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await pressGives(page, 'Rear', 'plain');
     await linkOf(page, 'Home').click();
     await expect(linkOf(page, 'Start lesson 1')).toBeVisible();
     await resetFaces(page);
-    await linkOf(page, 'Start lesson 1').click();
+    await page.goBack();
     await expect(canvasOf(page)).toBeVisible();
     await expectOpensMirrored(page);
     await openDrawer(page);
@@ -289,7 +295,7 @@ test.describe('opening', () => {
   });
 
   test('FIGURE-17.1: a change of the colour scheme keeps the figure mirrored', async ({ page }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await openDrawer(page);
     await step(page);
     await resetFaces(page);
@@ -318,7 +324,7 @@ async function expectToggles(page: Page, azimuth: string, time: string): Promise
 
 test.describe('mirror toggle', () => {
   test('FIGURE-17.2: Mirror turns the mirroring off and on again', async ({ page }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await openDrawer(page);
     await expectMirror(page, true);
     await expect(rotationOf(page)).toHaveValue('0');
@@ -327,7 +333,7 @@ test.describe('mirror toggle', () => {
   });
 
   test('FIGURE-17.2: Mirror keeps a turned view and a time in the movement', async ({ page }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await lessonAt(page, 6);
     await rotate(page, 45);
     await step(page);
@@ -337,7 +343,7 @@ test.describe('mirror toggle', () => {
   test('FIGURE-17.2: the mirrored and unmirrored figure give the same picture, not inside out', async ({
     page,
   }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await lessonAt(page, 6);
     let mirrored = true;
     for (const azimuth of [0, 45, 90]) {
@@ -356,7 +362,7 @@ test.describe('mirror toggle', () => {
   });
 
   test('FIGURE-17.2: turning the camera and the drawer leave Mirror off', async ({ page }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await pressGives(page, 'Mirror', 'plain');
     await rotate(page, 200);
     await step(page);
@@ -379,7 +385,7 @@ test.describe('mirror toggle', () => {
     page,
   }) => {
     await openApp(page);
-    // Half speed: the actions take a part of the 12 s of the movement on a slow machine.
+    // Half speed: the actions take a part of the 16 s of the movement on a slow machine.
     await setSpeed(page, '0.5');
     await clickBar(page, 'Play');
     const times = [await readTime(page)];
@@ -430,7 +436,7 @@ test.describe('mirror toggle', () => {
   });
 
   test('FIGURE-17.2: Space and Enter toggle Mirror, which keeps the focus', async ({ page }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     const tabTo = async (target: Locator) => {
       for (let i = 0; i < 16; i++) {
         if (await target.evaluate((el) => el === document.activeElement)) return;
@@ -480,7 +486,7 @@ test.describe('mirror toggle', () => {
       await keep(file, png);
     };
 
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await expectOpensMirrored(page);
     await picture('viewpoint-mirrored.png');
     await pressGives(page, 'Mirror', 'plain');
@@ -513,13 +519,13 @@ test.describe('rear and follow me', () => {
   test('FIGURE-17.3: Rear shows the figure from behind unmirrored, and Follow me brings back the follow-me view', async ({
     page,
   }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await expectView(page, 'Rear', '180', false);
     await expectView(page, 'Follow me', '0', true);
   });
 
   test('FIGURE-17.3: Follow me works from any view, and a second time', async ({ page }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await pressGives(page, 'Mirror', 'plain');
     await rotate(page, 137);
     await expect(rotationOf(page)).toHaveValue('137');
@@ -531,7 +537,7 @@ test.describe('rear and follow me', () => {
   test('FIGURE-17.3: Mirror mirrors the view from behind, after Rear pressed twice', async ({
     page,
   }) => {
-    await openLessonScreen(page);
+    await openMovementScreen(page);
     await expectView(page, 'Rear', '180', false);
     await expectView(page, 'Rear', '180', false);
     await expectView(page, 'Mirror', '180', true);

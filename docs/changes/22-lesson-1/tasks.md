@@ -86,7 +86,7 @@ Implement decisions 7 to 9.
 - **Complexity:** medium
 - **Owns:** `app/e2e/`, `docs/changes/22-lesson-1/evidence/`
 - **Covers:** LESSON-9.1, SHELL-1.1, SHELL-1.3, SHELL-9.4
-- **Status:** todo
+- **Status:** done
 
 Move the player's tests to `#/movement/1` and its 16 s, and write the cases of
 lesson 1 and the link on Home. With `SHIFU_EVIDENCE=1` save screenshots of the

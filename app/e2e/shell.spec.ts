@@ -10,6 +10,7 @@ import {
   clickBar,
   closeDrawer,
   drawerOf,
+  installClock,
   linkOf,
   openApp,
   openDrawer,
@@ -32,12 +33,37 @@ async function expectHome(page: Page): Promise<void> {
   await expect(page.locator('canvas')).toHaveCount(0);
 }
 
+const lessonOf = (page: Page): Locator => page.locator('.lesson');
+
+/** Lesson 1, which plays on load. */
 async function expectLesson(page: Page): Promise<void> {
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Commencing form');
+  await expect(page.locator('canvas')).toHaveCount(1);
+  await expect(canvasOf(page)).toBeVisible();
+  await expect(buttonOf(page, 'Pause')).toBeVisible();
+  await expect(buttonOf(page, 'Exit')).toBeVisible();
+  await expect(buttonOf(page, 'More')).toHaveCount(0);
+  await expect(lessonOf(page)).toHaveAttribute('data-state', 'playing');
+  await expect(linkOf(page, 'Start lesson 1')).toHaveCount(0);
+}
+
+/** The Movement screen, the player of lesson 1's movement. */
+async function expectMovement(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wuji to Qi Shi');
   await expect(page.locator('canvas')).toHaveCount(1);
   await expect(canvasOf(page)).toBeVisible();
   await expect(buttonOf(page, 'Play')).toBeVisible();
+  await expect(buttonOf(page, 'More')).toBeVisible();
   await expect(linkOf(page, 'Start lesson 1')).toHaveCount(0);
+}
+
+/** No speech, so that the machine's voices change neither the layout nor the sound. */
+async function removeSpeech(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    for (const name of ['speechSynthesis', 'SpeechSynthesisUtterance']) {
+      Object.defineProperty(window, name, { configurable: true, value: undefined });
+    }
+  });
 }
 
 function collectPageErrors(page: Page): string[] {
@@ -47,32 +73,40 @@ function collectPageErrors(page: Page): string[] {
 }
 
 test.describe('screens', () => {
-  test('SHELL-1.1: Home is at #/ and the lesson at #/lesson/1, also after a reload', async ({
+  test('SHELL-1.1: Home, lesson 1 and the movement have their addresses, also after a reload', async ({
     page,
   }) => {
-    await page.goto('/#/');
-    await expectHome(page);
-    await page.reload();
-    await expectHome(page);
-    expect(hashOf(page)).toBe('#/');
-
-    await page.goto('/#/lesson/1');
-    await expectLesson(page);
-    await page.reload();
-    await expectLesson(page);
-    expect(hashOf(page)).toBe('#/lesson/1');
+    for (const [hash, expectScreen] of [
+      ['#/', expectHome],
+      ['#/lesson/1', expectLesson],
+      ['#/movement/1', expectMovement],
+    ] as const) {
+      await page.goto(`/${hash}`);
+      await expectScreen(page);
+      await page.reload();
+      await expectScreen(page);
+      expect(hashOf(page)).toBe(hash);
+    }
   });
 
   test('SHELL-1.1: back and forward move between the screens visited', async ({ page }) => {
+    const expectAt = async (hash: string, expectScreen: (page: Page) => Promise<void>) => {
+      await expectScreen(page);
+      expect(hashOf(page)).toBe(hash);
+    };
     await page.goto('/#/');
     await linkOf(page, 'Start lesson 1').click();
-    await expectLesson(page);
+    await expectAt('#/lesson/1', expectLesson);
     await page.goBack();
-    await expectHome(page);
-    expect(hashOf(page)).toBe('#/');
+    await expectAt('#/', expectHome);
     await page.goForward();
-    await expectLesson(page);
-    expect(hashOf(page)).toBe('#/lesson/1');
+    await expectAt('#/lesson/1', expectLesson);
+    await page.goto('/#/movement/1');
+    await expectAt('#/movement/1', expectMovement);
+    await page.goBack();
+    await expectAt('#/lesson/1', expectLesson);
+    await page.goForward();
+    await expectAt('#/movement/1', expectMovement);
   });
 
   for (const address of ['/', '/?player']) {
@@ -82,7 +116,9 @@ test.describe('screens', () => {
     });
   }
 
-  for (const hash of ['#/nope', '#/lesson', '#/lesson/2', '#/lesson/abc', '#/lesson/1/more']) {
+  for (const hash of ['#/nope', '#/lesson', '#/lesson/2', '#/lesson/abc', '#/lesson/1/more'].concat(
+    ['#/movement', '#/movement/2', '#/movement/abc', '#/movement/1/more'],
+  )) {
     test(`SHELL-1.2: the unknown address ${hash} shows Home`, async ({ page }) => {
       const errors = collectPageErrors(page);
       await page.goto(`/${hash}`);
@@ -93,16 +129,16 @@ test.describe('screens', () => {
   }
 
   test('SHELL-1.2: an unknown address leaves no entry in the history', async ({ page }) => {
-    await page.goto('/#/lesson/1');
-    await expectLesson(page);
+    await page.goto('/#/movement/1');
+    await expectMovement(page);
     await page.evaluate(() => {
       location.hash = '#/nope';
     });
     await expectHome(page);
     await expect.poll(() => hashOf(page)).toBe('#/');
     await page.goBack();
-    await expectLesson(page);
-    expect(hashOf(page)).toBe('#/lesson/1');
+    await expectMovement(page);
+    expect(hashOf(page)).toBe('#/movement/1');
   });
 
   test('SHELL-1.3: Start lesson 1 opens the lesson, and Home leads back', async ({ page }) => {
@@ -110,6 +146,9 @@ test.describe('screens', () => {
     await linkOf(page, 'Start lesson 1').click();
     await expectLesson(page);
     expect(hashOf(page)).toBe('#/lesson/1');
+    await expect
+      .poll(async () => Number(await lessonOf(page).getAttribute('data-time')))
+      .toBeGreaterThan(0);
     await waitForFigure(page);
     await linkOf(page, 'Home').click();
     await expectHome(page);
@@ -123,19 +162,49 @@ test.describe('screens', () => {
     await linkOf(page, '1. Commencing form').click();
     await expectLesson(page);
     expect(hashOf(page)).toBe('#/lesson/1');
+    await expect
+      .poll(async () => Number(await lessonOf(page).getAttribute('data-time')))
+      .toBeGreaterThan(0);
     await waitForFigure(page);
     await linkOf(page, 'Home').click();
     await expectHome(page);
     expect(hashOf(page)).toBe('#/');
   });
 
+  test('SHELL-1.3: from the movement, Home leads back', async ({ page }) => {
+    await page.goto('/#/movement/1');
+    await expectMovement(page);
+    await linkOf(page, 'Home').click();
+    await expectHome(page);
+    expect(hashOf(page)).toBe('#/');
+  });
+
   test('SHELL-1.3: each opening of the lesson starts afresh', async ({ page }) => {
+    await installClock(page);
+    await page.goto('/#/');
+    await linkOf(page, 'Start lesson 1').click();
+    await expectLesson(page);
+    // The first step draws the first frame, of 0 ms.
+    for (let i = 0; i < 20; i++) await page.clock.fastForward(250);
+    await expect(lessonOf(page)).toHaveAttribute('data-time', '4.75');
+    await linkOf(page, 'Home').click();
+    await linkOf(page, 'Start lesson 1').click();
+    await expectLesson(page);
+    await page.clock.fastForward(250);
+    await expect(lessonOf(page)).toHaveAttribute('data-segment', '0');
+    await expect(lessonOf(page)).toHaveAttribute('data-time', '0.00');
+  });
+
+  test('SHELL-1.3: each opening of the movement starts afresh', async ({ page }) => {
+    await page.goto('/#/');
+    await expectHome(page);
     await openApp(page);
     await clickBar(page, 'Play');
     await scrub(page, 5);
     await linkOf(page, 'Home').click();
-    await linkOf(page, 'Start lesson 1').click();
-    await expectLesson(page);
+    await expectHome(page);
+    await page.goBack();
+    await expectMovement(page);
     await expect(outputOf(page)).toHaveAttribute('data-time', '0.00');
     await expect(drawerOf(page)).toHaveAttribute('data-open', 'false');
   });
@@ -161,6 +230,8 @@ test.describe('screens', () => {
         return onlyLive ? all.filter((c) => !c.isContextLost()).length : all.length;
       }, live);
 
+    // A paused clock, so that the lesson, which plays on load, draws no frame after frame.
+    await installClock(page);
     await page.goto('/#/');
     for (let i = 1; i <= 20; i++) {
       await linkOf(page, 'Start lesson 1').click();
@@ -172,31 +243,42 @@ test.describe('screens', () => {
     }
     expect(await contexts(false)).toBe(20);
     await linkOf(page, 'Start lesson 1').click();
+    await expectLesson(page);
+    await page.clock.fastForward(250);
     await waitForFigure(page);
     expect(errors).toEqual([]);
   });
 
-  test('SHELL-1.3: without WebGL the lesson says so, and Home still leads back', async ({
-    page,
-  }) => {
-    await page.addInitScript(() => {
-      const original = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args) {
-        return /^webgl2?$/.test(args[0]) ? null : original.apply(this, args as never);
-      } as typeof original;
+  for (const [screen, hash] of [
+    ['the lesson', '#/lesson/1'],
+    ['the movement', '#/movement/1'],
+  ]) {
+    test(`SHELL-1.3: without WebGL ${screen} says so, and Home still leads back`, async ({
+      page,
+    }) => {
+      await page.addInitScript(() => {
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args) {
+          return /^webgl2?$/.test(args[0]) ? null : original.apply(this, args as never);
+        } as typeof original;
+      });
+      await page.goto(`/${hash}`);
+      await expect(
+        page.getByText(
+          'Shifu needs WebGL to draw the figure, and this browser could not start it.',
+          {
+            exact: true,
+          },
+        ),
+      ).toBeVisible();
+      await expect(page.locator('canvas')).toHaveCount(0);
+      await expect(buttonOf(page, 'Play')).toHaveCount(0);
+      await expect(buttonOf(page, 'Pause')).toHaveCount(0);
+      await linkOf(page, 'Home').click();
+      await expectHome(page);
+      expect(hashOf(page)).toBe('#/');
     });
-    await page.goto('/#/lesson/1');
-    await expect(
-      page.getByText('Shifu needs WebGL to draw the figure, and this browser could not start it.', {
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(page.locator('canvas')).toHaveCount(0);
-    await expect(buttonOf(page, 'Play')).toHaveCount(0);
-    await linkOf(page, 'Home').click();
-    await expectHome(page);
-    expect(hashOf(page)).toBe('#/');
-  });
+  }
 });
 
 const PHONE = { width: 390, height: 844 };
@@ -219,6 +301,19 @@ const lessonControls = (page: Page): Locator[] => [
   buttonOf(page, 'Play'),
   buttonOf(page, 'Restart'),
   buttonOf(page, 'More'),
+];
+const lessonPageControls = (page: Page): Locator[] => [
+  linkOf(page, 'Home'),
+  buttonOf(page, 'Pause'),
+  buttonOf(page, 'Back'),
+  buttonOf(page, 'Next'),
+  buttonOf(page, 'Exit'),
+  rotationOf(page),
+  buttonOf(page, 'Follow me'),
+  buttonOf(page, 'Front'),
+  buttonOf(page, 'Side'),
+  buttonOf(page, 'Rear'),
+  buttonOf(page, 'Mirror'),
 ];
 const drawerControls = (page: Page): Locator[] => [
   speedOf(page),
@@ -296,6 +391,18 @@ test.describe('layout', () => {
       await openDrawer(page);
       await expectLessonWithDrawer(page);
       await closeDrawer(page);
+      await expectNoScroll(page, true);
+    });
+
+    test(`SHELL-4.1: lesson 1 fits ${size}`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await removeSpeech(page);
+      await installClock(page);
+      await page.goto('/#/lesson/1');
+      await expectLesson(page);
+      await page.clock.fastForward(250);
+      await expectNoScroll(page, true);
+      await expectReachable(lessonPageControls(page));
       await expectNoScroll(page, true);
     });
 

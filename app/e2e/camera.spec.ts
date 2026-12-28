@@ -54,7 +54,7 @@ test.describe('camera', () => {
     page,
   }) => {
     await openApp(page);
-    await pauseAt(page, 0);
+    await pauseAt(page, 6);
     const widths = new Map<number, number>();
     let first: Bounds | null = null;
     for (const azimuth of [0, 45, 90, 135, 180, 225, 270, 315, 359]) {
@@ -189,7 +189,7 @@ test.describe('camera', () => {
     page,
   }) => {
     await openApp(page);
-    await pauseAt(page, 0);
+    await pauseAt(page, 6);
     const width: Record<string, number> = {};
     for (const name of ['Front', 'Side', 'Rear']) {
       await preset(page, name);
@@ -204,7 +204,7 @@ test.describe('camera', () => {
     tag: '@real-time',
   }, async ({ page }) => {
     await openApp(page);
-    // Half speed: the actions take most of the 12 s of the movement on a slow machine.
+    // Half speed: the actions take most of the 16 s of the movement on a slow machine.
     await setSpeed(page, '0.5');
     await clickBar(page, 'Play');
     const height = await canvasClientHeight(page);
@@ -249,7 +249,8 @@ test.describe('camera', () => {
       () => preset(page, 'Side'),
       () => preset(page, 'Rear'),
       () => dragCanvas(page, height / 8, 0, { startDx: 0, steps: 20 }),
-      () => preset(page, 'Front'),
+      // Not Front: Rear turned the mirroring off, and Front leaves it off.
+      () => preset(page, 'Follow me'),
     ];
     for (const action of actions) {
       await action();

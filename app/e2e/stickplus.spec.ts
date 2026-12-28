@@ -36,7 +36,7 @@ for (const theme of THEMES) {
       page,
     }) => {
       await page.emulateMedia({ colorScheme: theme });
-      await page.goto('/#/lesson/1');
+      await page.goto('/#/movement/1');
       const canvas = page.getByRole('img', { name: CANVAS_LABEL, exact: true });
       await expect(canvas).toHaveCount(1);
       await expect(canvas).toBeVisible();

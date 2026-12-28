@@ -91,7 +91,7 @@ test.describe('drawer', () => {
     await expect(speedOf(page)).toHaveValue('1');
     await expect(timelineOf(page)).toHaveValue('0');
     await expect(rotationOf(page)).toHaveValue('0');
-    await expect(outputOf(page)).toHaveText('0.0 / 12.0 s');
+    await expect(outputOf(page)).toHaveText('0.0 / 16.0 s');
     for (const control of [...drawerControls(page), outputOf(page)]) {
       await expect(control).toBeVisible();
       await expect(control).toBeInViewport({ ratio: 1 });
@@ -209,7 +209,7 @@ test.describe('drawer', () => {
     await openApp(page);
     await page.keyboard.press('Escape');
     await expectOpen(page, false);
-    expect(new URL(page.url()).hash).toBe('#/lesson/1');
+    expect(new URL(page.url()).hash).toBe('#/movement/1');
   });
 });
 
@@ -363,12 +363,12 @@ test.describe('fade', () => {
 
   test('SHELL-6.1: the end of the movement brings the bar back', async ({ page }) => {
     await openOnClock(page);
-    await scrub(page, 11.5);
+    await scrub(page, 15.5);
     await closeDrawer(page);
     await playUntilFaded(page);
-    for (let i = 0; i < 5 && (await readTime(page)) < 12; i++) await advance(page, 250);
+    for (let i = 0; i < 5 && (await readTime(page)) < 16; i++) await advance(page, 250);
     await expect(buttonOf(page, 'Play')).toBeVisible();
-    await expect(outputOf(page)).toHaveAttribute('data-time', '12.00');
+    await expect(outputOf(page)).toHaveAttribute('data-time', '16.00');
     await expectFaded(page, false);
   });
 
@@ -692,6 +692,12 @@ for (const theme of THEMES) {
     }) => {
       skipWhereTabPassesLinks(browserName);
       await page.emulateMedia({ colorScheme: theme });
+      // Without speech, so that the machine's voices add no control to the lesson.
+      await page.addInitScript(() => {
+        for (const name of ['speechSynthesis', 'SpeechSynthesisUtterance']) {
+          Object.defineProperty(window, name, { configurable: true, value: undefined });
+        }
+      });
       await page.goto('/#/');
       await expect(linkOf(page, 'Start lesson 1')).toBeVisible();
       await press(page, 'Tab');
@@ -699,6 +705,23 @@ for (const theme of THEMES) {
       await press(page, 'Enter');
       await expect(canvasOf(page)).toBeVisible();
       expect(new URL(page.url()).hash).toBe('#/lesson/1');
+      for (const control of [
+        linkOf(page, 'Home'),
+        buttonOf(page, 'Pause'),
+        buttonOf(page, 'Back'),
+        buttonOf(page, 'Next'),
+        buttonOf(page, 'Exit'),
+      ]) {
+        await press(page, 'Tab');
+        await expectRing(control, theme);
+      }
+    });
+
+    test('SHELL-8.1: Tab goes through the bar of the movement', async ({ page, browserName }) => {
+      skipWhereTabPassesLinks(browserName);
+      await page.emulateMedia({ colorScheme: theme });
+      await page.goto('/#/movement/1');
+      await expect(canvasOf(page)).toBeVisible();
       for (const control of [
         linkOf(page, 'Home'),
         buttonOf(page, 'Play'),

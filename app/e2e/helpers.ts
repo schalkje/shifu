@@ -1,11 +1,11 @@
 /**
- * Helpers for the e2e tests: the page contract, the Lesson screen's bar and
+ * Helpers for the e2e tests: the page contract, the Movement screen's bar and
  * drawer, the controlled clock, and the measures on screenshots. After "The
  * screens" and "Shared conventions" in
  * `docs/changes/17-app-shell/test-design.md`, and the measures of
  * `docs/changes/5-stick-plus-figure/test-design.md`.
  *
- * `openApp` opens the Lesson screen at `/#/lesson/1` in a theme, dark unless
+ * `openApp` opens the Movement screen at `/#/movement/1` in a theme, dark unless
  * told otherwise. The sample session at `/#/session` has its own helpers in
  * `lesson.spec.ts`.
  *
@@ -661,7 +661,7 @@ export async function waitForFigure(
 }
 
 /**
- * Loads the Lesson screen in a theme and waits for its first frame. It needs the
+ * Loads the Movement screen in a theme and waits for its first frame. It needs the
  * real clock: on a paused `page.clock` no frame is drawn (`openOnClock`).
  */
 export async function openApp(
@@ -669,16 +669,16 @@ export async function openApp(
   theme: ThemeName = 'dark',
 ): Promise<{ png: Buffer; counts: ClassCounts }> {
   await page.emulateMedia({ colorScheme: theme });
-  await page.goto('/#/lesson/1');
+  await page.goto('/#/movement/1');
   await expect(canvasOf(page)).toBeVisible();
   return waitForFigure(page, theme);
 }
 
-/** Loads the Lesson screen in a theme on the controlled clock and draws its first frames. */
+/** Loads the Movement screen in a theme on the controlled clock and draws its first frames. */
 export async function openOnClock(page: Page, theme: ThemeName = 'dark'): Promise<void> {
   await installClock(page);
   await page.emulateMedia({ colorScheme: theme });
-  await page.goto('/#/lesson/1');
+  await page.goto('/#/movement/1');
   await expect(canvasOf(page)).toBeVisible();
   await advance(page, 100);
   await advance(page, 100);

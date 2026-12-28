@@ -6,7 +6,7 @@
  *
  * Every case runs on Playwright's controlled clock, which also fixes the day:
  * paused before the page loads, so the movement plays only as far as a test
- * steps it, one frame of 250 ms at a time. After `Play` on the lesson the first
+ * steps it, one frame of 250 ms at a time. After `Play` on the movement the first
  * frame counts 0 ms, so `k` steps count `(k - 1) * 250` ms.
  *
  * With `SHIFU_EVIDENCE=1` the last tests save pictures of Home to the change
@@ -64,6 +64,7 @@ const NAMES = [
   'Closing form',
 ];
 const LESSON_1 = '1. Commencing form';
+const STUDY = 'Study the movement';
 
 const SIZES = [
   { width: 390, height: 844 },
@@ -142,7 +143,7 @@ async function openHome(page: Page): Promise<void> {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shifu');
 }
 
-/** Waits for the Lesson screen and draws its first frames. */
+/** Waits for the Movement screen and draws its first frames. */
 async function drawLesson(page: Page): Promise<void> {
   await expect(canvasOf(page)).toBeVisible();
   await advance(page, 100);
@@ -150,7 +151,7 @@ async function drawLesson(page: Page): Promise<void> {
 }
 
 async function openLesson(page: Page): Promise<void> {
-  await page.goto('/#/lesson/1');
+  await page.goto('/#/movement/1');
   await drawLesson(page);
 }
 
@@ -267,12 +268,12 @@ test.describe('practice time', () => {
 
   test('PROGRESS-1.1: waiting at the end of the movement does not count', async ({ page }) => {
     await openLesson(page);
-    await playLesson(page, 50);
-    await expect(outputOf(page)).toHaveAttribute('data-time', '12.00');
+    await playLesson(page, 66);
+    await expect(outputOf(page)).toHaveAttribute('data-time', '16.00');
     await expect(buttonOf(page, 'Play')).toBeVisible();
-    await expect.poll(async () => (await stored(page))?.secondsByDay).toEqual({ [M]: 12 });
+    await expect.poll(async () => (await stored(page))?.secondsByDay).toEqual({ [M]: 16 });
     await step(page, 40);
-    await expect.poll(async () => (await stored(page))?.secondsByDay).toEqual({ [M]: 12 });
+    await expect.poll(async () => (await stored(page))?.secondsByDay).toEqual({ [M]: 16 });
   });
 
   test('PROGRESS-1.1: a paused session does not count, and the part of a second is kept', async ({
@@ -378,8 +379,8 @@ test.describe('completed lessons', () => {
 
   test('PROGRESS-2.2: a lesson played to its end completes nothing', async ({ page }) => {
     await openLesson(page);
-    await playLesson(page, 50);
-    await expect(outputOf(page)).toHaveAttribute('data-time', '12.00');
+    await playLesson(page, 66);
+    await expect(outputOf(page)).toHaveAttribute('data-time', '16.00');
     await expectNothingCompleted(page);
   });
 });
@@ -490,7 +491,7 @@ test.describe('storage', () => {
     await expectNoProgress(page);
     expect(await storedText(page)).toBe('not json');
 
-    await linkOf(page, 'Start lesson 1').click();
+    await page.goto('/#/movement/1');
     await drawLesson(page);
     await playLesson(page, 6);
     await goHome(page);
@@ -546,7 +547,7 @@ test.describe('the path', () => {
         clientWidth: document.documentElement.clientWidth,
       }));
       expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
-      await expect(page.getByRole('link')).toHaveCount(2);
+      await expect(page.getByRole('link')).toHaveCount(3);
       for (const link of await page.getByRole('link').all()) await expectReachable(link);
       const last = textOf(page, '24. Closing form');
       await last.scrollIntoViewIfNeeded();
@@ -685,9 +686,13 @@ test.describe('progress', () => {
     expect(await storedText(page)).toBe(zero);
   });
 
-  test('SHELL-9.3: an open Home follows the progress of another tab', async ({ page, context }) => {
+  test('SHELL-9.3, SHELL-9.4: an open Home follows the progress of another tab', async ({
+    page,
+    context,
+  }) => {
     await openHome(page);
     await expectNoProgress(page);
+    await expect(linkOf(page, STUDY)).toHaveCount(0);
     await page.evaluate(() => {
       (window as unknown as { __mark: number }).__mark = 1;
     });
@@ -701,7 +706,71 @@ test.describe('progress', () => {
     await expect(textOf(page, '1 day in a row')).toBeVisible();
     await expectLesson1Completed(page);
     await expect(linkOf(page, 'Practise lesson 1 again')).toBeVisible();
+    await expect(linkOf(page, STUDY)).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// SHELL-9.4: study the movement
+// ---------------------------------------------------------------------------
+
+/** Loads lesson 1, which plays at once, and draws its first frame. */
+async function openLesson1(page: Page): Promise<void> {
+  await page.goto('/#/lesson/1');
+  await expect(sessionOf(page)).toHaveAttribute('data-state', 'playing');
+  await expect(canvasOf(page)).toBeVisible();
+  await step(page);
+}
+
+test.describe('study the movement', () => {
+  test('SHELL-9.4: no link before lesson 1 is completed, also after a part of it', async ({
+    page,
+  }) => {
+    await openHome(page);
+    await expect(linkOf(page, STUDY)).toHaveCount(0);
+    await openLesson1(page);
+    await pressNext(page, 3);
+    await goHome(page);
+    await expect(linkOf(page, STUDY)).toHaveCount(0);
+  });
+
+  test('SHELL-9.4: completing lesson 1 gives a link to its movement', async ({ page }) => {
+    await openLesson1(page);
+    await pressNext(page, 17);
+    await expect(sessionOf(page)).toHaveAttribute('data-state', 'completed');
+    await goHome(page);
+    const links = itemsOf(page).nth(0).getByRole('link');
+    await expect(links).toHaveCount(2);
+    await expect(links.nth(0)).toHaveAccessibleName(LESSON_1);
+    await expect(links.nth(1)).toHaveAccessibleName(STUDY);
+    await expect(links.nth(1)).toHaveAttribute('href', '#/movement/1');
+    await linkOf(page, STUDY).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wuji to Qi Shi');
+    await drawLesson(page);
+    await expect(buttonOf(page, 'Play')).toBeVisible();
+    await expect(outputOf(page)).toHaveAttribute('data-time', '0.00');
+  });
+
+  test('SHELL-9.4: a completed lesson 1 keeps one link, large enough, after a reload', async ({
+    page,
+  }) => {
+    await seed(page, P({ '1': M }, {}));
+    await openHome(page);
+    const expectLink = async () => {
+      await expect(linkOf(page, STUDY)).toHaveCount(1);
+      await expectReachable(linkOf(page, STUDY));
+    };
+    await expectLink();
+    await page.reload();
+    await expectLink();
+  });
+
+  test('SHELL-9.4: a completed lesson without a movement has no link', async ({ page }) => {
+    await seed(page, P({ '2': M }, {}));
+    await openHome(page);
+    await expect(itemsOf(page).nth(1).getByText('Completed', { exact: true })).toBeVisible();
+    await expect(linkOf(page, STUDY)).toHaveCount(0);
   });
 });
 
