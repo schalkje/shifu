@@ -212,7 +212,7 @@ segment and exit. Only the development server also plays the sample lesson, at
 - **THEN** lesson 1 plays to its end with no input
 - **AND** the figure follows the session and the caption shows the active cue
 
-**Verified by:** [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
+**Verified by:** [`lesson-1.spec.ts`](../../../app/e2e/lesson-1.spec.ts), [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
 
 #### Scenario LESSON-9.2: The buttons control the session
 
@@ -235,7 +235,7 @@ The app SHALL ship lesson 1, which teaches Wuji to Qi Shi to a beginner in about
 - **AND** it shows the step, the rise and the lowering of the arms twice each at speed 0.5
 - **AND** it then practises the whole movement 4 times, the last two with fewer cues
 
-**Verified by:** [`lesson-1.test.ts`](../../../app/src/lessons/lesson-1.test.ts)
+**Verified by:** [`lesson-1.test.ts`](../../../app/src/lessons/lesson-1.test.ts), [`fit.test.ts`](../../../app/src/voice/fit.test.ts)
 
 #### Scenario LESSON-10.2: The health note
 
