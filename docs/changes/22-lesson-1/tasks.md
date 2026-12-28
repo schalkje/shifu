@@ -129,7 +129,7 @@ Apply the lessons delta as it is now, and write the references of the new script
 - **Complexity:** low
 - **Owns:** `app/src/lessons/lesson-1.ts`, `app/src/lessons/shipped.ts`, `app/src/voice/recordings.json`, `app/public/voice/`
 - **Covers:** LESSON-12.1, LESSON-12.2, LESSON-12.3, LESSON-12.4, LESSON-12.5, VOICE-5.1, VOICE-5.2
-- **Status:** todo
+- **Status:** done
 
 Implement decisions 5, 10 and 11, and record the new cues with
 `npm --prefix app run voice:record`.

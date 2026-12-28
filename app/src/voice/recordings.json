@@ -17,6 +17,126 @@
     }
   ],
   "clips": {
+    "Welcome. This is how the form begins. Watch it once.": {
+      "file": "welcome-this-is-how-the-form-begins-watc-1592529b",
+      "seconds": {
+        "bf_emma": 3.216,
+        "af_heart": 3.36,
+        "am_michael": 3.72
+      }
+    },
+    "Keep your knees soft, and stop if anything hurts.": {
+      "file": "keep-your-knees-soft-and-stop-if-anythin-2aa3a04c",
+      "seconds": {
+        "bf_emma": 2.664,
+        "af_heart": 2.904,
+        "am_michael": 3.288
+      }
+    },
+    "If you have a health condition, ask your care team first.": {
+      "file": "if-you-have-a-health-condition-ask-your-c6fdefd9",
+      "seconds": {
+        "bf_emma": 3.192,
+        "af_heart": 3.192,
+        "am_michael": 3.48
+      }
+    },
+    "Now move with the figure. Shift your weight to the right, and step out with the left foot.": {
+      "file": "now-move-with-the-figure-shift-your-weig-358039f4",
+      "seconds": {
+        "bf_emma": 4.608,
+        "af_heart": 4.872,
+        "am_michael": 5.16
+      }
+    },
+    "Breathe in, and let your arms float up to shoulder height.": {
+      "file": "breathe-in-and-let-your-arms-float-up-to-49da9b30",
+      "seconds": {
+        "bf_emma": 3.144,
+        "af_heart": 3.12,
+        "am_michael": 3.528
+      }
+    },
+    "Breathe out, let your arms sink, and softly bend your knees.": {
+      "file": "breathe-out-let-your-arms-sink-and-softl-228458a6",
+      "seconds": {
+        "bf_emma": 3.168,
+        "af_heart": 3.408,
+        "am_michael": 3.888
+      }
+    },
+    "Again. Weight on the right leg, and the left foot steps to shoulder width.": {
+      "file": "again-weight-on-the-right-leg-and-the-le-f345d926",
+      "seconds": {
+        "bf_emma": 4.248,
+        "af_heart": 4.176,
+        "am_michael": 4.584
+      }
+    },
+    "Breathe in as your arms rise, with your shoulders relaxed.": {
+      "file": "breathe-in-as-your-arms-rise-with-your-s-babd7841",
+      "seconds": {
+        "bf_emma": 3.288,
+        "af_heart": 3.552,
+        "am_michael": 4.032
+      }
+    },
+    "Breathe out as your palms press down, with your back upright.": {
+      "file": "breathe-out-as-your-palms-press-down-wit-c3d3fb96",
+      "seconds": {
+        "bf_emma": 3.216,
+        "af_heart": 3.336,
+        "am_michael": 3.768
+      }
+    },
+    "A little faster. Step left.": {
+      "file": "a-little-faster-step-left-5cdbc0ca",
+      "seconds": {
+        "bf_emma": 2.064,
+        "af_heart": 1.896,
+        "am_michael": 1.992
+      }
+    },
+    "Breathe in, arms float up.": {
+      "file": "breathe-in-arms-float-up-5bbb776f",
+      "seconds": {
+        "bf_emma": 1.968,
+        "af_heart": 1.752,
+        "am_michael": 1.968
+      }
+    },
+    "Breathe out, and sink down.": {
+      "file": "breathe-out-and-sink-down-ef2055db",
+      "seconds": {
+        "bf_emma": 1.752,
+        "af_heart": 1.56,
+        "am_michael": 1.776
+      }
+    },
+    "Once more.": {
+      "file": "once-more-38a32858",
+      "seconds": {
+        "bf_emma": 1.056,
+        "af_heart": 0.888,
+        "am_michael": 0.96
+      }
+    },
+    "Breathe in.": {
+      "file": "breathe-in-9cdf19c8",
+      "seconds": {
+        "bf_emma": 1.032,
+        "af_heart": 0.864,
+        "am_michael": 0.96
+      }
+    },
+    "Breathe out. Well done.": {
+      "file": "breathe-out-well-done-35088dcc",
+      "seconds": {
+        "bf_emma": 1.536,
+        "af_heart": 1.416,
+        "am_michael": 1.536
+      }
+    },
     "Raise and lower the arms.": {
       "file": "raise-and-lower-the-arms-67773efe",
       "seconds": {
