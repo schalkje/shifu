@@ -46,7 +46,7 @@ names.
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/`
 - **Covers:** LESSON-1.3, LESSON-10.1, LESSON-11.1
-- **Status:** todo
+- **Status:** done
 
 The type and its validation, `getTurn` of the session, the pure computation of
 the progress, and the turn of the sample lesson (decisions 1, 2, 6 and 9).

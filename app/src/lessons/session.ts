@@ -1,7 +1,8 @@
 /**
  * The guided session: plays a lesson hands-free (LESSON-2 to 8; decisions 1
  * and 5 to 10 of `docs/changes/20-guided-session/design.md`, the rules in
- * "Session rules" of its `test-design.md`).
+ * "Session rules" of its `test-design.md`). The angle of the turns is decision 2
+ * of `docs/changes/59-lesson-screen/design.md`.
  *
  * A lesson is laid out as a list of rounds, one per repetition of a segment,
  * each with the blend that leads into it, if any. The session is at one
@@ -33,6 +34,7 @@ import type {
   SessionEvent,
   SessionSnapshot,
   SessionState,
+  Turn,
 } from './types';
 import { validateLesson } from './validate';
 
@@ -62,21 +64,27 @@ interface Timing {
   /** Seconds of real time. */
   readonly duration: number;
   readonly repeat: number;
-  /** Seconds from the start of a repetition to the start of `cue`. */
-  cueStart(cue: Cue): number;
+  /** Empty while the figure stands still. */
+  readonly turns: readonly Turn[];
+  /** Seconds from the start of a repetition to `at`, a time as a cue's `at`. */
+  startOf(at: number): number;
 }
+
+const NO_TURNS: readonly Turn[] = Object.freeze([]);
 
 function timingOf(segment: LessonSegment, movementDuration: number): Timing {
   switch (segment.kind) {
     case 'explain':
     case 'hold': {
       const { time, duration } = segment;
-      return { from: time, to: time, speed: 0, duration, repeat: 1, cueStart: ({ at }) => at };
+      const startOf = (at: number) => at;
+      return { from: time, to: time, speed: 0, duration, repeat: 1, turns: NO_TURNS, startOf };
     }
     case 'demonstrate': {
-      const { from, to, speed, repeat } = segment;
+      const { from, to, speed, repeat, turns = NO_TURNS } = segment;
       const duration = (to - from) / speed;
-      return { from, to, speed, duration, repeat, cueStart: ({ at }) => (at - from) / speed };
+      const startOf = (at: number) => (at - from) / speed;
+      return { from, to, speed, duration, repeat, turns, startOf };
     }
     case 'practise':
       return {
@@ -85,7 +93,8 @@ function timingOf(segment: LessonSegment, movementDuration: number): Timing {
         speed: 1,
         duration: movementDuration,
         repeat: segment.repeat,
-        cueStart: ({ at }) => at,
+        turns: segment.turns ?? NO_TURNS,
+        startOf: (at) => at,
       };
   }
 }
@@ -270,7 +279,7 @@ export function createSession<J extends string>(
     const { cues, timing } = rounds[position.round];
     while (
       cuesStarted < cues.length &&
-      reached(position.elapsed, timing.cueStart(cues[cuesStarted]))
+      reached(position.elapsed, timing.startOf(cues[cuesStarted].at))
     ) {
       const { text, breath, speak } = cues[cuesStarted];
       cuesStarted += 1;
@@ -415,6 +424,19 @@ export function createSession<J extends string>(
     },
 
     getPose,
+
+    // Asked on every frame, so it reads the position and evaluates no pose.
+    getTurn() {
+      if (state === 'ready' || state === 'completed' || position.blend !== null) {
+        return 0;
+      }
+      const { turns, startOf } = rounds[position.round].timing;
+      const { elapsed } = position;
+      const turn = turns.find(
+        ({ from, to }) => reached(elapsed, startOf(from)) && !reached(elapsed, startOf(to)),
+      );
+      return turn?.angle ?? 0;
+    },
 
     getSnapshot() {
       return snapshot;
