@@ -87,7 +87,7 @@ Implement the unit cases of the test design, and the trial break.
 - **Complexity:** medium
 - **Owns:** `app/e2e/`, `app/playwright.config.ts`, `docs/changes/58-recorded-voice/evidence/`
 - **Covers:** VOICE-1.1, VOICE-2.1, VOICE-2.2, VOICE-2.3, VOICE-3.1, VOICE-3.2, VOICE-4.1
-- **Status:** todo
+- **Status:** done
 
 Move the voice's end-to-end tests from the fake synthesiser to a fake audio
 element, run them in Chromium and WebKit, and play one real recording in both.
