@@ -24,8 +24,9 @@ parts are in the designs of
 [change 19](../changes/19-stepping/design.md),
 [change 20](../changes/20-guided-session/design.md),
 [change 21](../changes/21-voice-cues/design.md),
-[change 23](../changes/23-home-progress/design.md) and
-[change 58](../changes/58-recorded-voice/design.md). The code in
+[change 23](../changes/23-home-progress/design.md),
+[change 58](../changes/58-recorded-voice/design.md) and
+[change 59](../changes/59-lesson-screen/design.md). The code in
 [`app/src/`](../../app/src/) has eight layers, lowest first:
 
 - [`math/`](../../app/src/math/): vectors and quaternions;
@@ -41,7 +42,9 @@ parts are in the designs of
 - [`lessons/`](../../app/src/lessons/): the lesson format, its validator, the
   session that plays a lesson, a sample lesson
   ([ADR 0011](../adr/0011-lessons-as-data.md)), the list of the lessons that
-  ship (`shipped.ts`) and the lesson path of Yang 24 as data (`path.ts`);
+  ship (`shipped.ts`) and the lesson path of Yang 24 as data (`path.ts`). A
+  segment's turns are data, and the session gives the camera angle they ask for
+  at a moment; the session knows no camera;
 - [`progress/`](../../app/src/progress/): what the user has practised. It holds
   pure rules, a store and the recorder that the playing screens feed.
   `app-progress.ts` makes the app's one store, and is the only file of the layer
@@ -56,7 +59,8 @@ parts are in the designs of
   [`ui/`](../../app/src/ui/) holds the React screens and controls, and
   [`styles/`](../../app/src/styles/) the colours and element styles.
   [`main.tsx`](../../app/src/main.tsx) loads the stylesheets and mounts
-  [`App`](../../app/src/ui/App.tsx).
+  [`App`](../../app/src/ui/App.tsx). The lesson page turns the camera towards
+  the angle the session gives; the lessons and render layers do not move it.
 
 Each layer imports only lower layers. `math`, `skeleton`, `animation`,
 `movements` and `lessons` import neither React, Three.js nor the DOM

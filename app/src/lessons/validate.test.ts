@@ -1,10 +1,12 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { TEST_WAVE } from '../movements/test-wave';
+import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { StickPlusJointName } from '../skeleton/types';
 import { deepFreeze } from '../testing/helpers';
 import { SAMPLE_LESSON } from './sample-lesson';
-import type { Cue, Lesson, LessonSegment } from './types';
+import { createSession } from './session';
+import type { Cue, Lesson, LessonSegment, Turn } from './types';
 import { validateLesson } from './validate';
 
 type StickLesson = Lesson<StickPlusJointName>;
@@ -200,5 +202,110 @@ describe('an invalid lesson', () => {
       'segments[1].speed',
       'segments[2].duration',
     ]);
+  });
+});
+
+const turn = (from: number, to: number, angle: number): Turn => ({ from, to, angle });
+
+/** `SAMPLE_LESSON` with these turns in segment `index`. */
+const withTurns = (index: 1 | 3, ...turns: Turn[]): StickLesson =>
+  sampleWith(segment(index, { turns }));
+
+/** The empty turn, the lesson of LESSON-1.3 that a session is also asked to be made from. */
+const EMPTY_TURN = withTurns(1, turn(3, 3, 30));
+const EMPTY_TURN_PROBLEM = 'segments[1].turns[0].to: must be after from (3 s), got 3';
+
+describe('turns', () => {
+  it('LESSON-1.3: turns within their segment, in order, have no problem', () => {
+    const lessons: [string, StickLesson][] = [
+      ['the sample lesson', deepFreeze(SAMPLE_LESSON)],
+      ['segment 1 without turns', sampleWith(segment(1, { turns: undefined }))],
+      ['segment 1 with no turn', withTurns(1)],
+      ['the whole range', withTurns(1, turn(2, 6, 90))],
+      ['two turns that touch', withTurns(1, turn(2, 4, -180), turn(4, 6, 180))],
+      ['the whole movement', withTurns(3, turn(0, 12, 0.5))],
+    ];
+    for (const [label, lesson] of lessons) {
+      expect(validateLesson(lesson), label).toEqual([]);
+    }
+  });
+
+  it.each([
+    [
+      'a turn that starts before the range',
+      withTurns(1, turn(1.9, 3, 30)),
+      'segments[1].turns[0].from: must be at least 2 and before 6 s, got 1.9',
+    ],
+    [
+      'a turn that starts before the movement',
+      withTurns(3, turn(-1, 2, 30)),
+      'segments[3].turns[0].from: must be at least 0 and before 12 s, got -1',
+    ],
+    [
+      'a turn that ends after the range',
+      withTurns(1, turn(3, 6.5, 30)),
+      'segments[1].turns[0].to: must be at most 6 s, got 6.5',
+    ],
+    [
+      'a turn that ends after the movement',
+      withTurns(3, turn(10, 12.5, 30)),
+      'segments[3].turns[0].to: must be at most 12 s, got 12.5',
+    ],
+    ['an empty turn', EMPTY_TURN, EMPTY_TURN_PROBLEM],
+    [
+      'a turn that ends before it starts',
+      withTurns(1, turn(4, 3, 30)),
+      'segments[1].turns[0].to: must be after from (4 s), got 3',
+    ],
+    [
+      'turns that overlap',
+      withTurns(1, turn(2, 4, 30), turn(3.9, 5, 30)),
+      'segments[1].turns[1].from: must not be before the turn before it ends (4 s), got 3.9',
+    ],
+    [
+      'turns out of order',
+      withTurns(1, turn(4, 5, 30), turn(2, 3, 30)),
+      'segments[1].turns[1].from: must not be before the turn before it ends (5 s), got 2',
+    ],
+    ...[0, 180.5, -181, Number.NaN, Number.POSITIVE_INFINITY].map(
+      (angle) =>
+        [
+          `an angle of ${angle}`,
+          withTurns(1, turn(3, 4, angle)),
+          `segments[1].turns[0].angle: must be finite, not 0 and within -180 to 180 degrees, got ${angle}`,
+        ] as const,
+    ),
+    [
+      'a start that is not a number',
+      withTurns(1, turn(Number.NaN, 4, 30)),
+      'segments[1].turns[0].from: must be finite, got NaN',
+    ],
+    [
+      'an end that is not finite',
+      withTurns(1, turn(3, Number.POSITIVE_INFINITY, 30)),
+      'segments[1].turns[0].to: must be finite, got Infinity',
+    ],
+  ] as const)('LESSON-1.3: %s gives one message', (_label, lesson, message) => {
+    expect(validateLesson(lesson)).toEqual([message]);
+  });
+
+  it('LESSON-1.3: the messages of the turns come after those of the cues', () => {
+    const lesson = sampleWith(cueAt(1, 0, 1.9), segment(1, { turns: [turn(1, 3, 0)] }));
+    expect(validateLesson(lesson).map((p) => p.slice(0, p.indexOf(':')))).toEqual([
+      'segments[1].cues[0].at',
+      'segments[1].turns[0].from',
+      'segments[1].turns[0].angle',
+    ]);
+  });
+
+  it('LESSON-1.3: no session can be created from a lesson with a wrong turn', () => {
+    let thrown: unknown;
+    try {
+      createSession(EMPTY_TURN, STICK_PLUS_SKELETON);
+    } catch (error) {
+      thrown = error;
+    }
+    expect(thrown).toBeInstanceOf(RangeError);
+    expect((thrown as RangeError).message).toContain(EMPTY_TURN_PROBLEM);
   });
 });

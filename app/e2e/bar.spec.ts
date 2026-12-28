@@ -6,7 +6,7 @@
  * `advance`, so the 3 s are exact. The CSS transitions run in real time.
  */
 
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from './fixtures';
 import {
   advance,
   barOf,

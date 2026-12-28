@@ -4,18 +4,23 @@
  * of its `test-design.md`).
  *
  * It returns every problem, not only the first. A message is
- * `<path>: <reason>`, the path being `segments`, `segments[i].<field>` or
- * `segments[i].cues[j].at`, with at most one message per path. They come in
- * the order of the segments, then of the fields in `types.ts`, then of the
- * cues. A check that needs another field is made only when that field is
- * valid. `id`, `title`, cue texts and the movement itself are not checked.
+ * `<path>: <reason>`, the path being `segments`, `segments[i].<field>`,
+ * `segments[i].cues[j].at` or `segments[i].turns[k].<field>`, with at most one
+ * message per path. They come in the order of the segments, then of the fields
+ * in `types.ts`, then of the cues, then of the turns ("Validator messages" in
+ * `docs/changes/59-lesson-screen/test-design.md`). A check that needs another
+ * field is made only when that field is valid. `id`, `title`, cue texts and the
+ * movement itself are not checked.
  */
 
 import { PLAYBACK_SPEEDS } from '../animation/types';
-import type { Cue, Lesson, LessonSegment } from './types';
+import type { Cue, Lesson, LessonSegment, Turn } from './types';
 
-/** The times a cue of a segment may start at, seconds: `[start, end)`. */
-interface CueRange {
+/**
+ * The times of a segment, seconds: a cue or a turn starts within
+ * `[start, end)`, and a turn ends at `end` at the latest.
+ */
+interface SegmentRange {
   readonly start: number;
   readonly end: number;
 }
@@ -35,15 +40,15 @@ function checkRepeat(repeat: number, path: string, report: Report): void {
 }
 
 /**
- * Checks the segment's own fields and returns the range its cues must lie in,
- * or `null` when a field the range depends on is invalid.
+ * Checks the segment's own fields and returns the range its cues and turns must
+ * lie in, or `null` when a field the range depends on is invalid.
  */
 function checkFields(
   segment: LessonSegment,
   movementDuration: number,
   path: string,
   report: Report,
-): CueRange | null {
+): SegmentRange | null {
   const outsideMovement = (time: number) =>
     `must be a time within 0 to ${movementDuration} s, got ${time}`;
 
@@ -91,7 +96,7 @@ function checkFields(
  */
 function checkCues(
   cues: readonly Cue[],
-  range: CueRange | null,
+  range: SegmentRange | null,
   path: string,
   report: Report,
 ): void {
@@ -113,6 +118,61 @@ function checkCues(
   });
 }
 
+/**
+ * Checks each turn: `from` within `range` if that is known and not before the
+ * turn before it ends, if that one had no problem with its times; `to` within
+ * `range` and after `from`; and the `angle`.
+ */
+function checkTurns(
+  turns: readonly Turn[],
+  range: SegmentRange | null,
+  path: string,
+  report: Report,
+): void {
+  let previousTo: number | null = null;
+  turns.forEach(({ from, to, angle }, k) => {
+    const turnPath = `${path}.turns[${k}]`;
+    let fromInRange = false;
+    let timesValid = false;
+    if (!Number.isFinite(from)) {
+      report(`${turnPath}.from`, `must be finite, got ${from}`);
+    } else if (range !== null && (from < range.start || from >= range.end)) {
+      report(
+        `${turnPath}.from`,
+        `must be at least ${range.start} and before ${range.end} s, got ${from}`,
+      );
+    } else {
+      fromInRange = true;
+      if (previousTo !== null && from < previousTo) {
+        report(
+          `${turnPath}.from`,
+          `must not be before the turn before it ends (${previousTo} s), got ${from}`,
+        );
+      } else {
+        timesValid = true;
+      }
+    }
+    if (!Number.isFinite(to)) {
+      report(`${turnPath}.to`, `must be finite, got ${to}`);
+      timesValid = false;
+    } else if (range !== null && to > range.end) {
+      report(`${turnPath}.to`, `must be at most ${range.end} s, got ${to}`);
+      timesValid = false;
+    } else if (fromInRange && to <= from) {
+      report(`${turnPath}.to`, `must be after from (${from} s), got ${to}`);
+      timesValid = false;
+    }
+    // Written so that `NaN` fails too.
+    if (!(angle !== 0 && Math.abs(angle) <= 180)) {
+      report(
+        `${turnPath}.angle`,
+        `must be finite, not 0 and within -180 to 180 degrees, got ${angle}`,
+      );
+    }
+    previousTo = timesValid ? to : null;
+  });
+}
+
 /** Every problem of `lesson`, one message each; an empty list means it is valid. */
 export function validateLesson<J extends string>(lesson: Lesson<J>): readonly string[] {
   const problems: string[] = [];
@@ -127,6 +187,9 @@ export function validateLesson<J extends string>(lesson: Lesson<J>): readonly st
     const path = `segments[${i}]`;
     const range = checkFields(segment, lesson.movement.duration, path, report);
     checkCues(segment.cues, range, path, report);
+    if (segment.kind === 'demonstrate' || segment.kind === 'practise') {
+      checkTurns(segment.turns ?? [], range, path, report);
+    }
   });
   return problems;
 }

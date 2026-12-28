@@ -7,7 +7,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { WUJI_QISHI_PHASES } from '../src/movements/wuji-qishi';
 import {
   CANVAS_LABEL,

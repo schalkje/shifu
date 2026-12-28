@@ -6,6 +6,9 @@
  * movement it practises (PROGRESS-1 and 2). A voice speaks its cues while the
  * screen is open (decision 8 of `docs/changes/21-voice-cues/design.md`), by
  * playing recordings (`docs/changes/58-recorded-voice/design.md`).
+ *
+ * It also turns the camera towards the angle the lesson asks for, until the user
+ * moves the camera (LESSON-11; `camera-turn.ts`).
  */
 
 import { useLayoutEffect, useState } from 'react';
@@ -17,24 +20,46 @@ import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import { spokenTexts } from '../voice/recorded';
 import type { Voice, VoiceSession } from '../voice/types';
 import { createBrowserVoice } from '../voice/voice';
+import type { CameraControlsProps } from './CameraControls';
+import { type CameraTurn, createCameraTurn } from './camera-turn';
 import { type FigureSource, FigureStage, useFigure } from './FigureStage';
 import { LessonControls } from './LessonControls';
 
 function createSessionPlayer() {
   const session = createSession(SAMPLE_LESSON, STICK_PLUS_SKELETON);
+  const turn = createCameraTurn();
   const source: FigureSource = {
-    step(dtMs) {
+    step(dtMs, view) {
       // Before the clock advances, so that the last frame counts too.
       if (session.getSnapshot().state === 'playing') {
         recorder.played(dtMs);
       }
       session.advance(dtMs);
+      const azimuth = turn.step({
+        dtMs,
+        asked: session.getTurn(),
+        azimuth: view.getAzimuth(),
+        // Asked anew on each frame: in WebKit a list that is kept is a frame late.
+        reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+        playing: session.getSnapshot().state === 'playing',
+      });
+      if (azimuth !== null) {
+        view.setAzimuth(azimuth);
+      }
       return session.getPose();
     },
     start(view) {
       // The frames are the session's clock, so the loop runs while it plays.
       const stop = session.subscribe(() => {
-        const playing = session.getSnapshot().state === 'playing';
+        const { state } = session.getSnapshot();
+        const playing = state === 'playing';
+        if (state === 'ready') {
+          // Exit: to the front at once, as the figure goes to its start pose.
+          const azimuth = turn.exit(view.getAzimuth());
+          if (azimuth !== null) {
+            view.setAzimuth(azimuth);
+          }
+        }
         view.setAnimating(playing);
         view.requestFrame();
         if (!playing) {
@@ -56,7 +81,30 @@ function createSessionPlayer() {
       };
     },
   };
-  return { session, source };
+  return { session, source, turn };
+}
+
+/**
+ * The camera controls with the turning: a view the user chooses ends it, Follow
+ * me starts it again. They say so themselves, as Front at the front moves
+ * nothing. Mirror does not move the camera.
+ */
+function withTurning(camera: CameraControlsProps, turn: CameraTurn): CameraControlsProps {
+  return {
+    ...camera,
+    onRotate(deg) {
+      turn.stop();
+      camera.onRotate(deg);
+    },
+    onPreset(name) {
+      turn.stop();
+      camera.onPreset(name);
+    },
+    onFollowMe() {
+      camera.onFollowMe();
+      turn.follow();
+    },
+  };
 }
 
 /**
@@ -94,14 +142,16 @@ function useVoice(session: VoiceSession & Pick<Session, 'pause'>): Voice | null 
 }
 
 export function SessionScreen() {
-  const [{ session, source }] = useState(createSessionPlayer);
+  const [{ session, source, turn }] = useState(createSessionPlayer);
   const figure = useFigure(source);
   const voice = useVoice(session);
 
   return (
     <main className="session-screen" tabIndex={-1}>
       <FigureStage title={SAMPLE_LESSON.title} figure={figure} />
-      {!figure.failed && <LessonControls session={session} voice={voice} {...figure.camera} />}
+      {!figure.failed && (
+        <LessonControls session={session} voice={voice} {...withTurning(figure.camera, turn)} />
+      )}
     </main>
   );
 }

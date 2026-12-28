@@ -17,12 +17,14 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from './fixtures';
 import {
   buttonOf,
   canvasOf,
+  closeDrawer,
   installClock,
   linkOf,
+  openDrawer,
   rotationOf,
   type ThemeName,
   waitForFigure,
@@ -701,6 +703,7 @@ test.describe('choosing a voice', () => {
   test('VOICE-3.2 h: the chosen voice speaks the next cue and is remembered', async ({ page }) => {
     await openSession(page);
     await stepTo(page, 1);
+    await openDrawer(page);
     const options = voiceOf(page).getByRole('option');
     await expect(options).toHaveText(['Emma (UK)', 'Heart (US)', 'Michael (US)']);
     expect(
@@ -718,6 +721,7 @@ test.describe('choosing a voice', () => {
     expect(spoken[0]).toMatchObject({ text: C, voice: MICHAEL });
 
     await reopen(page);
+    await openDrawer(page);
     await selected(page).toHaveValue(MICHAEL);
     const again = spokenOf(await takeCalls(page));
     expect(again).toHaveLength(1);
@@ -729,6 +733,7 @@ test.describe('choosing a voice', () => {
     await waitForRead(page, TEXTS.length);
     await take(page);
 
+    await openDrawer(page);
     await voiceOf(page).selectOption(MICHAEL);
     await waitForRead(page, 2 * TEXTS.length);
     const more = (await fetchedOf(page)).slice(TEXTS.length);
@@ -744,6 +749,7 @@ test.describe('choosing a voice', () => {
       value: stored,
     });
     await openSession(page);
+    await openDrawer(page);
     await selected(page).toHaveValue(EMMA);
     const spoken = spokenOf(await takeCalls(page));
     expect(spoken).toHaveLength(1);
@@ -762,11 +768,16 @@ test.describe('choosing a voice', () => {
     );
   }
 
-  test('VOICE-3.2 j: Tab goes from Exit to Mute and Voice, before the camera', async ({ page }) => {
+  test('VOICE-3.2 j: Tab goes from Exit to Mute, More and Voice, before the camera', async ({
+    page,
+  }) => {
     await openSession(page);
     await buttonOf(page, 'Exit').focus();
     await page.keyboard.press('Tab');
     await expect(muteOf(page)).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(buttonOf(page, 'More')).toBeFocused();
+    await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
     await expect(voiceOf(page)).toBeFocused();
     expect(await isBeforeRotation(page, muteOf(page))).toBe(true);
@@ -780,6 +791,7 @@ test.describe('no speech', () => {
     await page.addInitScript(removeAudio);
     await load(page, 'dark');
     await expectCaptionsToSeven(page);
+    await openDrawer(page);
     await expectNoVoiceControls(page);
     expect(errors).toEqual([]);
   });
@@ -843,7 +855,9 @@ test.describe('evidence', () => {
       await openSession(page, { theme });
       await stepTo(page, 7);
       await expect(captionOf(page)).toHaveText(C);
+      await openDrawer(page);
       await expect(voiceOf(page)).toHaveValue(EMMA);
+      await closeDrawer(page);
       if (muted) await muteOf(page).click();
       await expect(muteOf(page)).toHaveAttribute('aria-pressed', String(muted));
       await waitForFigure(page, theme);

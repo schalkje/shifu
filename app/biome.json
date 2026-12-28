@@ -25,5 +25,24 @@
     "rules": {
       "preset": "recommended"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["e2e/**/*.spec.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@playwright/test": "Import from ./fixtures, which makes the pages silent."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }
