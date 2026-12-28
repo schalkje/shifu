@@ -367,6 +367,19 @@ button[aria-pressed="true"] {
   text-align: center;
 }
 
+/* Three lines on a phone held upright, and four on the narrowest. */
+@media (max-width: 34rem) {
+  .lesson .caption {
+    height: 5.5rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .lesson .caption {
+    height: 7.25rem;
+  }
+}
+
 .controls {
   display: flex;
   flex-wrap: wrap;

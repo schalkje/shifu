@@ -56,6 +56,13 @@ development server also plays the sample lesson, at `#/session`, for the tests.
 - **THEN** lesson 1 plays to its end with no input
 - **AND** the figure follows the session and the caption shows the active cue
 
+#### Scenario LESSON-9.4: The figure is large
+
+- **WHEN** the lesson page is shown at 390 × 844 CSS px with the panel closed
+- **THEN** the canvas takes at least 65 % of the viewport height
+- **AND** at 390 × 844, 844 × 390 and 1440 × 900 the page does not scroll, every control can be reached, and every touch target is at least 44 × 44 CSS px
+- **AND** at those sizes, 360 × 800 and 320 × 568 every caption of lesson 1 stays clear of the progress bar and the buttons
+
 ## REMOVED
 
 None.

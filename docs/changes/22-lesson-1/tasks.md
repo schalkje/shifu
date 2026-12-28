@@ -158,3 +158,16 @@ Write the unit cases of the new test design.
 
 Bring lesson 1's cases to the new script and the lesson page of #59, in Chromium
 and WebKit, and take the pictures of the lesson again.
+
+### T12: Room for the captions on a phone
+
+- **Stream:** A
+- **Depends on:** T11
+- **Kind:** implement
+- **Complexity:** low
+- **Owns:** `app/src/ui/screens.css`, `app/e2e/lesson-1.spec.ts`, `docs/specs/lessons/spec.md`, `docs/changes/22-lesson-1/`
+- **Covers:** LESSON-9.4
+- **Status:** done
+
+From the review: two captions of lesson 1 take three lines at 390 px wide and ran
+under the buttons. The caption gets the room of its longest cue, with a test.
