@@ -28,7 +28,7 @@ Part of the [change folder for #59](../../design.md). Changes the
 ### Requirement LESSON-10: Progress
 
 The lesson page SHALL show how far the lesson is: one part for each segment, as
-wide as the segment is long, with the number of the segment beside it.
+wide as the segment is long, with a label such as "Round 2 of 5" beside it.
 
 #### Scenario LESSON-10.1: The bar follows the lesson
 
@@ -39,7 +39,7 @@ wide as the segment is long, with the number of the segment beside it.
 #### Scenario LESSON-10.2: The bar is named
 
 - **WHEN** a screen reader reads the lesson page
-- **THEN** it finds one progress bar with a name, the percentage played and the number of the segment
+- **THEN** it finds one progress bar with a name, the percentage played and that label
 
 ### Requirement LESSON-11: Gentle turning
 

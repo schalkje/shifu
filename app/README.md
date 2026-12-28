@@ -78,8 +78,10 @@ next cue is then heard. The captions carry every word, also when a recording
 cannot be played. In a browser that cannot play audio there are no voice
 controls. Playing the lesson to the end
 completes lesson 1, whose movement it practises, until
-[#22](https://github.com/schalkje/shifu/issues/22) replaces it. The controls are
-below the canvas.
+[#22](https://github.com/schalkje/shifu/issues/22) replaces it. A progress bar
+shows how far the lesson is
+([LESSON-10](../docs/specs/lessons/spec.md#requirement-lesson-10-progress)).
+The row of controls is below the canvas.
 
 - **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
   Exit, **Play** starts it from the beginning. The lesson also pauses when you
@@ -90,16 +92,18 @@ below the canvas.
 - **Next** skips to the next segment.
 - **Exit** stops the lesson and returns to its start.
 - **Mute** silences the voice until you press it again.
-- **Voice** chooses the voice: Emma (UK), which is used until you choose,
-  Heart (US) or Michael (US).
-- The camera controls, as below.
+- **More** opens a panel over the lower part of the canvas, right above the
+  lesson's text and buttons. It holds the choice of voice: Emma (UK), which is
+  used until you choose, Heart (US) or Michael (US), and the camera controls, as
+  below. The lesson keeps playing while the panel is open. Pressing **More**
+  again or Escape closes it.
 
 The app remembers whether the voice is muted and which voice you chose, in
 `localStorage` under the key `shifu.voice`, only in this browser.
 
 ### The camera controls
 
-The Lesson screen's drawer and the session page have them.
+The Lesson screen's drawer and the session page's **More** panel have them.
 
 - **Follow me** is the default view: the camera faces the figure and the figure
   is mirrored, so you copy it as your mirror image.
@@ -108,6 +112,13 @@ The Lesson screen's drawer and the session page have them.
   same: the camera orbits horizontally only.
 - **Front**, **Side** and **Rear** put the camera at 0, 90 and 180 degrees.
   **Rear** also turns the mirroring off, so you follow the figure from behind.
+- On the session page the camera also turns by itself, towards the angle the
+  lesson asks for at each moment, and back to the front
+  ([LESSON-11](../docs/specs/lessons/spec.md#requirement-lesson-11-gentle-turning)).
+  Once you move the camera by a drag, Rotation, Front, Side or Rear, it stays
+  where you put it, until **Follow me** starts the turning again. **Mirror** does
+  not stop it. The camera does not turn by itself when your device asks for
+  reduced motion.
 
 The camera never changes the figure's pose. The rules are in
 [FIGURE-10](../docs/specs/figure-animation/spec.md#requirement-figure-10-camera)

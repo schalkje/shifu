@@ -33,7 +33,7 @@ the progress and the camera's turning, and which present cases change.
 - **Complexity:** low
 - **Owns:** `docs/specs/lessons/spec.md`, `docs/specs/app-shell/spec.md`, `docs/specs/README.md`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply the delta to the lessons spec and update the documents "Where it lands"
 names.
