@@ -1,6 +1,7 @@
 /**
- * The Lesson screen at `#/lesson/1` (decisions 2 and 6 to 9 of
- * `docs/changes/17-app-shell/design.md`): the movement player, with the figure,
+ * The Movement screen at `#/movement/1` (decisions 2 and 6 to 9 of
+ * `docs/changes/17-app-shell/design.md`, decision 7 of
+ * `docs/changes/22-lesson-1/design.md`): the movement player, with the figure,
  * the control bar and the drawer. Each opening starts afresh, paused at 0.
  * What it plays counts as practice (PROGRESS-1); it completes no lesson, since
  * it has no end.
@@ -47,7 +48,7 @@ function createPlayer() {
   return { playback, playbackStore: createPlaybackStore(playback), source };
 }
 
-export function LessonScreen() {
+export function MovementScreen() {
   const [{ playback, playbackStore, source }] = useState(createPlayer);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const figure = useFigure(source);
@@ -55,7 +56,7 @@ export function LessonScreen() {
   const playing = useSyncExternalStore(playbackStore.subscribe, () => playback.playing);
 
   return (
-    <main className="lesson-screen" tabIndex={-1}>
+    <main className="movement-screen" tabIndex={-1}>
       <FigureStage title={WUJI_QISHI.name} figure={figure} />
       {!figure.failed && (
         <>

@@ -42,4 +42,12 @@ describe('the lesson path', () => {
       ...Array<null>(23).fill(null),
     ]);
   });
+
+  it('SHELL-9.4 a: only lesson 1 has a movement player, and its lesson address stays', () => {
+    expect(LESSON_PATH.map((lesson) => lesson.movement)).toEqual([
+      '/movement/1',
+      ...Array<null>(23).fill(null),
+    ]);
+    expect(LESSON_PATH[0].address).toBe('/lesson/1');
+  });
 });

@@ -11,20 +11,21 @@ Part of the [Shifu specs](../README.md).
   [ADR 0012](../../adr/0012-hash-routes-with-react-router.md).
 
 The screens around the figure, their look in a light and a dark theme, and the
-Lesson screen's controls, which stay out of the way. They are used by a
+Movement screen's controls, which stay out of the way. They are used by a
 beginner 2-3 m from a phone or laptop.
 
 ## Requirements
 
 ### Requirement SHELL-1: Screens
 
-The app SHALL have a Home screen at `#/` and a Lesson screen at
-`#/lesson/<id>`. Lesson 1 is the only lesson with content.
+The app SHALL have a Home screen at `#/`, a lesson page at `#/lesson/<id>` and a
+Movement screen, the movement player, at `#/movement/<id>`. Lesson 1 is the only
+lesson with content.
 
 #### Scenario SHELL-1.1: Addresses
 
-- **WHEN** the user opens `#/` or `#/lesson/1`
-- **THEN** Home or the Lesson screen is shown
+- **WHEN** the user opens `#/`, `#/lesson/1` or `#/movement/1`
+- **THEN** Home, the lesson page or the Movement screen is shown
 - **AND** a reload keeps the screen, and the browser's back and forward buttons move between the screens visited
 
 **Verified by:** [`shell.spec.ts`](../../../app/e2e/shell.spec.ts)
@@ -39,8 +40,8 @@ The app SHALL have a Home screen at `#/` and a Lesson screen at
 #### Scenario SHELL-1.3: To the lesson and back
 
 - **WHEN** the user presses "Start lesson 1" on Home, or lesson 1 in the path
-- **THEN** `#/lesson/1` opens
-- **AND** a control on the Lesson screen leads back to Home
+- **THEN** `#/lesson/1` opens and lesson 1 plays
+- **AND** a control on the lesson page and on the Movement screen leads back to Home
 
 **Verified by:** [`shell.spec.ts`](../../../app/e2e/shell.spec.ts)
 
@@ -58,7 +59,7 @@ in a stylesheet, and SHALL use the one matching the system's setting.
 
 #### Scenario SHELL-2.2: The figure follows the theme
 
-- **WHEN** the theme changes while the Lesson screen is open and paused
+- **WHEN** the theme changes while the Movement screen is open and paused
 - **THEN** the background, ground grid, segments, joints, palms and face marker are redrawn in the new theme's colours
 
 **Verified by:** [`theme.spec.ts`](../../../app/e2e/theme.spec.ts), [`view.test.ts`](../../../app/src/render/view.test.ts)
@@ -81,7 +82,7 @@ The screens SHALL work equally on a phone, upright or sideways, and a laptop.
 
 #### Scenario SHELL-4.1: Three sizes
 
-- **WHEN** either screen is shown at 390 × 844, 844 × 390 or 1440 × 900 CSS px
+- **WHEN** any screen is shown at 390 × 844, 844 × 390 or 1440 × 900 CSS px
 - **THEN** it does not scroll horizontally and every control can be reached
 - **AND** every touch target is at least 44 × 44 CSS px
 
@@ -89,14 +90,14 @@ The screens SHALL work equally on a phone, upright or sideways, and a laptop.
 
 #### Scenario SHELL-4.2: The figure is large
 
-- **WHEN** the Lesson screen is shown at those sizes
+- **WHEN** the Movement screen is shown at those sizes
 - **THEN** the canvas takes at least 60 % of the viewport height, and at least 80 % at 844 × 390
 
 **Verified by:** [`shell.spec.ts`](../../../app/e2e/shell.spec.ts)
 
 ### Requirement SHELL-5: Control bar and drawer
 
-The Lesson screen SHALL have a bar with Play or Pause, Restart and "More".
+The Movement screen SHALL have a bar with Play or Pause, Restart and "More".
 "More" SHALL open a drawer with speed, timeline, rotation, the Follow me, Front,
 Side and Rear views and Mirror.
 
@@ -153,7 +154,7 @@ app SHALL make no request to another origin.
 
 #### Scenario SHELL-7.1: The font is the app's own
 
-- **WHEN** both screens are opened
+- **WHEN** every screen is opened
 - **THEN** the serif font is loaded from the app's own origin and headings and captions use it
 - **AND** no request goes to another origin
 
@@ -166,7 +167,7 @@ alone, with a visible focus ring.
 
 #### Scenario SHELL-8.1: Keyboard only
 
-- **WHEN** the user moves through both screens and the drawer with the keyboard, in either theme
+- **WHEN** the user moves through every screen and the drawer with the keyboard, in either theme
 - **THEN** every control can be reached and used, and the focused one shows a focus ring
 
 **Verified by:** [`bar.spec.ts`](../../../app/e2e/bar.spec.ts)
@@ -197,6 +198,14 @@ lessons of Yang 24.
 - **WHEN** the user has practised or completed a lesson
 - **THEN** Home shows the whole minutes practised, the streak when it is at least 1, and "Completed" at each completed lesson
 - **AND** before that it shows none of them
+
+**Verified by:** [`home.spec.ts`](../../../app/e2e/home.spec.ts)
+
+#### Scenario SHELL-9.4: Study the movement
+
+- **WHEN** a lesson is completed
+- **THEN** Home shows a "Study the movement" link at it, which opens its Movement screen
+- **AND** before that there is no such link
 
 **Verified by:** [`home.spec.ts`](../../../app/e2e/home.spec.ts)
 

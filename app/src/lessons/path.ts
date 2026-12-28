@@ -12,15 +12,17 @@ export interface PathLesson {
   readonly name: string;
   /** The route that opens the lesson; `null` while it has no content. */
   readonly address: string | null;
+  /** The route of the movement's player; `null` while it has none. */
+  readonly movement: string | null;
 }
 
 /** A lesson that has no content yet. */
 function soon(number: number, name: string): PathLesson {
-  return { number, name, address: null };
+  return { number, name, address: null, movement: null };
 }
 
 export const LESSON_PATH: readonly PathLesson[] = [
-  { number: 1, name: 'Commencing form', address: '/lesson/1' },
+  { number: 1, name: 'Commencing form', address: '/lesson/1', movement: '/movement/1' },
   soon(2, "Part the wild horse's mane"),
   soon(3, 'White crane spreads its wings'),
   soon(4, 'Brush knee and step forward'),

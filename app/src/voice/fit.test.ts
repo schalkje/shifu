@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { PlaybackSpeed } from '../animation/types';
 import { SHIPPED_LESSONS } from '../lessons/shipped';
 import type { Cue, Lesson, LessonSegment } from '../lessons/types';
-import { WUJI_QISHI } from '../movements/wuji-qishi';
+import { TEST_PLANTED } from '../movements/test-planted';
 import type { StickPlusJointName } from '../skeleton/types';
 import { cuesThatDoNotFit, longestRecording, type SecondsOf } from './fit';
 import recordings from './recordings.json';
@@ -34,7 +34,7 @@ const cue = (at: number, text: string, speak = true): Cue => ({
 const lesson = (...segments: LessonSegment[]): Lesson<StickPlusJointName> => ({
   id: 'fixture',
   title: 'Fixture',
-  movement: { ...WUJI_QISHI, duration: 12 },
+  movement: { ...TEST_PLANTED, duration: 12 },
   segments,
 });
 

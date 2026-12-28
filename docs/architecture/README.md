@@ -24,6 +24,7 @@ parts are in the designs of
 [change 19](../changes/19-stepping/design.md),
 [change 20](../changes/20-guided-session/design.md),
 [change 21](../changes/21-voice-cues/design.md),
+[change 22](../changes/22-lesson-1/design.md),
 [change 23](../changes/23-home-progress/design.md),
 [change 58](../changes/58-recorded-voice/design.md) and
 [change 59](../changes/59-lesson-screen/design.md). The code in
@@ -38,13 +39,15 @@ parts are in the designs of
   ([ADR 0013](../adr/0013-steps-as-foot-keys.md)), and the playback state
   machine;
 - [`movements/`](../../app/src/movements/): the movement data, Wuji to Qi Shi
-  (`test-wave.ts` and `test-steps.ts` are test fixtures);
-- [`lessons/`](../../app/src/lessons/): the lesson format, its validator, the
-  session that plays a lesson, a sample lesson
-  ([ADR 0011](../adr/0011-lessons-as-data.md)), the list of the lessons that
-  ship (`shipped.ts`) and the lesson path of Yang 24 as data (`path.ts`). A
-  segment's turns are data, and the session gives the camera angle they ask for
-  at a moment; the session knows no camera;
+  (`test-planted.ts`, `test-wave.ts` and `test-steps.ts` are test fixtures);
+- [`lessons/`](../../app/src/lessons/): the lesson format
+  ([ADR 0011](../adr/0011-lessons-as-data.md)), its validator, the session that
+  plays a lesson, lesson 1 (`lesson-1.ts`, with its references in
+  [`lesson-1.md`](../../app/src/lessons/lesson-1.md)), the sample lesson on
+  `test-planted.ts`, which only tests and the development server use, the list of
+  the lessons whose cues are recorded (`shipped.ts`) and the lesson path of Yang
+  24 as data (`path.ts`). A segment's turns are data, and the session gives the
+  camera angle they ask for at a moment; the session knows no camera;
 - [`progress/`](../../app/src/progress/): what the user has practised. It holds
   pure rules, a store and the recorder that the playing screens feed.
   `app-progress.ts` makes the app's one store, and is the only file of the layer
@@ -84,8 +87,9 @@ app's install and CI never run it, and nothing of it is in the build
 | Address | Screen | Shows |
 |---|---|---|
 | `#/` | [`HomeScreen`](../../app/src/ui/HomeScreen.tsx) | The next step, the user's progress and the lesson path ([SHELL-9](../specs/app-shell/spec.md#requirement-shell-9-home)). |
-| `#/lesson/1` | [`LessonScreen`](../../app/src/ui/LessonScreen.tsx) | The movement player. |
-| `#/session` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The sample lesson of [change 20](../changes/20-guided-session/design.md); nothing links to it until [#22](https://github.com/schalkje/shifu/issues/22). |
+| `#/lesson/1` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | Lesson 1, guided ([LESSON-9](../specs/lessons/spec.md#requirement-lesson-9-lesson-page)). |
+| `#/movement/1` | [`MovementScreen`](../../app/src/ui/MovementScreen.tsx) | The Movement screen, the movement player of lesson 1. |
+| `#/session` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The sample lesson, on the development server only. The route is behind `import.meta.env.DEV`, so the build leaves it, the sample lesson and `test-planted.ts` out, and the address leads to Home there ([change 22](../changes/22-lesson-1/design.md)). |
 
 - **React owns the screens** ([ADR 0008](../adr/0008-ui-framework-react.md));
   `useFigure` adds the canvas to them. The Three.js view stays imperative
@@ -104,7 +108,7 @@ app's install and CI never run it, and nothing of it is in the build
   [`ui/theme.ts`](../../app/src/ui/theme.ts) reads the computed values and
   reports a change of the system's setting; `view.setColors` then recolours the
   scene and draws one frame. The view reads no CSS.
-- **The bar.** The rule for when the Lesson screen's bar fades
+- **The bar.** The rule for when the Movement screen's bar fades
   ([SHELL-6](../specs/app-shell/spec.md#requirement-shell-6-the-bar-fades)) is
   in [`ui/bar-fade.ts`](../../app/src/ui/bar-fade.ts), apart from the DOM. The
   bar keeps its 56 px row while faded, so the canvas never resizes.
@@ -116,7 +120,7 @@ One frame: the screen's clock takes the elapsed time and gives a pose;
 `forwardKinematics` gives world transforms; the view moves its meshes and
 renders. In the player, playback turns elapsed time into movement time and
 `evaluate` gives the pose (interpolation, limit clamping, and plant constraints
-and steps through inverse kinematics). On the session page, the session advances
+and steps through inverse kinematics). On the lesson page, the session advances
 by the elapsed time and takes the pose from `evaluate` while the figure moves or
 stands, and from a transition during a blend. `planTransition` plans the
 transitions between the parts of the lesson when the session is created, and one

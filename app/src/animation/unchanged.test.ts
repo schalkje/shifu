@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { TEST_PLANTED } from '../movements/test-planted';
 import { TEST_WAVE } from '../movements/test-wave';
-import { WUJI_QISHI } from '../movements/wuji-qishi';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { Pose, StickPlusJointName } from '../skeleton/types';
 import { deepFreeze } from '../testing/helpers';
@@ -13,7 +13,7 @@ import { evaluate } from './evaluate';
 // They are never written again: a difference is a change in behaviour.
 
 const SKELETON = STICK_PLUS_SKELETON;
-const MOVEMENTS = { WUJI_QISHI, TEST_WAVE };
+const MOVEMENTS = { WUJI_QISHI: TEST_PLANTED, TEST_WAVE };
 
 type MovementName = keyof typeof MOVEMENTS;
 /** Triples are `[x, y, z]`; a joint whose three angles are 0 is left out. */
@@ -59,7 +59,7 @@ function differences(actual: Pose<StickPlusJointName>, recorded: RecordedPose): 
 }
 
 describe('movements without steps are unchanged', () => {
-  it('FIGURE-18.7: the recorded poses of Wuji to Qi Shi and the test wave are the same within 1e-9', () => {
+  it('FIGURE-18.7: the recorded poses of the planted test movement and the test wave are the same within 1e-9', () => {
     const times: Record<MovementName, number[]> = {
       WUJI_QISHI: [0, 1, 2, 3.3, 4, 5, 6, 7.7, 8, 9, 10, 11, 12],
       TEST_WAVE: [0, 0.5, 1, 1.25, 1.5, 2, 2.5, 3, 3.7, 4],

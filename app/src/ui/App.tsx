@@ -2,17 +2,25 @@
  * The app's screens and their addresses (decisions 1 and 2 of
  * `docs/changes/17-app-shell/design.md`; SHELL-1). The routes are in the URL's
  * hash, so any static host can serve them; an unknown one goes to Home.
+ *
+ * `#/session`, the sample lesson, exists only in development, for the
+ * end-to-end tests of the session and the voice (decision 9 of
+ * `docs/changes/22-lesson-1/design.md`); a build leaves it out.
  */
 
 import { useLayoutEffect, useRef } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router';
+import { LESSON_1 } from '../lessons/lesson-1';
+import { SAMPLE_LESSON } from '../lessons/sample-lesson';
 import { HomeScreen } from './HomeScreen';
-import { LessonScreen } from './LessonScreen';
+import { MovementScreen } from './MovementScreen';
 import { SessionScreen } from './SessionScreen';
 
 export function App() {
   return (
-    <HashRouter>
+    // Without `useTransitions={false}` a screen change is a React transition, which
+    // a playing figure, rendering at every frame, holds back for up to seconds.
+    <HashRouter useTransitions={false}>
       <Screens />
     </HashRouter>
   );
@@ -23,9 +31,18 @@ function Screens() {
   return (
     <Routes>
       <Route path="/" element={<HomeScreen />} />
-      <Route path="/lesson/1" element={<LessonScreen />} />
-      {/* The sample session, without a link from Home, until #22 supplies the real lesson 1. */}
-      <Route path="/session" element={<SessionScreen />} />
+      {/* A key each, so that a move between the two starts the other lesson. */}
+      <Route
+        path="/lesson/1"
+        element={<SessionScreen key="lesson-1" lesson={LESSON_1} number={1} />}
+      />
+      <Route path="/movement/1" element={<MovementScreen />} />
+      {import.meta.env.DEV && (
+        <Route
+          path="/session"
+          element={<SessionScreen key="sample" lesson={SAMPLE_LESSON} number={1} />}
+        />
+      )}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

@@ -1,16 +1,17 @@
 /**
- * A sample lesson on Wuji to Qi Shi (decision 13 of
+ * A sample lesson on the planted test movement (decision 13 of
  * `docs/changes/20-guided-session/design.md`), with one segment of each kind.
  * With the blends between its segments and repetitions it lasts 49 s.
  *
- * It is a placeholder until #22 and claims no teaching authority: its cues
- * show how a session works, not how the movement should be taught. Its values
- * are fixed in "The sample lesson" of the folder's `test-design.md`; its one
- * turn (decision 9 of `docs/changes/59-lesson-screen/design.md`) in that of the
- * `test-design.md` there.
+ * Only the tests and the development server use it. It claims no teaching
+ * authority: its cues show how a session works, not how a movement should be
+ * taught. Its values are fixed in "The sample lesson" of the folder's
+ * `test-design.md`; its one turn (decision 9 of
+ * `docs/changes/59-lesson-screen/design.md`) in that of the `test-design.md`
+ * there.
  */
 
-import { WUJI_QISHI } from '../movements/wuji-qishi';
+import { TEST_PLANTED } from '../movements/test-planted';
 import type { StickPlusJointName } from '../skeleton/types';
 import type { Breath, Cue, Lesson } from './types';
 
@@ -22,7 +23,7 @@ function cue(at: number, text: string, breath: Breath = 'none', speak = true): C
 export const SAMPLE_LESSON: Lesson<StickPlusJointName> = {
   id: 'sample-wuji-qishi',
   title: 'Raising and lowering the arms',
-  movement: WUJI_QISHI,
+  movement: TEST_PLANTED,
   segments: [
     {
       kind: 'explain',

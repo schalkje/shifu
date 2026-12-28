@@ -85,6 +85,10 @@
   color: var(--color-text);
 }
 
+.path-movement {
+  font-size: var(--text-body);
+}
+
 /* Wide enough for the state to stand beside the name. */
 @media (min-width: 40rem) {
   .path li {
@@ -98,14 +102,15 @@
     margin-right: auto;
   }
 
-  .path-status {
+  .path-status,
+  .path-movement {
     flex: none;
   }
 }
 
 /* The stage: the canvas fills it, the title floats over its top left corner. */
 
-.lesson-screen,
+.movement-screen,
 .session-screen {
   position: relative;
   display: flex;
@@ -360,6 +365,22 @@ button[aria-pressed="true"] {
   height: 3.75rem;
   margin: 0 0 var(--space-2);
   text-align: center;
+}
+
+/*
+ * Three lines on a phone held upright, and four on the narrowest. Not on a low
+ * screen, such as a page zoomed to 400 %, where it would push the buttons off it.
+ */
+@media (max-width: 34rem) and (min-height: 20rem) {
+  .lesson .caption {
+    height: 5.5rem;
+  }
+}
+
+@media (max-width: 22rem) and (min-height: 20rem) {
+  .lesson .caption {
+    height: 7.25rem;
+  }
 }
 
 .controls {

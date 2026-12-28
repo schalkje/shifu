@@ -13,7 +13,7 @@ days in a row. It stays in your browser. What Home shows of it is in
 
 ### Requirement PROGRESS-1: Practice time
 
-The app SHALL count the time the figure plays, on the Lesson screen and in a
+The app SHALL count the time the figure plays, on the Movement screen and in a
 session, as practice on the current day of the device's calendar.
 
 #### Scenario PROGRESS-1.1: Only playing counts

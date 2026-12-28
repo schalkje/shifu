@@ -7,8 +7,8 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test } from './fixtures';
 import { WUJI_QISHI_PHASES } from '../src/movements/wuji-qishi';
+import { expect, test } from './fixtures';
 import {
   CANVAS_LABEL,
   CLASS_NAMES,
@@ -21,8 +21,8 @@ import {
   imageDiffOf,
   openApp,
   outputOf,
-  pauseAt,
   type PixelClass,
+  pauseAt,
   preset,
   settle,
   shot,
@@ -36,7 +36,7 @@ for (const theme of THEMES) {
       page,
     }) => {
       await page.emulateMedia({ colorScheme: theme });
-      await page.goto('/#/lesson/1');
+      await page.goto('/#/movement/1');
       const canvas = page.getByRole('img', { name: CANVAS_LABEL, exact: true });
       await expect(canvas).toHaveCount(1);
       await expect(canvas).toBeVisible();

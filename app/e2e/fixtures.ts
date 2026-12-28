@@ -12,9 +12,9 @@
  * page's own: a fake `Audio`, or none, replaces what it installs.
  */
 
-import { test as base, type Browser } from '@playwright/test';
+import { type Browser, test as base } from '@playwright/test';
 
-export { expect, type Locator, type Page } from '@playwright/test';
+export { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 
 /** Runs in the page, before the app: it must use nothing from outside itself. */
 function silenceAudio(): void {

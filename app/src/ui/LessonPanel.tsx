@@ -2,7 +2,7 @@
  * The panel behind "More" on the lesson page (LESSON-9.3; decision 7 of
  * `docs/changes/59-lesson-screen/design.md`): the choice of voice and the camera
  * controls. It lies over the lower part of the canvas without blocking the rest.
- * Closed, it stays mounted but is inert and hidden, as the Lesson screen's
+ * Closed, it stays mounted but is inert and hidden, as the Movement screen's
  * drawer (`MoreDrawer.tsx`).
  */
 

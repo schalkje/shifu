@@ -22,7 +22,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { evaluate } from '../animation/evaluate';
 import { createPlayback } from '../animation/playback';
-import { WUJI_QISHI } from '../movements/wuji-qishi';
+import { TEST_PLANTED } from '../movements/test-planted';
 import { directionVectors, forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type {
@@ -443,9 +443,9 @@ function screenX(h: Harness, name: string): number {
   return object.getWorldPosition(new Vector3()).project(h.view.camera).x;
 }
 
-/** The Wuji to Qi Shi transforms at 6 s, as the app sets them during playback. */
+/** The planted test movement transforms at 6 s, as the app sets them during playback. */
 const pose6s = () =>
-  forwardKinematics(STICK_PLUS_SKELETON, evaluate(WUJI_QISHI, STICK_PLUS_SKELETON, 6));
+  forwardKinematics(STICK_PLUS_SKELETON, evaluate(TEST_PLANTED, STICK_PLUS_SKELETON, 6));
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -561,7 +561,7 @@ describe('SHELL-2.2: the figure follows the theme', () => {
   it('SHELL-2.2 d: recolouring leaves the pose and the azimuth alone', () => {
     const h = createHarness({ colors: LIGHT });
     h.view.setPose(
-      forwardKinematics(STICK_PLUS_SKELETON, evaluate(WUJI_QISHI, STICK_PLUS_SKELETON, 6)),
+      forwardKinematics(STICK_PLUS_SKELETON, evaluate(TEST_PLANTED, STICK_PLUS_SKELETON, 6)),
     );
     h.view.setAzimuth(120);
     h.sched.tick();
@@ -837,7 +837,7 @@ describe('FIGURE-10.2: presets', () => {
 describe('FIGURE-10.3: the camera leaves the figure alone', () => {
   function runPlayback(withCameraChanges: boolean) {
     const h = createHarness();
-    const playback = createPlayback(WUJI_QISHI);
+    const playback = createPlayback(TEST_PLANTED);
     const playingSeen: boolean[] = [];
     h.hooks.onFrame = ({ dtMs }) => {
       playback.advance(dtMs);
@@ -845,7 +845,7 @@ describe('FIGURE-10.3: the camera leaves the figure alone', () => {
       h.view.setPose(
         forwardKinematics(
           STICK_PLUS_SKELETON,
-          evaluate(WUJI_QISHI, STICK_PLUS_SKELETON, playback.time),
+          evaluate(TEST_PLANTED, STICK_PLUS_SKELETON, playback.time),
         ),
       );
     };
@@ -871,7 +871,7 @@ describe('FIGURE-10.3: the camera leaves the figure alone', () => {
       .map((o) => [...o.matrixWorld.elements]);
     return {
       time: playback.time,
-      pose: evaluate(WUJI_QISHI, STICK_PLUS_SKELETON, playback.time),
+      pose: evaluate(TEST_PLANTED, STICK_PLUS_SKELETON, playback.time),
       matrices,
       renders: h.stub.renders(),
       playingSeen,

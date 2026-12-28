@@ -1,22 +1,21 @@
 /**
- * The screen at `#/session` (LESSON-9; decision 2 of
- * `docs/changes/17-app-shell/design.md`): plays the sample lesson from the
- * start. Nothing links to it until #22 supplies the real lesson 1. What it
- * plays counts as practice, and reaching its end completes lesson 1, whose
- * movement it practises (PROGRESS-1 and 2). A voice speaks its cues while the
- * screen is open (decision 8 of `docs/changes/21-voice-cues/design.md`), by
- * playing recordings (`docs/changes/58-recorded-voice/design.md`).
+ * The lesson page, such as `#/lesson/1` (LESSON-9; decisions 7 and 8 of
+ * `docs/changes/22-lesson-1/design.md`): plays its lesson from the start. What
+ * it plays counts as practice, and reaching its end completes the lesson with
+ * its number (PROGRESS-1 and 2). A voice speaks its cues while the screen is
+ * open (decision 8 of `docs/changes/21-voice-cues/design.md`), by playing
+ * recordings (`docs/changes/58-recorded-voice/design.md`).
  *
  * It also turns the camera towards the angle the lesson asks for, until the user
  * moves the camera (LESSON-11; `camera-turn.ts`).
  */
 
 import { useLayoutEffect, useState } from 'react';
-import { SAMPLE_LESSON } from '../lessons/sample-lesson';
 import { createSession } from '../lessons/session';
-import type { Session } from '../lessons/types';
+import type { Lesson, Session } from '../lessons/types';
 import { recorder } from '../progress/app-progress';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
+import type { StickPlusJointName } from '../skeleton/types';
 import { spokenTexts } from '../voice/recorded';
 import type { Voice, VoiceSession } from '../voice/types';
 import { createBrowserVoice } from '../voice/voice';
@@ -25,8 +24,14 @@ import { type CameraTurn, createCameraTurn } from './camera-turn';
 import { type FigureSource, FigureStage, useFigure } from './FigureStage';
 import { LessonControls } from './LessonControls';
 
-function createSessionPlayer() {
-  const session = createSession(SAMPLE_LESSON, STICK_PLUS_SKELETON);
+export interface SessionScreenProps {
+  readonly lesson: Lesson<StickPlusJointName>;
+  /** The lesson's place in the path, under which its completion is recorded. */
+  readonly number: number;
+}
+
+function createSessionPlayer({ lesson, number }: SessionScreenProps) {
+  const session = createSession(lesson, STICK_PLUS_SKELETON);
   const turn = createCameraTurn();
   const source: FigureSource = {
     step(dtMs, view) {
@@ -69,7 +74,7 @@ function createSessionPlayer() {
       const stopEvents = session.onEvent((event) => {
         // Skipped segments do not matter: the user reached the end.
         if (event.type === 'completed') {
-          recorder.completed(1);
+          recorder.completed(number);
         }
       });
       session.play();
@@ -118,11 +123,14 @@ function withTurning(camera: CameraControlsProps, turn: CameraTurn): CameraContr
  * Nothing resumes it: back on the page, it is paused where the user left it
  * (VOICE-2.3; decision 6 of `docs/changes/58-recorded-voice/design.md`).
  */
-function useVoice(session: VoiceSession & Pick<Session, 'pause'>): Voice | null {
+function useVoice(
+  session: VoiceSession & Pick<Session, 'pause'>,
+  lesson: Lesson<StickPlusJointName>,
+): Voice | null {
   const [voice, setVoice] = useState<Voice | null>(null);
   // Before the first paint, so that the canvas is not resized after it is seen.
   useLayoutEffect(() => {
-    const opened = createBrowserVoice(session, spokenTexts(SAMPLE_LESSON));
+    const opened = createBrowserVoice(session, spokenTexts(lesson));
     setVoice(opened);
     const pause = () => session.pause();
     const pauseWhenHidden = () => {
@@ -137,18 +145,18 @@ function useVoice(session: VoiceSession & Pick<Session, 'pause'>): Voice | null 
       document.removeEventListener('visibilitychange', pauseWhenHidden);
       opened.dispose();
     };
-  }, [session]);
+  }, [session, lesson]);
   return voice;
 }
 
-export function SessionScreen() {
-  const [{ session, source, turn }] = useState(createSessionPlayer);
+export function SessionScreen({ lesson, number }: SessionScreenProps) {
+  const [{ session, source, turn }] = useState(() => createSessionPlayer({ lesson, number }));
   const figure = useFigure(source);
-  const voice = useVoice(session);
+  const voice = useVoice(session, lesson);
 
   return (
     <main className="session-screen" tabIndex={-1}>
-      <FigureStage title={SAMPLE_LESSON.title} figure={figure} />
+      <FigureStage title={lesson.title} figure={figure} />
       {!figure.failed && (
         <LessonControls session={session} voice={voice} {...withTurning(figure.camera, turn)} />
       )}

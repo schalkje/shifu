@@ -1,7 +1,8 @@
 /**
  * The Home screen at `#/` (SHELL-1 and 9; decisions 9 and 10 of
  * `docs/changes/23-home-progress/design.md`): the next step, the user's
- * progress and the path of the lessons.
+ * progress and the path of the lessons. A completed lesson also links to its
+ * movement's player (SHELL-9.4).
  */
 
 import { useSyncExternalStore } from 'react';
@@ -63,6 +64,11 @@ function PathItem({ lesson, completed }: { lesson: PathLesson; completed: boolea
           <span aria-hidden="true">✓</span>
           <span>Completed</span>
         </span>
+      )}
+      {completed && lesson.movement !== null && (
+        <Link className="path-movement" to={lesson.movement}>
+          Study the movement
+        </Link>
       )}
     </li>
   );

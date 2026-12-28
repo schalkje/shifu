@@ -1,5 +1,5 @@
 /**
- * Escape closes what "More" opened: the drawer of the Lesson screen (SHELL-5.1)
+ * Escape closes what "More" opened: the drawer of the Movement screen (SHELL-5.1)
  * and the panel of the lesson page (LESSON-9.3).
  */
 

@@ -1,5 +1,5 @@
 /**
- * The controls of the sample session at `#/session` (LESSON-9; "The page (T8)" of
+ * The controls of the lesson page (LESSON-9; "The page (T8)" of
  * `docs/changes/20-guided-session/test-design.md`, and "The screen (T4)" of
  * `docs/changes/59-lesson-screen/test-design.md`): the progress bar, the caption
  * line with the active cue, Pause or Play, Back, Next, Exit and Mute, and "More",

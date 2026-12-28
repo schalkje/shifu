@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { evaluate } from '../animation/evaluate';
 import type { Movement } from '../animation/types';
+import { TEST_PLANTED } from '../movements/test-planted';
 import { TEST_WAVE } from '../movements/test-wave';
-import { WUJI_QISHI } from '../movements/wuji-qishi';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { Pose, StickPlusJointName, WorldTransforms } from '../skeleton/types';
@@ -56,7 +56,7 @@ const WAVE_LESSON: StickLesson = deepFreeze({
 const SHORT_LESSON: StickLesson = deepFreeze({
   id: 'short',
   title: 'Short',
-  movement: WUJI_QISHI,
+  movement: TEST_PLANTED,
   segments: [
     { kind: 'explain', time: 0, duration: 1, cues: [] },
     { kind: 'demonstrate', from: 2, to: 3, speed: 2, repeat: 3, cues: [] },
@@ -98,7 +98,7 @@ const CUE_STARTS: readonly (readonly [keyof typeof TEXT, number])[] = [
 ];
 
 /** The movement's pose at movement time `t`. */
-const P = (t: number, movement: Movement<StickPlusJointName> = WUJI_QISHI): StickPose =>
+const P = (t: number, movement: Movement<StickPlusJointName> = TEST_PLANTED): StickPose =>
   evaluate(movement, STICK_PLUS_SKELETON, t);
 
 const newSession = (lesson: StickLesson = SAMPLE): StickSession =>
@@ -1061,7 +1061,7 @@ describe('exit', () => {
 const TURN_LESSON: StickLesson = deepFreeze({
   id: 'turn',
   title: 'Turn',
-  movement: WUJI_QISHI,
+  movement: TEST_PLANTED,
   segments: [
     {
       kind: 'demonstrate',

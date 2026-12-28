@@ -38,7 +38,7 @@ test.describe('density', () => {
       try {
         const page = await context.newPage();
         await openApp(page);
-        await pauseAt(page, 0);
+        await pauseAt(page, 6);
         const png = await shot(page);
         await testInfo.attach(`shank-dpr${dsf}.png`, { body: png, contentType: 'image/png' });
         const box = await canvasOf(page).boundingBox();

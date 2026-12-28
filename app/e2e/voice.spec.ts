@@ -3,7 +3,7 @@
  * expected values from `docs/changes/58-recorded-voice/test-design.md`, which
  * builds on that of #21. The cue texts and the voices are written here as
  * literals, not imported from the app, so a wrong one in the app fails the
- * tests. Only the names of the clip files are read from the app's list.
+ * tests. The fake audio element is in `fake-audio.ts`.
  *
  * Every case but VOICE-1.1 s puts a fake in place of the audio element, which
  * logs its calls, or takes audio away. VOICE-1.1 s plays a real recording. Every
@@ -15,8 +15,8 @@
  * change folder's `evidence/`, in Chromium; without it they are skipped.
  */
 
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { type AudioWindow, CLIPS, type Call, fetchedOf, installFake } from './fake-audio';
 import { expect, type Locator, type Page, test } from './fixtures';
 import {
   buttonOf,
@@ -49,143 +49,8 @@ const SETTINGS_KEY = 'shifu.voice';
 const TEXTS: readonly string[] = [A, C, D, E, F, G, H, I];
 const EMMA = 'bf_emma';
 const MICHAEL = 'am_michael';
-
-// ---------------------------------------------------------------------------
-// The fake audio element
-// ---------------------------------------------------------------------------
-
-/** The text of each clip, by the name of its file. */
-const CLIPS: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(
-    (
-      JSON.parse(
-        readFileSync(new URL('../src/voice/recordings.json', import.meta.url), 'utf8'),
-      ) as { clips: Record<string, { file: string }> }
-    ).clips,
-  ).map(([text, { file }]) => [file, text]),
-);
-
-/**
- * One call of the element; `at` is the lesson's `data-time` at that moment.
- * `speak` is `play()` of a clip, `unlock` is `play()` of anything else and
- * `cancel` is `pause()`.
- */
-interface Call {
-  readonly type: 'cancel' | 'speak' | 'unlock';
-  readonly at: string | null;
-  readonly text?: string;
-  readonly voice?: string;
-}
-
-interface FakeAudio {
-  readonly calls: Call[];
-  /** The paths of the clips asked for with `fetch`. */
-  readonly fetched: string[];
-  /** The paths of the clips read to their end. */
-  readonly read: string[];
-  /** The elements made. */
-  instances: number;
-  /** Finishes the element's clip. */
-  end(): void;
-  /** Fires the element's `onerror`. */
-  fail(): void;
-}
-
-type AudioWindow = typeof window & { __audio: FakeAudio };
-
-interface FakeOptions {
-  readonly clips: Readonly<Record<string, string>>;
-  readonly playThrows: boolean;
-  /** The first `play()` of a clip is refused. */
-  readonly refuseFirst: boolean;
-}
-
-/** Runs in the page, before the app: it must use nothing from outside itself. */
-function installFake({ clips, playThrows, refuseFirst }: FakeOptions): void {
-  const calls: Call[] = [];
-  const fetched: string[] = [];
-  const read: string[] = [];
-  const at = () => document.querySelector('.lesson')?.getAttribute('data-time') ?? null;
-  /** The voice and file of a clip's address, or `null` for any other address. */
-  const clipOf = (address: string) => /\/voice\/([^/]+)\/([^/]+)\.mp3$/.exec(address);
-  let element: FakeElement | null = null;
-  let refuse = refuseFirst;
-
-  class FakeElement {
-    paused = true;
-    ended = false;
-    onended: ((event: unknown) => void) | null = null;
-    onerror: ((event: unknown) => void) | null = null;
-    private address = '';
-
-    constructor() {
-      element = this;
-      audio.instances++;
-    }
-
-    get src(): string {
-      return this.address;
-    }
-
-    set src(address: string) {
-      this.address = address;
-      this.paused = true;
-      this.ended = false;
-    }
-
-    play(): Promise<void> {
-      const clip = clipOf(this.address);
-      calls.push(
-        clip
-          ? { type: 'speak', at: at(), text: clips[clip[2]], voice: clip[1] }
-          : { type: 'unlock', at: at() },
-      );
-      if (playThrows) throw new Error('play');
-      if (clip && refuse) {
-        refuse = false;
-        return Promise.reject(new DOMException('play', 'NotAllowedError'));
-      }
-      this.paused = false;
-      return Promise.resolve();
-    }
-
-    pause(): void {
-      calls.push({ type: 'cancel', at: at() });
-      this.paused = true;
-    }
-  }
-
-  const audio: FakeAudio = {
-    calls,
-    fetched,
-    read,
-    instances: 0,
-    end() {
-      if (element === null) return;
-      element.paused = true;
-      element.ended = true;
-      element.onended?.({});
-    },
-    fail: () => element?.onerror?.({}),
-  };
-
-  const pathOf = (address: string) => new URL(address, location.href).pathname;
-  const realFetch = window.fetch;
-  window.fetch = (input, init) => {
-    const asked = pathOf(input instanceof Request ? input.url : String(input));
-    if (clipOf(asked)) fetched.push(asked);
-    return realFetch.call(window, input, init);
-  };
-  const realArrayBuffer = Response.prototype.arrayBuffer;
-  Response.prototype.arrayBuffer = async function arrayBuffer() {
-    const bytes = await realArrayBuffer.call(this);
-    if (this.url && clipOf(pathOf(this.url))) read.push(pathOf(this.url));
-    return bytes;
-  };
-
-  Object.defineProperty(window, 'Audio', { configurable: true, value: FakeElement });
-  Object.defineProperty(window, '__audio', { configurable: true, value: audio });
-}
+/** The first cue of lesson 1, which the session page does not play. */
+const WELCOME = 'Welcome. This is how the form begins. Watch it once.';
 
 /** A browser without audio. Runs in the page. */
 function removeAudio(): void {
@@ -213,14 +78,6 @@ const end = (page: Page): Promise<void> =>
   page.evaluate(() => (window as AudioWindow).__audio.end());
 const instancesOf = (page: Page): Promise<number> =>
   page.evaluate(() => (window as AudioWindow).__audio.instances);
-/** The voice and text of each clip asked for with `fetch`. */
-const fetchedOf = async (page: Page): Promise<{ voice: string; text: string }[]> => {
-  const paths = await page.evaluate(() => (window as AudioWindow).__audio.fetched);
-  return paths.map((clip) => {
-    const [, , voice, file] = clip.split('/');
-    return { voice, text: CLIPS[file.replace(/\.mp3$/, '')] };
-  });
-};
 /** Waits until this many clips have been read to their end. */
 async function waitForRead(page: Page, count: number): Promise<void> {
   await expect
@@ -424,12 +281,23 @@ test.describe('spoken cues', () => {
     expect(await takeRaw(page)).toEqual([]);
     await linkOf(page, 'Start lesson 1').click();
     await expect(canvasOf(page)).toBeVisible();
-    expect(await takeRaw(page)).toEqual(['unlock']);
-    // The silence ends, as a real one does, so that only the unlocking itself holds back another.
+    // Lesson 1 speaks as it opens: after the unlocking, only its first cue. The
+    // `cancel` calls are left out.
+    const calls: string[] = [];
+    const collect = async (): Promise<number> => {
+      calls.push(...(await takeRaw(page)).filter((call) => call !== c));
+      return calls.length;
+    };
+    await expect.poll(collect).toBeGreaterThanOrEqual(2);
+    // The clip ends, as a real one does, so that only the unlocking itself holds back another.
     await end(page);
+    await collect();
+    const [first, ...rest] = calls;
+    expect(first).toBe('unlock');
+    expect([...new Set(rest)]).toEqual([s(WELCOME)]);
     await linkOf(page, 'Home').click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shifu');
-    expect(await takeRaw(page)).toEqual([]);
+    expect((await takeRaw(page)).filter((call) => call !== c)).toEqual([]);
     expect(await instancesOf(page)).toBe(1);
 
     // A page opened by its address has had no press yet.

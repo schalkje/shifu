@@ -2,7 +2,7 @@
  * The camera controls (decision 12 of
  * `docs/changes/5-stick-plus-figure/design.md`): Rotation, the Follow me,
  * Front, Side and Rear buttons and the Mirror toggle (decisions 5 and 6 of
- * `docs/changes/18-follow-me-view/design.md`), used by the Lesson screen's
+ * `docs/changes/18-follow-me-view/design.md`), used by the Movement screen's
  * drawer and the lesson page's panel (decision 7 of
  * `docs/changes/59-lesson-screen/design.md`). They render as items of the
  * surrounding layout, `.drawer` or `.more-panel`.
