@@ -2,7 +2,7 @@
 
 Part of the [Shifu documentation](../../README.md#documentation), in the
 architecture layer of the
-[documentation model](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/documentation-model.md).
+[documentation model](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/documentation-model.md).
 
 How Shifu is built: its parts, how they work together, and the principles
 changes are reviewed against. What Shifu does is in the
@@ -173,9 +173,9 @@ check, build, unit tests and end-to-end tests on every pull request and push
 to `main`.
 
 The development tooling comes from the Gimli plugin and is described in
-Gimli's [agents](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/architecture/agents.md),
-[`scripts/README.md`](https://github.com/schalkje/Gimli/blob/v0.3.0/scripts/README.md)
-and [AI review](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/ai-review.md).
+Gimli's [agents](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/architecture/agents.md),
+[`scripts/README.md`](https://github.com/schalkje/Gimli/blob/v0.4.0/scripts/README.md)
+and [AI review](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/ai-review.md).
 
 ## Principles
 
@@ -183,33 +183,32 @@ Changes are reviewed against these. Each links to where it is defined.
 
 - **GitHub is the system of record.** Anything that matters is written to an
   issue or pull request, not only to a conversation
-  ([Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/lifecycle.md#principles)).
+  ([Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/lifecycle.md#principles)).
 - **Documentation is the specification.** A change updates the documents
   that describe what it changes, in the same pull request
-  ([documentation rule](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/lifecycle.md#documentation-rule)).
+  ([documentation rule](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/lifecycle.md#documentation-rule)).
 - **Progressive disclosure.** Short layers that link down to detail
-  ([ADR 0001](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/adr/0001-progressive-disclosure.md)).
+  ([ADR 0001](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/adr/0001-progressive-disclosure.md)).
 - **Scripts are small, deterministic, and use only `gh` and POSIX shell,** so
   they run on Windows, macOS and Linux
-  ([Gimli's `scripts/README.md`](https://github.com/schalkje/Gimli/blob/v0.3.0/scripts/README.md)).
+  ([Gimli's `scripts/README.md`](https://github.com/schalkje/Gimli/blob/v0.4.0/scripts/README.md)).
 - **Record before acting.** The scripts that change issue or pull request
   labels or state, `stage.sh` and `risk.sh`, post their comment first, so a
   failure part way leaves the change documented
-  ([STAGE-4](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/specs/stage-transitions/spec.md#requirement-stage-4-comment-before-label)).
+  ([STAGE-4](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/specs/stage-transitions/spec.md#requirement-stage-4-comment-before-label)).
 - **Agents change only their task's files; Build commits.** An agent edits
   the files in its task's Owns list and never commits, pushes or labels;
   Build checks the files and commits
-  ([ROUTE-3](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/specs/task-routing/spec.md#requirement-route-3-delegate-the-tasks-of-a-change-folder)).
+  ([ROUTE-3](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/specs/task-routing/spec.md#requirement-route-3-delegate-the-tasks-of-a-change-folder)).
 - **Every scenario is tested, evidenced or marked not yet.** Gimli's
   `trace.sh` fails on a scenario that is none of these
-  ([traceability spec](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/specs/traceability/spec.md),
-  [Gimli's ADR 0005](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/adr/0005-traceability.md)).
+  ([traceability spec](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/specs/traceability/spec.md),
+  [Gimli's ADR 0005](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/adr/0005-traceability.md)).
   The `CI` workflow runs it on `docs/specs` on every pull request
   ([`gimli-adoption.md`](../gimli-adoption.md)).
 - **Pinned dependencies.** Workflow actions are pinned, and the Gimli plugin
-  is pinned to a release. The exception is the `code-review@gimli` plugin the
-  AI review workflow loads, which follows Gimli's default branch. Shifu's own
-  pins, those of `app-ci.yml`, and that exception are in
+  is pinned to a release, also the `code-review@gimli` plugin the AI review
+  workflow loads. Shifu's own pins, those of `app-ci.yml`, are in
   [`workflow-dependencies.md`](../workflow-dependencies.md); the other
   workflows are Gimli's
   ([ADR 0010](../adr/0010-run-the-lifecycle-from-the-gimli-plugin.md)).

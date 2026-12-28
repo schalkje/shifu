@@ -10,11 +10,15 @@ setup wrote, and what Shifu keeps of its own. The decision is
 
 ## Pinned release
 
-`v0.3.0`. The pin is in two places, and they move together:
+`v0.4.0`. The pin is in three places, and they move together:
 
 - `.claude/settings.json`: the marketplace `gimli`, from `schalkje/Gimli` at
-  ref `v0.3.0`, and the enabled plugin `gimli@gimli`.
-- `.github/workflows/ci.yml`: the job `trace` checks Gimli out at `v0.3.0`.
+  ref `v0.4.0`, and the enabled plugin `gimli@gimli`.
+- `.github/workflows/ci.yml`: the job `trace` checks Gimli out at `v0.4.0`.
+- `.github/workflows/claude-code-review.yml`: the AI review loads its plugin
+  from Gimli at `v0.4.0`.
+
+The links to Gimli in the two templates setup writes name the release too.
 
 ## Installed at project scope
 
@@ -29,7 +33,7 @@ claude plugin install gimli@gimli --scope project
 
 Without it, a session in that folder has no `/gimli:*` skills.
 
-Gimli's [installing guide](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/installing.md)
+Gimli's [installing guide](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/installing.md)
 has the full steps.
 
 ## What setup wrote
@@ -61,7 +65,7 @@ Gimli").
 ## Update
 
 1. In a pull request, run `/gimli:setup --ref <tag>`. It rewrites what it
-   owns, including both pins.
+   owns, including the pins.
 2. After the merge, in each clone:
 
    ```sh
