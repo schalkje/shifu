@@ -71,23 +71,27 @@ The first press on a faded bar only brings it back.
 The address `#/session` plays a sample lesson as soon as it opens
 ([lessons spec](../docs/specs/lessons/spec.md)); the lesson is a placeholder
 with no teaching authority, and nothing links to it yet. The current cue is
-shown as a caption, and the cues marked to be spoken are also spoken, in English
-([voice spec](../docs/specs/voice/spec.md)). A browser may stay silent until you
-have pressed something, for example right after you open the address or reload;
-the next cue tries again. Without speech or an English voice, the captions carry
-every word and there are no voice controls. Playing the lesson to the end
+shown as a caption, and the cues marked to be spoken are also spoken, in English,
+from recordings ([voice spec](../docs/specs/voice/spec.md)). When you open the
+page by its address, or reload it, it is silent until you press something; the
+next cue is then heard. The captions carry every word, also when a recording
+cannot be played. In a browser that cannot play audio there are no voice
+controls. Playing the lesson to the end
 completes lesson 1, whose movement it practises, until
 [#22](https://github.com/schalkje/shifu/issues/22) replaces it. The controls are
 below the canvas.
 
 - **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
-  Exit, **Play** starts it from the beginning.
+  Exit, **Play** starts it from the beginning. The lesson also pauses when you
+  put the page away, for example by locking the phone
+  ([VOICE-2.3](../docs/specs/voice/spec.md#scenario-voice-23-putting-the-page-away)).
 - **Back** restarts the segment or returns to the previous one
   ([LESSON-7](../docs/specs/lessons/spec.md#requirement-lesson-7-back)).
 - **Next** skips to the next segment.
 - **Exit** stops the lesson and returns to its start.
 - **Mute** silences the voice until you press it again.
-- **Voice** chooses the voice. It is there only with two English voices or more.
+- **Voice** chooses the voice: Emma (UK), which is used until you choose,
+  Heart (US) or Michael (US).
 - The camera controls, as below.
 
 The app remembers whether the voice is muted and which voice you chose, in
@@ -133,6 +137,26 @@ Run all commands from `app/`.
 
 Linting and formatting use Biome, decided in [ADR 0007](../docs/adr/0007-lint-and-format-with-biome.md). Its configuration is in `biome.json`. Markdown files are not formatted.
 
+## Recording a lesson
+
+The spoken cues are recordings, made beforehand
+([ADR 0014](../docs/adr/0014-recorded-voice.md)). Record again when a spoken cue
+of a shipped lesson is new or changed. From the repository root:
+
+```sh
+npm --prefix app run voice:record
+```
+
+It installs the tools of `tools/voice/`, then makes the clips that are missing
+for the lessons in `src/lessons/shipped.ts`, in every voice, into
+`public/voice/`. It writes their list, `src/voice/recordings.json`, and removes
+the clips no lesson uses. The first time, it downloads a model of about 90 MB.
+
+To make every clip again, run `npm --prefix app run voice:record -- --all`.
+
+Listen to the new clips afterwards, as no test hears a wrong word, and commit
+them with the list.
+
 ## Working in a worktree
 
 Parallel sessions each work in their own git worktree (see "Parallel sessions and worktrees" in [`CLAUDE.md`](../CLAUDE.md)). A new worktree has no `node_modules`: run `npm ci` in its `app/` first. Lint, build and unit tests can run in several worktrees at once. Run the e2e suite in one worktree at a time: two suites at once compete for the CPU, and the real-time playback and camera tests then fail (#14). When port 5199 is taken, for example by another worktree's dev server, run the suite on another free port: `SHIFU_E2E_PORT=5200 npm run test:e2e` (in PowerShell: `$env:SHIFU_E2E_PORT = '5200'; npm run test:e2e`).
@@ -145,7 +169,8 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
 
 ## Layout
 
-- `src/main.tsx`: loads the stylesheets and mounts the app.
+- `src/main.tsx`: loads the stylesheets, mounts the app and, at the first press
+  or key, starts the audio element of the voice.
 - `src/math/`: vectors and quaternions.
 - `src/skeleton/`: the Stick+ figure, pose limits, forward and inverse
   kinematics.
@@ -157,7 +182,8 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   `test-steps.ts` are test fixtures).
 - `src/lessons/`: the lesson format (`types.ts`), its validator
   (`validate.ts`), the session that plays a lesson (`session.ts`), the sample
-  lesson (`sample-lesson.ts`) and the lesson path of Yang 24 (`path.ts`).
+  lesson (`sample-lesson.ts`), the list of the lessons that ship (`shipped.ts`)
+  and the lesson path of Yang 24 (`path.ts`).
 - `src/progress/`: what the user has practised:
   - the types (`types.ts`), the pure rules (`progress.ts`), the store
     (`store.ts`) and the recorder that the playing screens feed
@@ -165,8 +191,9 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   - `app-progress.ts`: the app's one store, and the only file there that touches
     `localStorage`, the clock and `pagehide`.
 - `src/voice/`: the spoken cues: the types (`types.ts`), the voice that follows
-  a session (`voice.ts`), the store of its settings (`settings.ts`) and the check
-  that a lesson's cues fit their time (`fit.ts`).
+  a session (`voice.ts`), the player of the recordings (`recorded.ts`), their
+  list (`recordings.json`), the store of the voice's settings (`settings.ts`) and
+  the check that a lesson's cues fit their time (`fit.ts`).
 - `src/render/`: the Three.js view, figure meshes and colours.
 - `src/ui/`: the React screens and controls:
   - `App.tsx` (the routes), `HomeScreen.tsx`, `LessonScreen.tsx` and
@@ -196,6 +223,9 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   `bar.spec.ts`, `lesson.spec.ts`, `voice.spec.ts`, `stickplus.spec.ts`,
   `playback.spec.ts`, `camera.spec.ts`, `density.spec.ts` and
   `viewpoint.spec.ts`, with `helpers.ts`.
+- `public/voice/`: the recordings, one folder per voice.
+- `tools/voice/`: the script that makes them (`record.mjs`), with its own
+  `package.json` and lockfile.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and
   TypeScript configuration.
 - `biome.json`: lint and format configuration (Biome). `app/` is checked out

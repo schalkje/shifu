@@ -34,7 +34,7 @@ present cases of the voice stay, change or go.
 - **Complexity:** medium
 - **Owns:** `docs/specs/voice/spec.md`, `docs/specs/README.md`, `docs/adr/0014-recorded-voice.md`, `docs/adr/README.md`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply the delta to the voice spec, write ADR 0014 from the design, and update the
 documents "Where it lands" names.
