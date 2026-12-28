@@ -4,8 +4,8 @@ Part of the [Shifu documentation](../README.md#documentation).
 
 The Shifu web app shows Stick+, an articulated 3D figure, performing the Wuji
 to Qi Shi opening. It opens on a Home screen with your progress and the lesson
-path, which leads to lesson 1, where you play the movement, and it has a page
-with a sample guided session. The stack is
+path, which leads to lesson 1, a guided lesson of the movement. Once you have
+completed it, you can also study the movement in a player. The stack is
 decided in [ADR 0006](../docs/adr/0006-web-technology-stack.md), React for the
 UI in [ADR 0008](../docs/adr/0008-ui-framework-react.md) and the routing in
 [ADR 0012](../docs/adr/0012-hash-routes-with-react-router.md). How it is built
@@ -23,11 +23,12 @@ The address `#/`. An unknown address leads here. From top to bottom it has:
 
 - the title and its line;
 - the primary button, **Start lesson 1**, or **Practise lesson 1 again** once
-  lesson 1 is completed;
+  lesson 1 is completed; it opens [the lesson](#lesson-1);
 - your progress: the minutes practised and the days in a row, once there is
   something to show;
 - **Yang 24**, the path of its 24 lessons. Lesson 1 is a link; the others say
-  "Coming soon".
+  "Coming soon". Once lesson 1 is completed, it also has a **Study the
+  movement** link, which opens [the Movement screen](#the-movement-screen).
 
 The exact rules are
 [SHELL-9](../docs/specs/app-shell/spec.md#requirement-shell-9-home).
@@ -43,10 +44,39 @@ To clear it, clear the site's data in the browser's settings, or run
 `localStorage.removeItem('shifu.progress')` in the console of the browser's
 developer tools. Then reload the page.
 
-### The Lesson screen
+### Lesson 1
 
-The address `#/lesson/1` plays the movement. It starts paused. **Home**, at the
-top left, leads back.
+The address `#/lesson/1` plays lesson 1, a guided lesson of about 5 minutes, as
+soon as it opens ([lessons spec](../docs/specs/lessons/spec.md)). The
+references its teaching follows are in
+[`lesson-1.md`](src/lessons/lesson-1.md). **Home**, at the top left, leads back.
+Playing the lesson to the end completes it.
+
+The current cue is shown as a caption, and the cues marked to be spoken are also
+spoken, in English ([voice spec](../docs/specs/voice/spec.md)). A browser may
+stay silent until you have pressed something, for example right after you open
+the address or reload; the next cue tries again. Without speech or an English
+voice, the captions carry every word and there are no voice controls. The
+controls are below the canvas.
+
+- **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
+  Exit, **Play** starts it from the beginning.
+- **Back** restarts the segment or returns to the previous one
+  ([LESSON-7](../docs/specs/lessons/spec.md#requirement-lesson-7-back)).
+- **Next** skips to the next segment.
+- **Exit** stops the lesson and returns to its start.
+- **Mute** silences the voice until you press it again.
+- **Voice** chooses the voice. It is there only with two English voices or more.
+- The camera controls, as below.
+
+The app remembers whether the voice is muted and which voice you chose, in
+`localStorage` under the key `shifu.voice`, only in this browser.
+
+### The Movement screen
+
+The address `#/movement/1` plays the movement of lesson 1 on its own, to study
+it. On Home, the **Study the movement** link opens it once lesson 1 is
+completed. It starts paused. **Home**, at the top left, leads back.
 
 The bar below the canvas has:
 
@@ -66,36 +96,17 @@ While the movement plays, the bar fades out, and any input brings it back
 ([SHELL-6](../docs/specs/app-shell/spec.md#requirement-shell-6-the-bar-fades)).
 The first press on a faded bar only brings it back.
 
-### The session page
+### The sample session
 
-The address `#/session` plays a sample lesson as soon as it opens
-([lessons spec](../docs/specs/lessons/spec.md)); the lesson is a placeholder
-with no teaching authority, and nothing links to it yet. The current cue is
-shown as a caption, and the cues marked to be spoken are also spoken, in English
-([voice spec](../docs/specs/voice/spec.md)). A browser may stay silent until you
-have pressed something, for example right after you open the address or reload;
-the next cue tries again. Without speech or an English voice, the captions carry
-every word and there are no voice controls. Playing the lesson to the end
-completes lesson 1, whose movement it practises, until
-[#22](https://github.com/schalkje/shifu/issues/22) replaces it. The controls are
-below the canvas.
-
-- **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
-  Exit, **Play** starts it from the beginning.
-- **Back** restarts the segment or returns to the previous one
-  ([LESSON-7](../docs/specs/lessons/spec.md#requirement-lesson-7-back)).
-- **Next** skips to the next segment.
-- **Exit** stops the lesson and returns to its start.
-- **Mute** silences the voice until you press it again.
-- **Voice** chooses the voice. It is there only with two English voices or more.
-- The camera controls, as below.
-
-The app remembers whether the voice is muted and which voice you chose, in
-`localStorage` under the key `shifu.voice`, only in this browser.
+On the development server only (`npm run dev`), the address `#/session` plays a
+short sample lesson, with the controls of lesson 1. The end-to-end tests of the
+session and the voice use it. It is a placeholder with no teaching authority,
+and nothing links to it. A build leaves it out, and the address leads to Home
+there.
 
 ### The camera controls
 
-The Lesson screen's drawer and the session page have them.
+The Movement screen's drawer and the lesson page have them.
 
 - **Follow me** is the default view: the camera faces the figure and the figure
   is mirrored, so you copy it as your mirror image.
@@ -125,7 +136,7 @@ Run all commands from `app/`.
 | `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js and React ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences), [ADR 0008](../docs/adr/0008-ui-framework-react.md#consequences)). |
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium webkit` | One-time download of the browsers the e2e tests use. On Linux, add `--with-deps`. |
-| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the app shell's tests (`shell`, `theme` and `bar.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to `docs/changes/17-app-shell/evidence/`. |
+| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the app shell's tests (`shell`, `theme` and `bar.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to the `evidence/` folders of the changes in `docs/changes/` whose tests take them. |
 | `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
 | `npm run format` | Formats the code with Biome, writing the changes. |
@@ -153,11 +164,13 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   (`steps.ts`), evaluating a movement at a time, blending between two poses
   (`blend.ts`), going from one pose to another by a blend or by steps
   (`transition.ts`), and playback.
-- `src/movements/`: the movement data (`wuji-qishi.ts`; `test-wave.ts` and
-  `test-steps.ts` are test fixtures).
+- `src/movements/`: the movement data (`wuji-qishi.ts`; `test-planted.ts`,
+  `test-wave.ts` and `test-steps.ts` are test fixtures).
 - `src/lessons/`: the lesson format (`types.ts`), its validator
-  (`validate.ts`), the session that plays a lesson (`session.ts`), the sample
-  lesson (`sample-lesson.ts`) and the lesson path of Yang 24 (`path.ts`).
+  (`validate.ts`), the session that plays a lesson (`session.ts`), lesson 1
+  (`lesson-1.ts`, with its references in `lesson-1.md`), the sample lesson of
+  the tests and the development server (`sample-lesson.ts`) and the lesson path
+  of Yang 24 (`path.ts`).
 - `src/progress/`: what the user has practised:
   - the types (`types.ts`), the pure rules (`progress.ts`), the store
     (`store.ts`) and the recorder that the playing screens feed
@@ -169,11 +182,11 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   that a lesson's cues fit their time (`fit.ts`).
 - `src/render/`: the Three.js view, figure meshes and colours.
 - `src/ui/`: the React screens and controls:
-  - `App.tsx` (the routes), `HomeScreen.tsx`, `LessonScreen.tsx` and
+  - `App.tsx` (the routes), `HomeScreen.tsx`, `MovementScreen.tsx` and
     `SessionScreen.tsx`;
   - `FigureStage.tsx`: the canvas, the view's lifetime and the way back to
     Home;
-  - the Lesson screen's `ControlBar.tsx`, `MoreDrawer.tsx` and `bar-fade.ts`
+  - the Movement screen's `ControlBar.tsx`, `MoreDrawer.tsx` and `bar-fade.ts`
     (when the bar fades);
   - the session's `LessonControls.tsx`, and `CameraControls.tsx`, which both
     screens use;

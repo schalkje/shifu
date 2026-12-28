@@ -34,7 +34,7 @@ change address or change expected value.
 - **Complexity:** medium
 - **Owns:** `docs/specs/figure-animation/spec.md`, `docs/specs/lessons/spec.md`, `docs/specs/app-shell/spec.md`, `docs/specs/progress/spec.md`, `docs/architecture/README.md`, `app/README.md`, `app/src/lessons/lesson-1.md`, `README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply the four deltas with their "Verified by" lines, write the references of
 decision 6 from the script's table, and update the documents "Where it lands"
