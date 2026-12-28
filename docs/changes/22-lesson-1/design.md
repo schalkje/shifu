@@ -145,4 +145,5 @@ which describes the figure or the session.
   leave the shipped one less tested. The test design lists the same guarantees
   for the new movement.
 - **The sample session in the build.** The Evidence stage checks that the built
-  files hold none of its text.
+  files hold none of its code. Its cue texts are there, in the list of the
+  recordings (decision 11).

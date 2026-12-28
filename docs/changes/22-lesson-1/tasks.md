@@ -104,7 +104,7 @@ movement's five phases and of Home before and after completion to
 - **Complexity:** medium
 - **Owns:** `docs/changes/22-lesson-1/test-design.md`
 - **Covers:** LESSON-9.1, LESSON-12.1, LESSON-12.2, LESSON-12.3, LESSON-12.4, LESSON-12.5, VOICE-5.1, VOICE-5.2
-- **Status:** todo
+- **Status:** done
 
 Replace the cases of the first script by those of decisions 5, 10 and 11 and the
 script, and say which end-to-end cases change on the lesson page as it is now.
@@ -137,7 +137,7 @@ Implement decisions 5, 10 and 11, and record the new cues with
 ### T10: Unit tests of the second version
 
 - **Stream:** C
-- **Depends on:** T7, T9
+- **Depends on:** T7, T8, T9
 - **Kind:** test-unit
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/lesson-1.test.ts`, `app/src/voice/fit.test.ts`, `app/src/voice/recordings.test.ts`
