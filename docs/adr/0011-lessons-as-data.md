@@ -2,7 +2,7 @@
 
 Part of the [architecture decision records](README.md).
 
-- **Status:** Accepted
+- **Status:** Accepted; the fixed 1 s blend superseded by [0013](0013-steps-as-foot-keys.md) where the feet stand elsewhere
 - **Date:** 2026-12-26
 - **Issue:** [#20](https://github.com/schalkje/shifu/issues/20)
 

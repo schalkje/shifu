@@ -21,6 +21,7 @@ do in the [app shell spec](../specs/app-shell/spec.md); the decisions behind the
 parts are in the designs of
 [change 5](../changes/5-stick-plus-figure/design.md),
 [change 17](../changes/17-app-shell/design.md),
+[change 19](../changes/19-stepping/design.md),
 [change 20](../changes/20-guided-session/design.md),
 [change 21](../changes/21-voice-cues/design.md) and
 [change 23](../changes/23-home-progress/design.md). The code in
@@ -29,11 +30,13 @@ parts are in the designs of
 - [`math/`](../../app/src/math/): vectors and quaternions;
 - [`skeleton/`](../../app/src/skeleton/): the Stick+ figure as joints and
   bones, pose limits, forward kinematics and inverse kinematics;
-- [`animation/`](../../app/src/animation/): keyframes, interpolation,
-  evaluating a movement at a time, blending between two poses, and the playback
-  state machine;
+- [`animation/`](../../app/src/animation/): keyframes, interpolation, the steps
+  of the feet, evaluating a movement at a time, the transition from one pose to
+  another, which blends or steps
+  ([ADR 0013](../adr/0013-steps-as-foot-keys.md)), and the playback state
+  machine;
 - [`movements/`](../../app/src/movements/): the movement data, Wuji to Qi Shi
-  (`test-wave.ts` is a test fixture);
+  (`test-wave.ts` and `test-steps.ts` are test fixtures);
 - [`lessons/`](../../app/src/lessons/): the lesson format, its validator, the
   session that plays a lesson, a sample lesson
   ([ADR 0011](../adr/0011-lessons-as-data.md)) and the lesson path of Yang 24
@@ -95,10 +98,12 @@ One frame: the screen's clock takes the elapsed time and gives a pose;
 `forwardKinematics` gives world transforms; the view moves its meshes and
 renders. In the player, playback turns elapsed time into movement time and
 `evaluate` gives the pose (interpolation, limit clamping, and plant constraints
-through inverse kinematics). On the session page, the session advances by the
-elapsed time and takes the pose from `evaluate` while the figure moves or
-stands, and from `blendPoses` during a blend. While either plays, the screen
-also gives the elapsed time to the recorder
+and steps through inverse kinematics). On the session page, the session advances
+by the elapsed time and takes the pose from `evaluate` while the figure moves or
+stands, and from a transition during a blend. `planTransition` plans the
+transitions between the parts of the lesson when the session is created, and one
+from the pose on screen when the user presses Next or Back. While either plays,
+the screen also gives the elapsed time to the recorder
 ([PROGRESS-1](../specs/progress/spec.md#requirement-progress-1-practice-time)).
 
 ### Rendering

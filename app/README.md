@@ -149,10 +149,12 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
 - `src/math/`: vectors and quaternions.
 - `src/skeleton/`: the Stick+ figure, pose limits, forward and inverse
   kinematics.
-- `src/animation/`: keyframes, interpolation, evaluating a movement at a time,
-  blending between two poses (`blend.ts`), and playback.
-- `src/movements/`: the movement data (`wuji-qishi.ts`; `test-wave.ts` is a
-  test fixture).
+- `src/animation/`: keyframes, interpolation, the steps of the feet
+  (`steps.ts`), evaluating a movement at a time, blending between two poses
+  (`blend.ts`), going from one pose to another by a blend or by steps
+  (`transition.ts`), and playback.
+- `src/movements/`: the movement data (`wuji-qishi.ts`; `test-wave.ts` and
+  `test-steps.ts` are test fixtures).
 - `src/lessons/`: the lesson format (`types.ts`), its validator
   (`validate.ts`), the session that plays a lesson (`session.ts`), the sample
   lesson (`sample-lesson.ts`) and the lesson path of Yang 24 (`path.ts`).
@@ -182,7 +184,10 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   `base.css` (the font and element styles).
 - `src/assets/fonts/`: Source Serif 4, the font of headings and captions, under
   OFL-1.1, with its licence in `source-serif-4-LICENSE.txt`.
-- `src/testing/helpers.ts`: helpers shared by unit tests.
+- `src/testing/`: helpers shared by unit tests (`helpers.ts`), and poses recorded
+  before the engine had steps (`recorded-poses.json`), which
+  `src/animation/unchanged.test.ts` compares with and which are never written
+  again.
 - Unit tests sit next to their sources (`*.test.ts`). `src/layers.test.ts`
   checks the dependency rule between the layers, and
   `src/test-commands.test.ts` that every test command in `CLAUDE.md` is a step

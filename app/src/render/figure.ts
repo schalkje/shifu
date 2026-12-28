@@ -39,7 +39,7 @@ import {
   Vector3,
 } from 'three';
 import { forwardKinematics } from '../skeleton/skeleton';
-import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
+import { STICK_PLUS_SKELETON, STICK_PLUS_SOLE } from '../skeleton/stickplus';
 import type {
   StickPlusJointName,
   StickPlusSkeleton,
@@ -71,13 +71,14 @@ const HAND_THICKNESS = 0.04;
  * Feet, in the ankle's frame: the sole sits `SOLE_LIFT` above the toe joint
  * (which is on the ground at rest), so it never flickers against the grid;
  * the shoe reaches `TOE_EXTRA` past the toe joint and `HEEL_LENGTH` behind
- * the ankle; its top is `FOOT_TOP` above the ankle at the heel and slopes down
- * from `INSTEP` to the toe, where it is `TOE_HEIGHT` tall.
+ * the ankle, at the sole's heel point; its top is `FOOT_TOP` above the ankle at
+ * the heel and slopes down from `INSTEP` to the toe, where it is `TOE_HEIGHT`
+ * tall.
  */
 const FOOT_WIDTH = 0.09;
 const SOLE_LIFT = 0.005;
 const TOE_EXTRA = 0.02;
-const HEEL_LENGTH = 0.07;
+const HEEL_LENGTH = -STICK_PLUS_SOLE.heel.z;
 const FOOT_TOP = 0.01;
 const INSTEP = 0.02;
 const TOE_HEIGHT = 0.03;

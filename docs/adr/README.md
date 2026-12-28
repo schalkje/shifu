@@ -33,5 +33,6 @@ ADR NNNN" with a link to Gimli's repository.
 | [0008](0008-ui-framework-react.md) | UI framework: React | Accepted |
 | [0009](0009-monotone-keyframe-interpolation.md) | Keyframe interpolation: monotone cubic (Fritsch–Butland) tangents | Accepted |
 | [0010](0010-run-the-lifecycle-from-the-gimli-plugin.md) | Run the lifecycle from the pinned Gimli plugin | Accepted |
-| [0011](0011-lessons-as-data.md) | Lessons as data, played by a session with its own clock; blends interpolate Euler angles | Accepted |
+| [0011](0011-lessons-as-data.md) | Lessons as data, played by a session with its own clock; blends interpolate Euler angles | Accepted; the fixed 1 s blend superseded by [0013](0013-steps-as-foot-keys.md) where the feet stand elsewhere |
 | [0012](0012-hash-routes-with-react-router.md) | Screens at hash URLs, routed by react-router | Accepted |
+| [0013](0013-steps-as-foot-keys.md) | Steps as keys per foot, and stepping between poses whose feet stand elsewhere | Accepted |

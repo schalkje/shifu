@@ -52,6 +52,17 @@ const HEIGHT = 1.7;
 /** The toe's rest offset from the left ankle: down to the ground and forward. */
 const LEFT_TOE_OFFSET: Vec3 = { x: 0, y: -0.07, z: 0.23 };
 
+/**
+ * The sole's two contact points in the ankle's frame, metres, the same for both
+ * feet. The ball is the toe joint's rest offset. The heel is a point and not a
+ * joint: as low as the toe, 0.07 m behind the ankle. The figure's heel is drawn
+ * from it too (decision 8 of `docs/changes/19-stepping/design.md`).
+ */
+export const STICK_PLUS_SOLE: { readonly heel: Vec3; readonly ball: Vec3 } = {
+  heel: { x: 0, y: LEFT_TOE_OFFSET.y, z: -0.07 },
+  ball: LEFT_TOE_OFFSET,
+};
+
 type Side = 'left' | 'right';
 
 /** The side-independent part of a sided joint's name. */

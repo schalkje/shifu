@@ -2,11 +2,12 @@
  * Evaluating a movement into a pose (decisions 3 and 4 of
  * `docs/changes/5-stick-plus-figure/design.md`; FIGURE-6, 7, 11 and 13).
  * `blend.ts` uses the constraint step too (decision 4 of
- * `docs/changes/20-guided-session/design.md`).
+ * `docs/changes/20-guided-session/design.md`). The movement's steps are solved
+ * in `steps.ts`.
  *
  * Units follow `skeleton/types.ts`: metres and degrees, y up, the figure
  * facing +z; time in seconds. The engine works for any skeleton and any
- * movement: it reads channels and constraints from the data and names no
+ * movement: it reads channels, constraints and steps from the data and names no
  * joint and no movement.
  */
 
@@ -25,6 +26,7 @@ import type {
   WorldTransforms,
 } from '../skeleton/types';
 import { interpolateChannel } from './interpolate';
+import { solveSteps } from './steps';
 import type {
   ChannelKey,
   EvaluateFn,
@@ -141,7 +143,9 @@ export const solveConstraints: SolveConstraintsFn = <J extends string>(
  * `types.ts`). `t` is clamped to `[0, duration]` (`NaN` counts as 0). Each
  * channel is interpolated (`interpolateChannel`), the angles are clamped to
  * the joint limits (`clampToLimits`), then each `plant` constraint is solved
- * in order (`solveConstraints`); the solved angles are not clamped again.
+ * in order (`solveConstraints`), and then the movement's steps (`solveSteps`);
+ * the solved angles are not clamped again. Throws a `RangeError` if a step key
+ * is wrong, whatever `t` is (FIGURE-18.6).
  *
  * Every joint of the skeleton is present in the result. Channels that name a
  * joint the skeleton lacks are ignored. The result depends only on the
@@ -154,5 +158,5 @@ export const evaluate: EvaluateFn = <J extends string>(
 ): Pose<J> => {
   const time = clampTime(t, movement.duration);
   const pose = clampToLimits(skeleton, interpolatePose(movement, skeleton, time));
-  return solveConstraints(movement, skeleton, pose);
+  return solveSteps(movement, skeleton, solveConstraints(movement, skeleton, pose), time);
 };

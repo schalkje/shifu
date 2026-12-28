@@ -1,9 +1,12 @@
 /**
- * Types of the animation layer: the movement definition format, per-channel
- * interpolation, evaluation into a pose, blending between poses, and the
- * playback state machine. Decisions 3, 4 and 5 of the change folder for #5
- * (`docs/changes/5-stick-plus-figure/design.md`); blending is decisions 4 and
- * 6 of the one for #20 (`docs/changes/20-guided-session/design.md`).
+ * Types of the animation layer: the movement definition format with its
+ * constraints and steps, per-channel interpolation, evaluation into a pose,
+ * blending and stepping between poses, and the playback state machine. Decisions
+ * 3, 4 and 5 of the change folder for #5
+ * (`docs/changes/5-stick-plus-figure/design.md`); blending is decisions 4 and 6
+ * of the one for #20 (`docs/changes/20-guided-session/design.md`); steps are
+ * decisions 1, 2, 3 and 5, and transitions 6 and 7, of the one for #19
+ * (`docs/changes/19-stepping/design.md`).
  *
  * This layer is pure (FIGURE-14): it imports no rendering library, no browser
  * API and no UI framework. It names no movement (FIGURE-13).
@@ -12,8 +15,9 @@
  * facing +z. Movement time is in seconds; only `Playback.advance` takes
  * milliseconds, because frame clocks count in milliseconds.
  *
- * Implementations live in `interpolate.ts`, `evaluate.ts`, `blend.ts` and
- * `playback.ts`, each exporting functions of the `...Fn` types here.
+ * Implementations live in `interpolate.ts`, `evaluate.ts`, `blend.ts`,
+ * `transition.ts` and `playback.ts`, each exporting functions of the `...Fn`
+ * types here, and in `steps.ts`, whose functions work on the step types here.
  */
 
 import type { EulerDeg, Pose, Skeleton, TwoBoneChain, Vec3 } from '../skeleton/types';
@@ -69,6 +73,135 @@ export interface PlantConstraint<J extends string = string> {
  */
 export type MovementConstraint<J extends string = string> = PlantConstraint<J>;
 
+// ---------------------------------------------------------------------------
+// Steps (decisions 1, 2, 3 and 5 of #19)
+// ---------------------------------------------------------------------------
+
+/**
+ * How a foot meets the ground: flat on it, on its heel or its ball, or not at
+ * all.
+ */
+export type FootContact = 'flat' | 'heel' | 'ball' | 'air';
+
+/** The sole's contact points in the ankle's frame, metres. Both have the same y. */
+export interface Sole {
+  readonly heel: Vec3;
+  readonly ball: Vec3;
+}
+
+/**
+ * Where a foot stands: the ankle seen from above when the foot stands flat, in
+ * metres, and the heading in degrees. Heading 0 points the toes to +z, a
+ * positive heading turns them to +x, for the left and the right foot alike.
+ */
+export interface FootPlace {
+  readonly x: number;
+  readonly z: number;
+  readonly heading: number;
+}
+
+/** The foot stands flat and still until `time`. */
+export interface FlatKey {
+  readonly time: number;
+  readonly contact: 'flat';
+}
+
+/**
+ * The heel or the ball stays where it is until `time`, while the foot turns
+ * and rolls about it.
+ */
+export interface RollKey {
+  readonly time: number;
+  readonly contact: 'heel' | 'ball';
+  /** Degrees, at `time`. Omitted: the heading the foot has. */
+  readonly heading?: number;
+  /**
+   * Degrees, at `time`; positive lifts the toes. At least 0 on the heel, at most
+   * 0 on the ball. Omitted: 0.
+   */
+  readonly pitch?: number;
+}
+
+/** The foot moves through the air, and lands at `time`. */
+export interface AirKey {
+  readonly time: number;
+  readonly contact: 'air';
+  /**
+   * Where it lands: the ankle seen from above, metres, when the foot is flat
+   * there. A foot that lands with a pitch above 0 lands on its heel, and below 0
+   * on its ball, with that point where it is when the foot is flat.
+   */
+  readonly to: { readonly x: number; readonly z: number };
+  /** Degrees, at `time`. Omitted: the heading the foot has. */
+  readonly heading?: number;
+  /** Degrees, at `time`; positive lifts the toes. Omitted: 0. */
+  readonly pitch?: number;
+  /** How far the ankle rises on the way, metres. Omitted: 0.08. */
+  readonly lift?: number;
+}
+
+/**
+ * What a foot does from the key before, or from time 0, until `time`, in
+ * seconds. At `time` the foot is at rest, and in between it eases, so its
+ * position and velocity are continuous where the contact changes.
+ */
+export type FootKey = FlatKey | RollKey | AirKey;
+
+/**
+ * What one foot does over the movement (FIGURE-18). The two-bone solver sets
+ * the leg so that the ankle follows, and the knee bends towards the foot's
+ * heading. After the last key the foot stays as it is.
+ *
+ * The root has to be low enough for the leg to reach. Otherwise the foot hangs
+ * above the ground, and a transition takes it for a foot in the air.
+ *
+ * Key times are strictly increasing within `(0, duration]`. A `flat` key needs
+ * a foot that is flat already, a `heel` key a pitch of at least 0 before and
+ * after, a `ball` key one of at most 0. `resolveSteps` (`steps.ts`) refuses
+ * other keys with a `RangeError`.
+ */
+export interface FootSteps<J extends string = string> {
+  /** The leg, for example `{ start: 'leftHip', mid: 'leftKnee', end: 'leftAnkle' }`. */
+  readonly chain: TwoBoneChain<J>;
+  readonly sole: Sole;
+  /** Where the foot stands, flat, at time 0. */
+  readonly start: FootPlace;
+  readonly keys: readonly FootKey[];
+}
+
+/**
+ * A foot at one moment: the ankle's world position, and how the foot is turned,
+ * in degrees. A positive heading turns the toes to +x, a positive pitch lifts
+ * them.
+ */
+export interface Foot {
+  readonly ankle: Vec3;
+  readonly heading: number;
+  readonly pitch: number;
+}
+
+/** A foot at one moment, and how it meets the ground. */
+export interface FootState extends Foot {
+  readonly contact: FootContact;
+}
+
+/** One key resolved: what the foot does from `start` to `end`, in seconds. */
+export interface FootSpan {
+  readonly start: number;
+  readonly end: number;
+  readonly contact: FootContact;
+  /** The foot at `start`. */
+  readonly from: Foot;
+  /** The foot at `end`. */
+  readonly to: Foot;
+  /** Metres; 0 unless `contact` is `'air'`. */
+  readonly lift: number;
+}
+
+// ---------------------------------------------------------------------------
+// The movement (decisions 3 and 4)
+// ---------------------------------------------------------------------------
+
 /**
  * A movement: data the engine plays, whatever it shows (FIGURE-13).
  *
@@ -83,6 +216,11 @@ export interface Movement<J extends string = string> {
   readonly duration: number;
   readonly keyframes: readonly Keyframe<J>[];
   readonly constraints?: readonly MovementConstraint<J>[];
+  /**
+   * The feet that step, one entry per foot. They are solved after
+   * `constraints`, so an entry replaces a `plant` of the same leg.
+   */
+  readonly steps?: readonly FootSteps<J>[];
 }
 
 // ---------------------------------------------------------------------------
@@ -118,10 +256,12 @@ export type InterpolateChannelFn = (keys: readonly ChannelKey[], t: number) => n
  * to `[0, duration]`. In order, it:
  * 1. interpolates every channel on its own (`InterpolateChannelFn`);
  * 2. clamps the angles to the joint limits (`ClampToLimitsFn`);
- * 3. applies the movement's constraints (`SolveConstraintsFn`).
+ * 3. applies the movement's constraints (`SolveConstraintsFn`);
+ * 4. sets the legs of the movement's steps (`solveSteps` in `steps.ts`).
  *
  * Returns a pose with every joint of the skeleton present. The result depends
- * only on the movement, the skeleton and `t` (FIGURE-11).
+ * only on the movement, the skeleton and `t` (FIGURE-11). Throws a `RangeError`
+ * if a step key is wrong (FIGURE-18.6).
  */
 export type EvaluateFn = <J extends string>(
   movement: Movement<J>,
@@ -152,7 +292,7 @@ export type SolveConstraintsFn = <J extends string>(
  * `a + (b - a) * (3u^2 - 2u^3)`, then the movement's constraints are solved
  * (`SolveConstraintsFn`); every joint of the skeleton is present. Angles are
  * interpolated per axis, so they stay within the limits the two poses are
- * within. The arguments are not mutated.
+ * within. The arguments are not mutated. The movement's `steps` are not solved.
  */
 export type BlendPosesFn = <J extends string>(
   movement: Movement<J>,
@@ -167,6 +307,62 @@ export type BlendPosesFn = <J extends string>(
  * or an angle by more than 1e-4 degrees. An absent joint counts as angles 0.
  */
 export type PosesDifferFn = <J extends string>(a: Pose<J>, b: Pose<J>) => boolean;
+
+// ---------------------------------------------------------------------------
+// Transitions (decisions 6 and 7 of #19)
+// ---------------------------------------------------------------------------
+
+/** One step of a transition: one foot goes to another place. */
+export interface TransitionStep<J extends string = string> {
+  /** The ankle: the `end` of the foot's chain. */
+  readonly foot: J;
+  /**
+   * The foot is off the ground from `start` to `end`, in seconds from the start
+   * of the transition. `start` is 0 for a foot that is in the air in the first
+   * pose, and `end` the duration for one that is in the last pose.
+   */
+  readonly start: number;
+  readonly end: number;
+  readonly from: FootPlace;
+  /**
+   * The heading turns the short way from the one in `from`, so it can go beyond
+   * 180 degrees.
+   */
+  readonly to: FootPlace;
+}
+
+/** The way from one pose to another, planned (FIGURE-19). */
+export interface Transition<J extends string = string> {
+  /** Seconds; 0 when the poses do not differ. */
+  readonly duration: number;
+  /** In order of time, one foot at a time; empty when no foot steps. */
+  readonly steps: readonly TransitionStep<J>[];
+  /**
+   * The pose at `t` seconds. At `t <= 0` or `NaN` it is the first pose itself,
+   * at `t >= duration` the last one itself. It depends only on `t`.
+   */
+  poseAt(t: number): Pose<J>;
+}
+
+/**
+ * Plans the way from `from` to `to`, two poses of `movement` (`transition.ts`).
+ * It reads from the poses where the feet of the movement's `steps` stand.
+ *
+ * - Poses that do not differ (`PosesDifferFn`) take no time.
+ * - Where no foot stands elsewhere, or the movement has no `steps`, it is a blend
+ *   of 1 s.
+ * - Otherwise the figure steps there, one foot at a time.
+ *
+ * Works for any two poses, also with a foot in the air, and never refuses them
+ * for being far apart. The movement has at most two feet in `steps`, and at most
+ * one of them is in the air in a pose. The arguments are not mutated.
+ */
+export type PlanTransitionFn = <J extends string>(
+  movement: Movement<J>,
+  skeleton: Skeleton<J>,
+  from: Pose<J>,
+  to: Pose<J>,
+) => Transition<J>;
 
 // ---------------------------------------------------------------------------
 // Playback (decision 5)

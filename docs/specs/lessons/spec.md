@@ -4,8 +4,10 @@ Part of the [Shifu specs](../README.md).
 
 - **Prefix:** `LESSON`
 - **Implemented by:** `app/src/lessons/`, `app/src/animation/blend.ts`,
+  `app/src/animation/steps.ts`, `app/src/animation/transition.ts`,
   `app/src/ui/LessonControls.tsx`, `app/src/ui/SessionScreen.tsx`.
-- **Decisions:** [ADR 0011](../../adr/0011-lessons-as-data.md).
+- **Decisions:** [ADR 0011](../../adr/0011-lessons-as-data.md),
+  [ADR 0013](../../adr/0013-steps-as-foot-keys.md).
 
 A lesson guides practice of one movement through segments with timed cues. The
 app plays it hands-free, so that you can follow along and step in only to
@@ -95,15 +97,18 @@ and speak flag.
 ### Requirement LESSON-4: No jumps
 
 When the pose at the end of a segment or repetition differs from the pose the
-next one starts in, the session SHALL insert a blend of 1 s between them. Exit,
-and play after the end, go to the start pose at once.
+next one starts in, the session SHALL insert a blend between them. It lasts 1 s
+when the feet stand in the same places; otherwise the figure steps there, for
+as long as the steps take. Exit, and play after the end, go to the start pose
+at once.
 
 #### Scenario LESSON-4.1: Blends only where poses differ
 
 - **WHEN** a session lists its segments and blends
-- **THEN** there is a blend of 1 s wherever two consecutive poses differ, and none where they are the same
+- **THEN** there is a blend wherever two consecutive poses differ, and none where they are the same
+- **AND** it lasts 1 s wherever the feet of the two poses stand in the same places
 
-**Verified by:** [`session.test.ts`](../../../app/src/lessons/session.test.ts)
+**Verified by:** [`session.test.ts`](../../../app/src/lessons/session.test.ts), [`session-steps.test.ts`](../../../app/src/lessons/session-steps.test.ts)
 
 #### Scenario LESSON-4.2: The figure never jumps
 
@@ -113,6 +118,16 @@ and play after the end, go to the start pose at once.
 - **AND** every planted ankle stays within 1e-6 m of its target
 
 **Verified by:** [`session.test.ts`](../../../app/src/lessons/session.test.ts)
+
+#### Scenario LESSON-4.3: Steps back where the feet stand elsewhere
+
+- **GIVEN** a lesson on the stepping test movement
+- **WHEN** the session goes to a pose whose feet stand elsewhere, at a repetition, a new segment, Next or Back
+- **THEN** the figure steps there, one foot at a time, the other still within 1 mm
+- **AND** no joint moves more than 2 mm between samples 1 ms apart
+- **AND** the time the planned steps take is in the durations the session reports before it starts
+
+**Verified by:** [`session-steps.test.ts`](../../../app/src/lessons/session-steps.test.ts)
 
 ### Requirement LESSON-5: Pause and resume
 
