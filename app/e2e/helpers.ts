@@ -5,6 +5,9 @@
  * `docs/changes/17-app-shell/test-design.md`, and the measures of
  * `docs/changes/5-stick-plus-figure/test-design.md`.
  *
+ * `openDrawer` and `closeDrawer` also serve the panel behind More on the lesson
+ * page.
+ *
  * `openApp` opens the Lesson screen at `/#/lesson/1` in a theme, dark unless
  * told otherwise. The sample session at `/#/session` has its own helpers in
  * `lesson.spec.ts`.
@@ -106,9 +109,10 @@ async function toggleDrawer(page: Page, open: boolean): Promise<void> {
   // In one call: while the movement plays, each call to the page waits for a frame.
   const state = () =>
     page.evaluate(() => {
-      const drawer = document.querySelector('#more-drawer');
+      const drawer = document.querySelector('#more-drawer, #lesson-more');
       return drawer
         ? {
+            id: drawer.id,
             open: drawer.getAttribute('data-open'),
             visibility: getComputedStyle(drawer).visibility,
             animations: drawer.getAnimations().length,
@@ -116,17 +120,24 @@ async function toggleDrawer(page: Page, open: boolean): Promise<void> {
         : null;
     });
   const before = await state();
-  // The session screen has no drawer.
+  // Home has neither.
   if (before === null) return;
-  if (before.open !== String(open)) await clickBar(page, 'More');
+  if (before.open !== String(open)) {
+    // The lesson page's row of buttons does not fade.
+    if (before.id === 'more-drawer') await clickBar(page, 'More');
+    else await buttonOf(page, 'More').click();
+  }
   // Its transition is over.
   const visibility = open ? 'visible' : 'hidden';
-  await expect.poll(state).toEqual({ open: String(open), visibility, animations: 0 });
+  await expect.poll(state).toMatchObject({ open: String(open), visibility, animations: 0 });
 }
 
-/** Opens the drawer with the mouse, unless it is open, and waits until it stands still. */
+/**
+ * Opens the drawer, or the lesson page's panel, with the mouse, unless it is open,
+ * and waits until it stands still.
+ */
 export const openDrawer = (page: Page): Promise<void> => toggleDrawer(page, true);
-/** Closes the drawer with the mouse, unless it is closed, and waits until it has gone. */
+/** Closes the drawer or the panel with the mouse, unless it is closed, and waits until it has gone. */
 export const closeDrawer = (page: Page): Promise<void> => toggleDrawer(page, false);
 
 /** Sets the Timeline to `t` seconds, in the drawer. */

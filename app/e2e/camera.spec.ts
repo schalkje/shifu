@@ -6,7 +6,7 @@
  * controls are in the Lesson screen's drawer, which the helpers open.
  */
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './fixtures';
 import {
   type Bounds,
   buttonOf,

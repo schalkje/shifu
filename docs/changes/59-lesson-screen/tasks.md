@@ -86,7 +86,7 @@ change.
 - **Complexity:** medium
 - **Owns:** `app/e2e/`, `app/playwright.config.ts`, `docs/changes/59-lesson-screen/evidence/`
 - **Covers:** LESSON-9.3, LESSON-9.4, LESSON-10.1, LESSON-10.2, LESSON-11.1, LESSON-11.2, LESSON-11.3, LESSON-11.4
-- **Status:** todo
+- **Status:** done
 
 Test the page in Chromium and WebKit, open More where present tests use a control
 that moved there, and take pictures at the three sizes with the panel open and

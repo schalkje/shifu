@@ -12,7 +12,7 @@
  * lesson plays only as far as a test steps it.
  */
 
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from './fixtures';
 import {
   buttonOf,
   canvasOf,
@@ -168,11 +168,14 @@ test.describe('lesson page', () => {
     await expect(lessonOf(page)).toBeVisible();
     await expect(timelineOf(page)).toHaveCount(0);
     await expect(speedOf(page)).toHaveCount(0);
-    await expect(buttonOf(page, 'More')).toHaveCount(0);
+    await expect(buttonOf(page, 'More')).toHaveCount(1);
+    const names = ['Follow me', 'Front', 'Side', 'Rear', 'Mirror'];
+    await expect(rotationOf(page)).toHaveCount(0);
+    for (const name of names) await expect(buttonOf(page, name)).toHaveCount(0);
+
+    await buttonOf(page, 'More').click();
     await expect(rotationOf(page)).toBeVisible();
-    for (const name of ['Follow me', 'Front', 'Side', 'Rear', 'Mirror']) {
-      await expect(buttonOf(page, name)).toBeVisible();
-    }
+    for (const name of names) await expect(buttonOf(page, name)).toBeVisible();
   });
 
   test('LESSON-9.1: no link on Home leads to the session', async ({ page }) => {

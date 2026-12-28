@@ -3,7 +3,7 @@
  * from `docs/changes/17-app-shell/test-design.md`.
  */
 
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from './fixtures';
 import {
   buttonOf,
   canvasOf,

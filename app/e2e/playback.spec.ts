@@ -6,7 +6,7 @@
  * Anything that depends on real time states a bound, not a point.
  */
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './fixtures';
 import { WUJI_QISHI_PHASES } from '../src/movements/wuji-qishi';
 import {
   buttonOf,

@@ -10,7 +10,7 @@
  * `(resolution: ...)` media query list, so the browser cannot show it.
  */
 
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import {
   canvasOf,
   classCountsOf,
