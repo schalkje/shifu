@@ -30,6 +30,10 @@ the folder it runs in:
 claude plugin install gimli@gimli --scope project
 ```
 
+In PowerShell, `scripts/claude.ps1` starts Claude Code in the checkout it is in,
+from any folder. Extra arguments go to `claude`, for example
+`.\scripts\claude.ps1 --continue`.
+
 The stage skills are then `/gimli:<stage>`. The steps, and how to update, are
 in [Gimli's installing guide](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/installing.md).
 

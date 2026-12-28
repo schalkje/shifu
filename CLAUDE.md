@@ -103,6 +103,7 @@ workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh` on
 - `docs/specs/`, `docs/architecture/`, `docs/adr/`, `docs/changes/`: Shifu's
   capability specs, architecture, decisions and change folders.
 - `docs/workflow-dependencies.md`: the pins of `app-ci.yml`.
+- `scripts/claude.ps1`: starts Claude Code in the checkout it is in.
 - `scripts/tests/`: empty on purpose; Gimli's `CI` workflow traces the specs
   only when this folder exists (`docs/gimli-adoption.md`).
 - `.claude/settings.json`: the Gimli pin: the marketplace at `v0.3.0` and the
