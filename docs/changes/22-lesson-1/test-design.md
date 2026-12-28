@@ -362,7 +362,7 @@ Failure without WebGL is SHELL-1.3 case e.
 
 Added after the review (T12), in `lesson-1.spec.ts`, Chromium and WebKit.
 
-- a. At 320 × 568, 360 × 800, 390 × 844, 844 × 390 and 1440 × 900, each of the
+- a. At 320 × 460, 320 × 568, 360 × 800, 390 × 844, 844 × 390 and 1440 × 900, each of the
   15 cues is put in the caption: its text starts at or below the progress bar and
   ends at or above the buttons.
 

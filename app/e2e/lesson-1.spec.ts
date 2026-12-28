@@ -282,6 +282,8 @@ test.describe('lesson 1', () => {
 
   // The longest cues take three lines on a phone and four on the narrowest one.
   for (const viewport of [
+    // What the toolbars of a browser leave of a phone of 320 x 568.
+    { width: 320, height: 460 },
     { width: 320, height: 568 },
     { width: 360, height: 800 },
     { width: 390, height: 844 },

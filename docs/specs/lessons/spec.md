@@ -247,7 +247,7 @@ development server also plays the sample lesson, at `#/session`, for the tests.
 - **WHEN** the lesson page is shown at 390 × 844 CSS px with the panel closed
 - **THEN** the canvas takes at least 65 % of the viewport height
 - **AND** at 390 × 844, 844 × 390 and 1440 × 900 the page does not scroll, every control can be reached, and every touch target is at least 44 × 44 CSS px
-- **AND** at those sizes, 360 × 800 and 320 × 568 every caption of lesson 1 stays clear of the progress bar and the buttons
+- **AND** at those sizes, 360 × 800 and 320 × 460 every caption of lesson 1 stays clear of the progress bar and the buttons
 
 **Verified by:** [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts), [`lesson-1.spec.ts`](../../../app/e2e/lesson-1.spec.ts)
 
