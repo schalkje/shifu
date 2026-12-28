@@ -60,7 +60,7 @@ Present tests that fix the sample lesson's values change with it.
 - **Complexity:** high
 - **Owns:** `app/src/ui/`
 - **Covers:** LESSON-9.3, LESSON-9.4, LESSON-10.1, LESSON-10.2, LESSON-11.1, LESSON-11.2, LESSON-11.3, LESSON-11.4
-- **Status:** todo
+- **Status:** done
 
 The turning of the camera, as a part that is tested without a browser, the
 progress bar, the panel and the layout (decisions 3 to 8).

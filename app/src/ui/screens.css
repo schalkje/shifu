@@ -1,5 +1,6 @@
 /*
- * The layout of the screens (decisions 7 to 9 of docs/changes/17-app-shell/design.md).
+ * The layout of the screens (decisions 7 to 9 of docs/changes/17-app-shell/design.md,
+ * and for the lesson page 6 to 8 of docs/changes/59-lesson-screen/design.md).
  * Colours come from tokens.css, and only in the pairs of SHELL-3.1.
  */
 
@@ -203,18 +204,20 @@ button[aria-pressed="true"] {
   min-width: 5.5rem;
 }
 
-/* The drawer: over the canvas, above the bar's row. Closed, it is behind the bar or outside. */
+/*
+ * The drawer, over the canvas, above the bar's row. Closed, it is behind the bar or
+ * outside. The lesson page's panel looks the same; its place is with that page.
+ */
 
-.drawer {
+.drawer,
+.more-panel {
   position: absolute;
   right: 0;
-  bottom: var(--bar-height);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   align-items: center;
   gap: var(--space-2);
   width: 320px;
-  max-height: calc(100dvh - var(--bar-height));
   padding: var(--space-4);
   overflow-y: auto;
   border: solid var(--color-border);
@@ -224,7 +227,13 @@ button[aria-pressed="true"] {
   transition: transform var(--duration-drawer);
 }
 
-.drawer[data-open="false"] {
+.drawer {
+  bottom: var(--bar-height);
+  max-height: calc(100dvh - var(--bar-height));
+}
+
+.drawer[data-open="false"],
+.more-panel[data-open="false"] {
   visibility: hidden;
   transform: translateX(100%);
   /*
@@ -237,12 +246,14 @@ button[aria-pressed="true"] {
 }
 
 /* Narrow, so that "Follow me" stays on one line in a column of three. */
-.drawer button {
+.drawer button,
+.more-panel button {
   padding-inline: var(--space-2);
   white-space: nowrap;
 }
 
-.drawer label {
+.drawer label,
+.more-panel label {
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: 5rem minmax(0, 1fr);
@@ -261,23 +272,85 @@ button[aria-pressed="true"] {
 }
 
 @media (orientation: portrait) {
-  .drawer {
+  .drawer,
+  .more-panel {
     left: 0;
     width: auto;
-    max-height: calc((100dvh - var(--bar-height)) * 0.4);
     border-width: 1px 0;
     border-radius: var(--radius) var(--radius) 0 0;
   }
 
-  .drawer[data-open="false"] {
+  .drawer {
+    max-height: calc((100dvh - var(--bar-height)) * 0.4);
+  }
+
+  .drawer[data-open="false"],
+  .more-panel[data-open="false"] {
     transform: translateY(100%);
   }
 }
 
-/* The sample session: the caption and a wrapping row of controls below the canvas. */
+/*
+ * The lesson page: the progress bar, the caption and a wrapping row of buttons
+ * below the canvas. The panel behind More lies over the canvas, so it is placed
+ * from here.
+ */
 
 .lesson {
+  position: relative;
   padding: var(--space-2) var(--space-4) var(--space-3);
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 40rem;
+  margin: 0 auto var(--space-1);
+}
+
+.progress-bar {
+  display: flex;
+  flex: 1;
+  gap: var(--space-1);
+  height: var(--space-2);
+}
+
+/* As wide as its `flex-grow`, the seconds of the segment. */
+.progress-part {
+  flex-basis: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  /* An outline that takes no room, so that a full part is filled to its edges. */
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: left;
+}
+
+/* As wide for "Completed" as for a round, so that the bar keeps its length. */
+.progress-label {
+  min-width: 6.5rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Forced colours drop the shadow and the fill's own colour. */
+@media (forced-colors: active) {
+  .progress-part {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  .progress-fill {
+    background: Highlight;
+  }
 }
 
 /* Two lines, with a cue or without, so that the canvas keeps its size (LESSON-9). */
@@ -297,22 +370,17 @@ button[aria-pressed="true"] {
   gap: var(--space-2) var(--space-3);
 }
 
-/* Narrower than elsewhere, so that the camera buttons take fewer rows. */
+/* Narrower than elsewhere, so that the buttons take fewer rows. */
 .controls button {
   padding-inline: var(--space-3);
   white-space: nowrap;
 }
 
-.controls label {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-/* One width whatever the voices are called, so that a long name moves nothing. */
-.controls .voice select {
-  width: 10rem;
-  text-overflow: ellipsis;
+/* Its lower edge is that of the canvas. */
+.more-panel {
+  bottom: 100%;
+  /* Of the canvas, which has the height that this block leaves. */
+  max-height: calc((100dvh - 100%) * 0.6);
 }
 
 @media (orientation: portrait) {
@@ -320,17 +388,22 @@ button[aria-pressed="true"] {
     column-gap: var(--space-2);
   }
 
-  /* A row of its own, so that the camera buttons start a row below it. */
-  .controls label {
-    flex: 1 0 100%;
+  /*
+   * It rises from its lower edge. What is still below that edge is cut off, as the
+   * text and buttons there do not hide it.
+   */
+  .more-panel {
+    clip-path: inset(0);
+    transition:
+      transform var(--duration-drawer),
+      clip-path var(--duration-drawer);
   }
 
-  .controls input {
-    flex: 1;
-  }
-
-  /* Beside Mute, not on a row of its own as Rotation is. */
-  .controls label.voice {
-    flex: 0 1 auto;
+  .more-panel[data-open="false"] {
+    clip-path: inset(0 0 100%);
+    transition:
+      transform var(--duration-drawer),
+      clip-path var(--duration-drawer),
+      visibility var(--duration-drawer);
   }
 }

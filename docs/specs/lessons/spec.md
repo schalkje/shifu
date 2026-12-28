@@ -5,7 +5,9 @@ Part of the [Shifu specs](../README.md).
 - **Prefix:** `LESSON`
 - **Implemented by:** `app/src/lessons/`, `app/src/animation/blend.ts`,
   `app/src/animation/steps.ts`, `app/src/animation/transition.ts`,
-  `app/src/ui/LessonControls.tsx`, `app/src/ui/SessionScreen.tsx`.
+  `app/src/ui/LessonControls.tsx`, `app/src/ui/LessonPanel.tsx`,
+  `app/src/ui/LessonProgressBar.tsx`, `app/src/ui/SessionScreen.tsx`,
+  `app/src/ui/camera-turn.ts`.
 - **Decisions:** [ADR 0011](../../adr/0011-lessons-as-data.md),
   [ADR 0013](../../adr/0013-steps-as-foot-keys.md).
 

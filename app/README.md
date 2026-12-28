@@ -213,8 +213,10 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
     Home;
   - the Lesson screen's `ControlBar.tsx`, `MoreDrawer.tsx` and `bar-fade.ts`
     (when the bar fades);
-  - the session's `LessonControls.tsx`, and `CameraControls.tsx`, which both
-    screens use;
+  - the session's `LessonControls.tsx`, `LessonProgressBar.tsx` and
+    `LessonPanel.tsx` (behind More), and `camera-turn.ts` (how the camera follows
+    the lesson's turns);
+  - `CameraControls.tsx` and `close-on-escape.ts`, which both screens use;
   - `theme.ts` (reads the colours), `playback-store.ts` (the stores that
     connect the controls to playback and the camera) and `screens.css` (the
     screens' layout).

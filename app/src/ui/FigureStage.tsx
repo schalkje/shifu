@@ -18,8 +18,11 @@ import { onThemeChange, readTheme } from './theme';
 
 /** What a screen plays on the figure. Pass the same object for as long as the screen is open. */
 export interface FigureSource {
-  /** Advances the screen's clock by a frame's step and returns the pose to draw. */
-  step(dtMs: number): Pose<StickPlusJointName>;
+  /**
+   * Advances the screen's clock by a frame's step and returns the pose to draw.
+   * A camera moved here is drawn in the same frame.
+   */
+  step(dtMs: number, view: View): Pose<StickPlusJointName>;
   /** Connects the screen's clock to the view; returns the function that disconnects it. */
   start(view: View): () => void;
 }
@@ -61,7 +64,7 @@ export function useFigure(source: FigureSource): Figure {
         colors,
         mirrored: mirroredStore.getSnapshot(),
         onFrame: ({ dtMs }) => {
-          view.setPose(forwardKinematics(STICK_PLUS_SKELETON, source.step(dtMs)));
+          view.setPose(forwardKinematics(STICK_PLUS_SKELETON, source.step(dtMs, view)));
         },
         onAzimuthChange: (deg) => azimuthStore.set(deg),
       });
