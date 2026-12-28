@@ -3,7 +3,8 @@
  * movement and says how to practise it (LESSON-1), and the session that plays
  * a lesson (LESSON-2 to 8). Decisions 2 and 5 to 10 of
  * `docs/changes/20-guided-session/design.md`; the names are fixed in
- * `test-design.md` of the same folder.
+ * `test-design.md` of the same folder. The turns are decisions 1 and 2 of
+ * `docs/changes/59-lesson-screen/design.md`.
  *
  * This layer is pure (FIGURE-14): it imports no rendering library, no browser
  * API and no UI framework, only math, skeleton, animation and movements.
@@ -31,6 +32,17 @@ export interface Cue {
   readonly breath: Breath;
   /** Whether to speak the text. */
   readonly speak: boolean;
+}
+
+/**
+ * A stretch of the movement in which the figure is to be seen from another
+ * side: `[from, to)` in movement seconds, on every repetition.
+ */
+export interface Turn {
+  readonly from: number;
+  readonly to: number;
+  /** Degrees, as the camera's azimuth, signed: -180 to 180, not 0. */
+  readonly angle: number;
 }
 
 /** The figure stands still while the teacher explains. */
@@ -68,6 +80,8 @@ export interface DemonstrateSegment {
   readonly repeat: number;
   /** In increasing order of `at`, within `[from, to)`. */
   readonly cues: readonly Cue[];
+  /** In order without overlap, within `[from, to]`. */
+  readonly turns?: readonly Turn[];
 }
 
 /** The whole movement at speed 1, for the student to move along with. */
@@ -77,6 +91,8 @@ export interface PractiseSegment {
   readonly repeat: number;
   /** In increasing order of `at`, within `[0, movement.duration)`. */
   readonly cues: readonly Cue[];
+  /** In order without overlap, within `[0, movement.duration]`. */
+  readonly turns?: readonly Turn[];
 }
 
 export type LessonSegment = ExplainSegment | DemonstrateSegment | HoldSegment | PractiseSegment;
@@ -179,6 +195,8 @@ export interface Session<J extends string = string> {
   advance(dtMs: number): void;
   /** The pose on screen: the same object until the position changes. */
   getPose(): Pose<J>;
+  /** The angle asked for now, degrees; 0 for none. Changes nothing. */
+  getTurn(): number;
   /** The same object until something in it changes. */
   getSnapshot(): SessionSnapshot;
   /** Calls `listener` once for each call that changed the snapshot. Returns the unsubscribe. */

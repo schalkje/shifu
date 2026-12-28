@@ -6,7 +6,7 @@ describes [`lesson-1.ts`](lesson-1.ts), which teaches the movement in
 
 This page says which published reference each phase of the movement and each
 cue of lesson 1 follows
-([LESSON-10](../../../docs/specs/lessons/spec.md#requirement-lesson-10-lesson-1)).
+([LESSON-12](../../../docs/specs/lessons/spec.md#requirement-lesson-10-lesson-1)).
 
 To check the lesson, go through the two tables below, row by row. Open the
 reference and see that it says what the row says. Where the row says "None",

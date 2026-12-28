@@ -7,8 +7,8 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
 import { WUJI_QISHI_PHASES } from '../src/movements/wuji-qishi';
+import { expect, test } from './fixtures';
 import {
   CANVAS_LABEL,
   CLASS_NAMES,
@@ -21,8 +21,8 @@ import {
   imageDiffOf,
   openApp,
   outputOf,
-  pauseAt,
   type PixelClass,
+  pauseAt,
   preset,
   settle,
   shot,

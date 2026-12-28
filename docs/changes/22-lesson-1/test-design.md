@@ -240,7 +240,7 @@ y = 1e-6.
 ### FIGURE-16.2: A blend keeps the figure's guarantees
 
 Implemented by: T3; `blend.test.ts` only changes its subject. The shipped
-movement's blends are inside LESSON-10.4.
+movement's blends are inside LESSON-12.4.
 
 | Case | Kind | Given | Expected |
 |---|---|---|---|
@@ -296,7 +296,7 @@ these times, and takes its three pictures on the way.
 
 Failure without WebGL is SHELL-1.3 case e.
 
-### LESSON-10.1: The course of the lesson
+### LESSON-12.1: The course of the lesson
 
 Implemented by: T4, in `lesson-1.test.ts` (a to e) and `fit.test.ts` (f).
 
@@ -334,7 +334,7 @@ practise 15.1 273+16      hold 16.0 289+12
 | e | normal | The practise segments | Two, indexes 13 and 15, repeat 2 each, so 4 rounds; 5 spoken cues in the first, 2 in the second |
 | f | edge | `cuesThatDoNotFit(LESSON_1)` | `[]` |
 
-### LESSON-10.2: The health note
+### LESSON-12.2: The health note
 
 Implemented by: T4, in `lesson-1.test.ts`.
 
@@ -346,7 +346,7 @@ Implemented by: T4, in `lesson-1.test.ts`.
 
 Case c needs the file T2 writes.
 
-### LESSON-10.3: Breathing
+### LESSON-12.3: Breathing
 
 Implemented by: T4, in `lesson-1.test.ts`. The arms start to rise at movement
 time 6 and to lower at 10.
@@ -358,7 +358,7 @@ time 6 and to lower at 10.
 | c | normal | A session, one `advance` to each rise: 128.2, 137.2, 218.4, 236.6, 260.8, 279 s | The active cue has `breath` `in` and `speak` true; 0.01 s earlier it does not (it is another cue or none) |
 | d | normal | The same for each lowering: 171.2, 180.2, 222.4, 240.6, 264.8, 283 s | The same with `out` |
 
-### LESSON-10.4: The figure never jumps
+### LESSON-12.4: The figure never jumps
 
 Implemented by: T4, in `lesson-1.test.ts`, as one pass in one test with a
 timeout of 120000 ms.

@@ -2,8 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import { evaluate } from '../animation/evaluate';
 import type { Movement } from '../animation/types';
-import { TEST_WAVE } from '../movements/test-wave';
 import { TEST_PLANTED } from '../movements/test-planted';
+import { TEST_WAVE } from '../movements/test-wave';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { Pose, StickPlusJointName, WorldTransforms } from '../skeleton/types';
@@ -1054,5 +1054,85 @@ describe('exit', () => {
     done.exit();
     expect(seen.events).toEqual([]);
     expect(snap(done)).toEqual(READY);
+  });
+});
+
+/** `TURN_LESSON` of the test design of #59: two turns that touch, in two repetitions. */
+const TURN_LESSON: StickLesson = deepFreeze({
+  id: 'turn',
+  title: 'Turn',
+  movement: TEST_PLANTED,
+  segments: [
+    {
+      kind: 'demonstrate',
+      from: 2,
+      to: 6,
+      speed: 0.5,
+      repeat: 2,
+      cues: [],
+      turns: [
+        { from: 2, to: 3, angle: -45 },
+        { from: 3, to: 4, angle: 90 },
+      ],
+    },
+  ],
+});
+
+describe('the angle asked for', () => {
+  it('LESSON-11.1: the sample lesson asks for 30 degrees during its turn, else 0', () => {
+    expect(newSession().getTurn(), 'ready').toBe(0);
+    for (const [t, angle] of [
+      [1, 0],
+      [10, 0],
+      [22, 0],
+      [25.999, 0],
+      [26, 30],
+      [31.999, 30],
+      [32, 0],
+      [39, 30],
+      [44.999, 30],
+      [45, 0],
+      [49, 0],
+    ]) {
+      expect(at(t).getTurn(), `at ${t}`).toBe(angle);
+    }
+  });
+
+  it('LESSON-11.1: the turn starts on time also after many small steps', () => {
+    const session = newSession();
+    session.play();
+    for (let i = 0; i < 260; i += 1) {
+      session.advance(100);
+    }
+    expect(session.getTurn()).toBe(30);
+  });
+
+  it('LESSON-11.1: turns are on every repetition, at its speed, and not in a blend', () => {
+    for (const [t, angle] of [
+      [0, -45],
+      [1.999, -45],
+      [2, 90],
+      [4, 0],
+      [8.5, 0],
+      [9, -45],
+      [11, 90],
+      [13, 0],
+    ]) {
+      expect(at(t, TURN_LESSON).getTurn(), `at ${t}`).toBe(angle);
+    }
+  });
+
+  it('LESSON-11.1: the angle is that of the position, also while paused', () => {
+    const session = at(28);
+    expect(session.getTurn(), 'playing').toBe(30);
+    expectNothing(session, () => session.getTurn(), 'getTurn');
+    session.pause();
+    expect(session.getTurn(), 'paused').toBe(30);
+    session.back();
+    expect(session.getTurn(), 'after back').toBe(0);
+    session.next();
+    expect(session.getTurn(), 'after next').toBe(0);
+    session.exit();
+    expect(session.getTurn(), 'after exit').toBe(0);
   });
 });

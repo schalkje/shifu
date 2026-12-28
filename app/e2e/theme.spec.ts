@@ -4,7 +4,7 @@
  * here as literals, not read from the stylesheet.
  */
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './fixtures';
 import {
   buttonOf,
   classCountsOf,

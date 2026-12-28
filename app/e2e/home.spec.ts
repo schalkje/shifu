@@ -14,7 +14,7 @@
  */
 
 import path from 'node:path';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from './fixtures';
 import {
   advance,
   buttonOf,
@@ -191,7 +191,7 @@ async function pressNext(page: Page, times: number): Promise<void> {
   for (let i = 0; i < times; i++) await buttonOf(page, 'Next').click();
 }
 
-/** The Home link of the Lesson screen and the session. */
+/** The Home link of the Movement screen and the lesson page. */
 async function goHome(page: Page): Promise<void> {
   await linkOf(page, 'Home').click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shifu');

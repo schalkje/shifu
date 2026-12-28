@@ -1,13 +1,13 @@
 /**
  * FIGURE-9 (playback controls) and FIGURE-15 (frames on demand) in the
- * browser, on the Lesson screen. Cases from
+ * browser, on the Movement screen. Cases from
  * `docs/changes/5-stick-plus-figure/test-design.md`, and FIGURE-15.2 n and o from
  * `docs/changes/17-app-shell/test-design.md`.
  * Anything that depends on real time states a bound, not a point.
  */
 
-import { expect, type Page, test } from '@playwright/test';
 import { WUJI_QISHI_PHASES } from '../src/movements/wuji-qishi';
+import { expect, type Page, test } from './fixtures';
 import {
   buttonOf,
   clickBar,

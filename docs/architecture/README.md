@@ -24,8 +24,10 @@ parts are in the designs of
 [change 19](../changes/19-stepping/design.md),
 [change 20](../changes/20-guided-session/design.md),
 [change 21](../changes/21-voice-cues/design.md),
-[change 22](../changes/22-lesson-1/design.md) and
-[change 23](../changes/23-home-progress/design.md). The code in
+[change 22](../changes/22-lesson-1/design.md),
+[change 23](../changes/23-home-progress/design.md),
+[change 58](../changes/58-recorded-voice/design.md) and
+[change 59](../changes/59-lesson-screen/design.md). The code in
 [`app/src/`](../../app/src/) has eight layers, lowest first:
 
 - [`math/`](../../app/src/math/): vectors and quaternions;
@@ -42,27 +44,40 @@ parts are in the designs of
   ([ADR 0011](../adr/0011-lessons-as-data.md)), its validator, the session that
   plays a lesson, lesson 1 (`lesson-1.ts`, with its references in
   [`lesson-1.md`](../../app/src/lessons/lesson-1.md)), the sample lesson on
-  `test-planted.ts`, which only tests and the development server use, and the
-  lesson path of Yang 24 as data (`path.ts`);
+  `test-planted.ts`, which only tests and the development server use, the list of
+  the lessons whose cues are recorded (`shipped.ts`) and the lesson path of Yang
+  24 as data (`path.ts`). A segment's turns are data, and the session gives the
+  camera angle they ask for at a moment; the session knows no camera;
 - [`progress/`](../../app/src/progress/): what the user has practised. It holds
   pure rules, a store and the recorder that the playing screens feed.
   `app-progress.ts` makes the app's one store, and is the only file of the layer
   that touches `localStorage`, the clock and `pagehide`;
-- [`voice/`](../../app/src/voice/): speaks a session's cues through the
-  browser's speech synthesiser. It follows the session and never drives it,
-  imports only types from `lessons`, and touches no browser global at import.
-  It stores the voice settings in `localStorage` under `shifu.voice`, beside the
-  progress's `shifu.progress`;
+- [`voice/`](../../app/src/voice/): speaks a session's cues by playing
+  recordings ([ADR 0014](../adr/0014-recorded-voice.md)), with a player
+  (`recorded.ts`) and the list of the recordings (`recordings.json`). It follows
+  the session and never drives it, imports only types from `lessons`, and
+  touches no browser global at import. It stores the voice settings in
+  `localStorage` under `shifu.voice`, beside the progress's `shifu.progress`;
 - the view: [`render/`](../../app/src/render/) draws with Three.js,
   [`ui/`](../../app/src/ui/) holds the React screens and controls, and
   [`styles/`](../../app/src/styles/) the colours and element styles.
   [`main.tsx`](../../app/src/main.tsx) loads the stylesheets and mounts
-  [`App`](../../app/src/ui/App.tsx).
+  [`App`](../../app/src/ui/App.tsx). The lesson page turns the camera towards
+  the angle the session gives; the lessons and render layers do not move it.
 
 Each layer imports only lower layers. `math`, `skeleton`, `animation`,
 `movements` and `lessons` import neither React, Three.js nor the DOM
 (FIGURE-14, checked by [`layers.test.ts`](../../app/src/layers.test.ts)), so a
 later 2D view can reuse them.
+
+### Recordings
+
+The recordings are files in [`app/public/voice/`](../../app/public/), served
+with the app. A developer's script in [`app/tools/voice/`](../../app/tools/)
+makes them beforehand for the lessons in `lessons/shipped.ts` and writes their
+list, `voice/recordings.json`. It has its own `package.json` and lockfile; the
+app's install and CI never run it, and nothing of it is in the build
+([how to record](../../app/README.md#recording-a-lesson)).
 
 ### Screens
 
@@ -97,6 +112,9 @@ later 2D view can reuse them.
   ([SHELL-6](../specs/app-shell/spec.md#requirement-shell-6-the-bar-fades)) is
   in [`ui/bar-fade.ts`](../../app/src/ui/bar-fade.ts), apart from the DOM. The
   bar keeps its 56 px row while faded, so the canvas never resizes.
+- **Putting the page away.** `SessionScreen` pauses the session at
+  `visibilitychange`, when the page becomes hidden, and at `pagehide`
+  ([VOICE-2.3](../specs/voice/spec.md#scenario-voice-23-putting-the-page-away)).
 
 One frame: the screen's clock takes the elapsed time and gives a pose;
 `forwardKinematics` gives world transforms; the view moves its meshes and

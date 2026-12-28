@@ -5,9 +5,10 @@
  * the canvas and keeps it while faded.
  */
 
-import { type RefObject, useEffect, useRef } from 'react';
+import { type RefObject, useRef } from 'react';
 import type { Playback } from '../animation/types';
 import { useBarFade } from './bar-fade';
+import { useCloseOnEscape } from './close-on-escape';
 import { DRAWER_ID } from './MoreDrawer';
 
 export interface ControlBarProps {
@@ -23,18 +24,7 @@ export function ControlBar(props: ControlBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
   const moreRef = useRef<HTMLButtonElement>(null);
   const faded = useBarFade(barRef, stageRef, !playing || drawerOpen);
-
-  useEffect(() => {
-    if (!drawerOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return;
-      // First, so that the closed drawer never holds the focus.
-      moreRef.current?.focus();
-      onDrawerChange(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [drawerOpen, onDrawerChange]);
+  useCloseOnEscape(drawerOpen, onDrawerChange, moreRef);
 
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset is for a form; this is a group of buttons.

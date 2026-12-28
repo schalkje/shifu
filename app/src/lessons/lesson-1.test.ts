@@ -228,11 +228,11 @@ function at(seconds: number): Session<StickPlusJointName> {
 }
 
 describe('lesson 1: the course', () => {
-  it('LESSON-10.1: the lesson is valid', () => {
+  it('LESSON-12.1: the lesson is valid', () => {
     expect(validateLesson(LESSON_1)).toEqual([]);
   });
 
-  it('LESSON-10.1: teaches Wuji to Qi Shi with the script of the design', () => {
+  it('LESSON-12.1: teaches Wuji to Qi Shi with the script of the design', () => {
     expect(LESSON_1.id).toBe('lesson-1');
     expect(LESSON_1.title).toBe('Commencing form');
     expect(LESSON_1.movement).toBe(WUJI_QISHI);
@@ -241,7 +241,7 @@ describe('lesson 1: the course', () => {
     expect(LESSON_1.segments).toEqual(SCRIPT);
   });
 
-  it('LESSON-10.1: the plan takes 301 s, about 5 minutes', () => {
+  it('LESSON-12.1: the plan takes 301 s, about 5 minutes', () => {
     const { spans, totalDuration } = newSession();
     expect(spans.map((s) => [s.kind, s.segment, s.repetition])).toEqual(
       SPANS.map((row) => row.slice(0, 3)),
@@ -256,7 +256,7 @@ describe('lesson 1: the course', () => {
     expect(totalDuration).toBeLessThanOrEqual(330);
   });
 
-  it('LESSON-10.1: shows each moving part twice at half speed', () => {
+  it('LESSON-12.1: shows each moving part twice at half speed', () => {
     const shown = LESSON_1.segments.flatMap((s) =>
       s.kind === 'demonstrate' ? [[s.from, s.to, s.speed, s.repeat]] : [],
     );
@@ -267,7 +267,7 @@ describe('lesson 1: the course', () => {
     ]);
   });
 
-  it('LESSON-10.1: practises four times, the last two with fewer words', () => {
+  it('LESSON-12.1: practises four times, the last two with fewer words', () => {
     const practised = LESSON_1.segments.flatMap((s, index) =>
       s.kind === 'practise'
         ? [{ index, repeat: s.repeat, spoken: s.cues.filter((c) => c.speak).length }]
@@ -287,7 +287,7 @@ describe('lesson 1: the health note', () => {
     [12, 'If you have a health condition, ask your care team first.'],
   ];
 
-  it('LESSON-10.2: the first segment explains, and speaks the health note', () => {
+  it('LESSON-12.2: the first segment explains, and speaks the health note', () => {
     const [first] = LESSON_1.segments;
     expect(first.kind).toBe('explain');
     for (const [time, text] of NOTE) {
@@ -295,7 +295,7 @@ describe('lesson 1: the health note', () => {
     }
   });
 
-  it('LESSON-10.2: a played session shows the health note at 4, 8 and 12 s', () => {
+  it('LESSON-12.2: a played session shows the health note at 4, 8 and 12 s', () => {
     const session = newSession();
     session.play();
     let played = 0;
@@ -308,7 +308,7 @@ describe('lesson 1: the health note', () => {
     }
   });
 
-  it('LESSON-10.2: the references page lists every cue', () => {
+  it('LESSON-12.2: the references page lists every cue', () => {
     const lines = readFileSync(new URL('./lesson-1.md', import.meta.url), 'utf8').split('\n');
     const texts = SCRIPT.flatMap((s) => s.cues.map((c) => c.text));
     expect(texts).toHaveLength(52);
@@ -317,14 +317,14 @@ describe('lesson 1: the health note', () => {
 });
 
 describe('lesson 1: breathing', () => {
-  it('LESSON-10.3: the demonstrations say when to breathe in and out', () => {
+  it('LESSON-12.3: the demonstrations say when to breathe in and out', () => {
     expect(LESSON_1.segments[7].cues).toContainEqual(cue(6, 'Breathe in as the arms rise.', 'in'));
     expect(LESSON_1.segments[10].cues).toContainEqual(
       cue(10, 'Breathe out as the arms sink.', 'out'),
     );
   });
 
-  it('LESSON-10.3: both practices say when to breathe in and out', () => {
+  it('LESSON-12.3: both practices say when to breathe in and out', () => {
     expect(LESSON_1.segments[13].cues).toContainEqual(cue(6, 'Breathe in, arms rise.', 'in'));
     expect(LESSON_1.segments[13].cues).toContainEqual(cue(10, 'Breathe out, arms sink.', 'out'));
     expect(LESSON_1.segments[15].cues).toContainEqual(cue(6, 'Breathe in.', 'in'));
@@ -341,17 +341,17 @@ describe('lesson 1: breathing', () => {
     }
   }
 
-  it('LESSON-10.3: breathe in starts as the arms start to rise', () => {
+  it('LESSON-12.3: breathe in starts as the arms start to rise', () => {
     expectBreathStarts([128.2, 137.2, 218.4, 236.6, 260.8, 279], 'in');
   });
 
-  it('LESSON-10.3: breathe out starts as the arms start to lower', () => {
+  it('LESSON-12.3: breathe out starts as the arms start to lower', () => {
     expectBreathStarts([171.2, 180.2, 222.4, 240.6, 264.8, 283], 'out');
   });
 });
 
 describe('lesson 1: the figure never jumps', () => {
-  it('LESSON-10.4: the whole lesson in 1 ms steps, with its blends', { timeout: 120000 }, () => {
+  it('LESSON-12.4: the whole lesson in 1 ms steps, with its blends', { timeout: 120000 }, () => {
     const session = newSession();
     const worst = { move: 0, bone: 0, lowest: Number.POSITIVE_INFINITY, limit: 0, ankle: 0 };
     let samples = 0;

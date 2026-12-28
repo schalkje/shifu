@@ -12,7 +12,7 @@
  */
 
 import path from 'node:path';
-import { expect, type Locator, type Page, type TestInfo, test } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo, test } from './fixtures';
 import {
   buttonOf,
   canvasOf,

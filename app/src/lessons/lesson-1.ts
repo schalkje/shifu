@@ -1,5 +1,5 @@
 /**
- * Lesson 1, commencing form: Wuji to Qi Shi (LESSON-10; decision 5 and "The
+ * Lesson 1, commencing form: Wuji to Qi Shi (LESSON-12; decision 5 and "The
  * script" of `docs/changes/22-lesson-1/design.md`). It explains, shows each
  * part at half speed, holds, and then practises the whole movement four times,
  * the last two with fewer words.

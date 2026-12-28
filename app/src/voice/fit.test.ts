@@ -1,15 +1,27 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import type { PlaybackSpeed } from '../animation/types';
-import { LESSON_1 } from '../lessons/lesson-1';
-import { SAMPLE_LESSON } from '../lessons/sample-lesson';
+import { SHIPPED_LESSONS } from '../lessons/shipped';
 import type { Cue, Lesson, LessonSegment } from '../lessons/types';
 import { TEST_PLANTED } from '../movements/test-planted';
 import type { StickPlusJointName } from '../skeleton/types';
-import { cuesThatDoNotFit, estimateSpeechSeconds } from './fit';
+import { cuesThatDoNotFit, longestRecording, type SecondsOf } from './fit';
+import recordings from './recordings.json';
+import type { Recordings } from './types';
 
-/** Every lesson the app ships. */
-const SHIPPED: readonly Lesson<StickPlusJointName>[] = [LESSON_1, SAMPLE_LESSON];
+/** Made-up lengths, in seconds. */
+const LENGTHS = new Map([
+  ['We will raise and lower the arms.', 3.1],
+  ['Raise and lower the arms.', 2.3],
+  ['Breathe in as the arms rise.', 2.7],
+  ['Keep the shoulders relaxed.', 1.9],
+  ['Hold here and breathe softly.', 2.3],
+  ['Now move along with the figure.', 2.7],
+  ['Breathe in, arms up.', 1.9],
+  ['Breathe out, arms down.', 1.9],
+  ['Stand still.', 1.1],
+]);
+const secondsOf: SecondsOf = (text) => LENGTHS.get(text);
 
 const cue = (at: number, text: string, speak = true): Cue => ({
   at,
@@ -44,12 +56,8 @@ const demonstrate = (speed: PlaybackSpeed, ...cues: Cue[]): LessonSegment => ({
 });
 
 describe('the cues fit their time', () => {
-  it.each(SHIPPED)('VOICE-5.1 a: every spoken cue of $id fits', (shipped) => {
-    expect(cuesThatDoNotFit(shipped)).toEqual([]);
-  });
-
-  it('LESSON-10.1: every spoken cue of lesson 1 fits its time', () => {
-    expect(cuesThatDoNotFit(LESSON_1)).toEqual([]);
+  it.each(SHIPPED_LESSONS)('VOICE-5.1 a: every spoken cue of $id fits', (shipped) => {
+    expect(cuesThatDoNotFit(shipped, longestRecording(recordings))).toEqual([]);
   });
 
   it('VOICE-5.1 b: finds the three cues that did not fit', () => {
@@ -80,7 +88,7 @@ describe('the cues fit their time', () => {
       },
     );
 
-    expect(cuesThatDoNotFit(before)).toEqual([
+    expect(cuesThatDoNotFit(before, secondsOf)).toEqual([
       {
         segment: 0,
         cue: 0,
@@ -93,29 +101,22 @@ describe('the cues fit their time', () => {
     ]);
   });
 
-  it.each([
-    ['', 0.3],
-    ['Stand still.', 1.1],
-    ['Breathe in, arms up.', 1.9],
-    ['  two   words —', 1.1],
-    ['arms-up', 0.7],
-    ['Hold 5 seconds', 1.5],
-  ])('VOICE-5.1 c: estimates "%s" at %d s', (text, seconds) => {
-    expect(estimateSpeechSeconds(text)).toBeCloseTo(seconds, 9);
-  });
-
   it('VOICE-5.1 d: a cue that takes exactly its time fits, and no less', () => {
     const stand = cue(0, 'Stand still.');
 
-    expect(cuesThatDoNotFit(lesson(explain(1.1, stand)))).toEqual([]);
-    expect(cuesThatDoNotFit(lesson(explain(1.09, stand)))).toHaveLength(1);
+    expect(cuesThatDoNotFit(lesson(explain(1.1, stand)), secondsOf)).toEqual([]);
+    expect(cuesThatDoNotFit(lesson(explain(1.09, stand)), secondsOf)).toMatchObject([
+      { needed: 1.1, available: 1.09 },
+    ]);
   });
 
   it('VOICE-5.1 e: a demonstration at a lower speed gives more time', () => {
     const five = cue(0, 'Raise and lower the arms.');
 
-    expect(cuesThatDoNotFit(lesson(demonstrate(0.5, five)))).toEqual([]);
-    expect(cuesThatDoNotFit(lesson(demonstrate(1, five)))).toMatchObject([{ available: 2 }]);
+    expect(cuesThatDoNotFit(lesson(demonstrate(0.5, five)), secondsOf)).toEqual([]);
+    expect(cuesThatDoNotFit(lesson(demonstrate(1, five)), secondsOf)).toMatchObject([
+      { available: 2 },
+    ]);
   });
 
   it('VOICE-5.1 f: the time runs to the next spoken cue, past a silent one', () => {
@@ -123,14 +124,14 @@ describe('the cues fit their time', () => {
     const silent = cue(1, 'Watch the figure first.', false);
     const withNextAt = (at: number) => lesson(explain(10, six, silent, cue(at, 'Stand still.')));
 
-    expect(cuesThatDoNotFit(withNextAt(3))).toEqual([]);
-    expect(cuesThatDoNotFit(withNextAt(2))).toMatchObject([{ cue: 0, available: 2 }]);
+    expect(cuesThatDoNotFit(withNextAt(3), secondsOf)).toEqual([]);
+    expect(cuesThatDoNotFit(withNextAt(2), secondsOf)).toMatchObject([{ cue: 0, available: 2 }]);
   });
 
   it('VOICE-5.1 g: a silent cue needs no time', () => {
-    const twenty = cue(0, Array(20).fill('arms').join(' '), false);
+    const silent = cue(0, 'Watch the figure first.', false);
 
-    expect(cuesThatDoNotFit(lesson(explain(1, twenty)))).toEqual([]);
+    expect(cuesThatDoNotFit(lesson(explain(1, silent)), () => undefined)).toEqual([]);
   });
 
   it('VOICE-5.1 h: a practice cue has until the end of its repetition, listed once', () => {
@@ -140,6 +141,55 @@ describe('the cues fit their time', () => {
       cues: [cue(11, 'Stand still.')],
     };
 
-    expect(cuesThatDoNotFit(lesson(practise))).toMatchObject([{ available: 1 }]);
+    expect(cuesThatDoNotFit(lesson(practise), secondsOf)).toMatchObject([{ available: 1 }]);
+  });
+
+  it('VOICE-5.1 i: a spoken cue without a recording does not fit', () => {
+    const unrecorded = lesson(explain(10, cue(0, 'Not recorded.')));
+
+    expect(cuesThatDoNotFit(unrecorded, () => undefined)).toEqual([
+      {
+        segment: 0,
+        cue: 0,
+        text: 'Not recorded.',
+        needed: Number.POSITIVE_INFINITY,
+        available: 10,
+      },
+    ]);
+  });
+});
+
+describe('the longest recording of a text', () => {
+  /** The made-up list of the test design. */
+  const list: Recordings = {
+    voices: [
+      { id: 'bf_emma', name: 'Emma (UK)', lang: 'en-GB' },
+      { id: 'af_heart', name: 'Heart (US)', lang: 'en-US' },
+      { id: 'am_michael', name: 'Michael (US)', lang: 'en-US' },
+    ],
+    clips: {
+      'One.': { file: 'one-00000001', seconds: { bf_emma: 1, af_heart: 1.2, am_michael: 1.1 } },
+      'Two.': { file: 'two-00000002', seconds: { bf_emma: 2, af_heart: 2, am_michael: 2 } },
+    },
+  };
+
+  it('VOICE-5.1 j: is the longest over the voices, and none for an unlisted text', () => {
+    const longest = longestRecording(list);
+
+    expect(['One.', 'Two.', 'Gone.', 'constructor'].map(longest)).toEqual([
+      1.2,
+      2,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('VOICE-5.1 k: is unknown when a voice has no length', () => {
+    const partly: Recordings = {
+      ...list,
+      clips: { 'One.': { file: 'one-00000001', seconds: { bf_emma: 1, af_heart: 1.2 } } },
+    };
+
+    expect(longestRecording(partly)('One.')).toBeUndefined();
   });
 });

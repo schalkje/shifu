@@ -1,0 +1,85 @@
+{
+  "voices": [
+    {
+      "id": "bf_emma",
+      "name": "Emma (UK)",
+      "lang": "en-GB"
+    },
+    {
+      "id": "af_heart",
+      "name": "Heart (US)",
+      "lang": "en-US"
+    },
+    {
+      "id": "am_michael",
+      "name": "Michael (US)",
+      "lang": "en-US"
+    }
+  ],
+  "clips": {
+    "Raise and lower the arms.": {
+      "file": "raise-and-lower-the-arms-67773efe",
+      "seconds": {
+        "bf_emma": 1.752,
+        "af_heart": 1.704,
+        "am_michael": 1.848
+      }
+    },
+    "Breathe in as the arms rise.": {
+      "file": "breathe-in-as-the-arms-rise-0381e2ea",
+      "seconds": {
+        "bf_emma": 2.112,
+        "af_heart": 1.944,
+        "am_michael": 2.232
+      }
+    },
+    "Keep the shoulders relaxed.": {
+      "file": "keep-the-shoulders-relaxed-346dad12",
+      "seconds": {
+        "bf_emma": 1.92,
+        "af_heart": 1.632,
+        "am_michael": 1.728
+      }
+    },
+    "Breathe softly.": {
+      "file": "breathe-softly-45209f6f",
+      "seconds": {
+        "bf_emma": 1.296,
+        "af_heart": 1.08,
+        "am_michael": 1.224
+      }
+    },
+    "Follow the figure.": {
+      "file": "follow-the-figure-88fc087f",
+      "seconds": {
+        "bf_emma": 1.296,
+        "af_heart": 1.176,
+        "am_michael": 1.32
+      }
+    },
+    "Breathe in, arms up.": {
+      "file": "breathe-in-arms-up-594e026a",
+      "seconds": {
+        "bf_emma": 1.632,
+        "af_heart": 1.464,
+        "am_michael": 1.584
+      }
+    },
+    "Breathe out, arms down.": {
+      "file": "breathe-out-arms-down-06164aa8",
+      "seconds": {
+        "bf_emma": 1.68,
+        "af_heart": 1.512,
+        "am_michael": 1.728
+      }
+    },
+    "Stand still.": {
+      "file": "stand-still-34d75c48",
+      "seconds": {
+        "bf_emma": 1.2,
+        "af_heart": 0.96,
+        "am_michael": 1.056
+      }
+    }
+  }
+}

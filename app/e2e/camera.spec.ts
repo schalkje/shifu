@@ -3,16 +3,16 @@
  * azimuth, and camera changes leave the playback alone. Cases from
  * `docs/changes/5-stick-plus-figure/test-design.md`. The camera is seen
  * through the figure's bounds in screenshots; the app has no test hook. The
- * controls are in the Lesson screen's drawer, which the helpers open.
+ * controls are in the Movement screen's drawer, which the helpers open.
  */
 
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page, test } from './fixtures';
 import {
   type Bounds,
   buttonOf,
   canvasOf,
-  clickBar,
   circularDistance,
+  clickBar,
   dragCanvas,
   figureBoundsOf,
   imageDiffOf,

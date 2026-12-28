@@ -14,7 +14,7 @@
 
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { expect, type Locator, type Page, test } from '@playwright/test';
+import { expect, type Locator, type Page, test } from './fixtures';
 import {
   buttonOf,
   canvasOf,
@@ -286,10 +286,12 @@ test.describe('opening', () => {
 
   test('FIGURE-17.1: the session screen opens mirrored again after a reload', async ({ page }) => {
     await openSession(page);
+    await openDrawer(page);
     await mirrorOf(page).click();
     await expectMirror(page, false);
     await page.reload();
     await expect(canvasOf(page)).toBeVisible();
+    await openDrawer(page);
     await expectMirror(page, true);
     await expectOpensMirrored(page);
   });
@@ -426,6 +428,7 @@ test.describe('mirror toggle', () => {
     await openSession(page);
     await step(page, 8);
     const time = Number(await lessonOf(page).getAttribute('data-time'));
+    await openDrawer(page);
     await resetFaces(page);
     await mirrorOf(page).click();
     await step(page);
@@ -548,6 +551,7 @@ test.describe('rear and follow me', () => {
   }) => {
     await openSession(page);
     await pauseSession(page);
+    await openDrawer(page);
     for (const [name, azimuth, mirrored] of [
       ['Rear', '180', false],
       ['Follow me', '0', true],

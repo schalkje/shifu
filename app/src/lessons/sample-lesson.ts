@@ -6,7 +6,9 @@
  * Only the tests and the development server use it. It claims no teaching
  * authority: its cues show how a session works, not how a movement should be
  * taught. Its values are fixed in "The sample lesson" of the folder's
- * `test-design.md`.
+ * `test-design.md`; its one turn (decision 9 of
+ * `docs/changes/59-lesson-screen/design.md`) in that of the `test-design.md`
+ * there.
  */
 
 import { TEST_PLANTED } from '../movements/test-planted';
@@ -55,6 +57,7 @@ export const SAMPLE_LESSON: Lesson<StickPlusJointName> = {
         cue(6, 'Breathe out, arms down.', 'out'),
         cue(10, 'Stand still.'),
       ],
+      turns: [{ from: 2, to: 8, angle: 30 }],
     },
   ],
 };

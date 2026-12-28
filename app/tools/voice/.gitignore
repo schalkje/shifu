@@ -1,0 +1,3 @@
+node_modules/
+# The downloaded speech model, one folder per revision.
+.cache/
