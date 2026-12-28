@@ -7,6 +7,7 @@ import { WUJI_QISHI } from '../movements/wuji-qishi';
 import type { StickPlusJointName } from '../skeleton/types';
 import { cuesThatDoNotFit, longestRecording, type SecondsOf } from './fit';
 import recordings from './recordings.json';
+import type { Recordings } from './types';
 
 /** Made-up lengths, in seconds. */
 const LENGTHS = new Map([
@@ -141,5 +142,54 @@ describe('the cues fit their time', () => {
     };
 
     expect(cuesThatDoNotFit(lesson(practise), secondsOf)).toMatchObject([{ available: 1 }]);
+  });
+
+  it('VOICE-5.1 i: a spoken cue without a recording does not fit', () => {
+    const unrecorded = lesson(explain(10, cue(0, 'Not recorded.')));
+
+    expect(cuesThatDoNotFit(unrecorded, () => undefined)).toEqual([
+      {
+        segment: 0,
+        cue: 0,
+        text: 'Not recorded.',
+        needed: Number.POSITIVE_INFINITY,
+        available: 10,
+      },
+    ]);
+  });
+});
+
+describe('the longest recording of a text', () => {
+  /** The made-up list of the test design. */
+  const list: Recordings = {
+    voices: [
+      { id: 'bf_emma', name: 'Emma (UK)', lang: 'en-GB' },
+      { id: 'af_heart', name: 'Heart (US)', lang: 'en-US' },
+      { id: 'am_michael', name: 'Michael (US)', lang: 'en-US' },
+    ],
+    clips: {
+      'One.': { file: 'one-00000001', seconds: { bf_emma: 1, af_heart: 1.2, am_michael: 1.1 } },
+      'Two.': { file: 'two-00000002', seconds: { bf_emma: 2, af_heart: 2, am_michael: 2 } },
+    },
+  };
+
+  it('VOICE-5.1 j: is the longest over the voices, and none for an unlisted text', () => {
+    const longest = longestRecording(list);
+
+    expect(['One.', 'Two.', 'Gone.', 'constructor'].map(longest)).toEqual([
+      1.2,
+      2,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('VOICE-5.1 k: is unknown when a voice has no length', () => {
+    const partly: Recordings = {
+      ...list,
+      clips: { 'One.': { file: 'one-00000001', seconds: { bf_emma: 1, af_heart: 1.2 } } },
+    };
+
+    expect(longestRecording(partly)('One.')).toBeUndefined();
   });
 });
