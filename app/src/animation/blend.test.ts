@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
 import { TEST_WAVE } from '../movements/test-wave';
-import { WUJI_QISHI } from '../movements/wuji-qishi';
+import { TEST_PLANTED } from '../movements/test-planted';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { EulerDeg, Pose, StickPlusJointName } from '../skeleton/types';
@@ -18,7 +18,7 @@ type StickMovement = Movement<StickPlusJointName>;
 
 /** `W(t)` and `Q(t)` of the test design, frozen. */
 const W = (t: number): StickPose => deepFreeze(evaluate(TEST_WAVE, SKELETON, t));
-const Q = (t: number): StickPose => deepFreeze(evaluate(WUJI_QISHI, SKELETON, t));
+const Q = (t: number): StickPose => deepFreeze(evaluate(TEST_PLANTED, SKELETON, t));
 
 const near = (actual: number | undefined, expected: number) =>
   expect(
@@ -29,7 +29,7 @@ const near = (actual: number | undefined, expected: number) =>
 describe('a blend starts and ends exactly', () => {
   it('FIGURE-16.1: at u 0 and 1 it gives the first and the second pose themselves', () => {
     const pairs: [StickMovement, StickPose, StickPose][] = [
-      [WUJI_QISHI, Q(6), Q(0)],
+      [TEST_PLANTED, Q(6), Q(0)],
       [TEST_WAVE, W(0), W(1)],
     ];
     for (const [movement, from, to] of pairs) {
@@ -141,11 +141,11 @@ describe("a blend keeps the figure's guarantees", () => {
     [6, 0],
     [12, 0],
     [4, 10],
-  ])('FIGURE-16.2: Wuji to Qi Shi from %s s to %s s, both feet planted', (a, b) => {
+  ])('FIGURE-16.2: the planted test movement from %s s to %s s, both feet planted', (a, b) => {
     const from = Q(a);
     const to = Q(b);
     expect(posesDiffer(from, to)).toBe(true);
-    const result = blendViolations(WUJI_QISHI, from, to, ['leftAnkle', 'rightAnkle']);
+    const result = blendViolations(TEST_PLANTED, from, to, ['leftAnkle', 'rightAnkle']);
     expect(result.samples).toBe(1001);
     expect(result.violations.slice(0, 5)).toEqual([]);
   });

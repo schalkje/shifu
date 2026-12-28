@@ -48,7 +48,7 @@ names.
 - **Complexity:** medium
 - **Owns:** `app/src/movements/wuji-qishi.ts`, `app/src/movements/wuji-qishi.test.ts`, `app/src/movements/test-planted.ts`, `app/src/movements/test-planted.test.ts`, `app/src/lessons/lesson-1.ts`, `app/src/lessons/sample-lesson.ts`, `app/src/lessons/path.ts`, `app/src/lessons/session.test.ts`, `app/src/animation/blend.test.ts`, `app/src/animation/playback.test.ts`, `app/src/animation/transition.test.ts`, `app/src/animation/unchanged.test.ts`, `app/src/render/view.test.ts`
 - **Covers:** FIGURE-4.1, FIGURE-5.3, FIGURE-6.2, FIGURE-7.1, FIGURE-7.2, FIGURE-7.3, FIGURE-8.1, FIGURE-8.2, FIGURE-16.2, FIGURE-18.7, LESSON-10.1, LESSON-10.2, LESSON-10.3, LESSON-10.4
-- **Status:** todo
+- **Status:** done
 
 Implement decisions 1 to 5 and the path's `movement` of decision 7. Move today's
 movement and its tests to the fixture and point the engine tests at it. T4

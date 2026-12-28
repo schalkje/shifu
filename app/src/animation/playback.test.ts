@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { TEST_PLANTED } from '../movements/test-planted';
 import { TEST_WAVE } from '../movements/test-wave';
-import { WUJI_QISHI } from '../movements/wuji-qishi';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { StickPlusJointName } from '../skeleton/types';
 import { maxPoseDifference } from '../testing/helpers';
@@ -13,7 +13,7 @@ type J = StickPlusJointName;
 
 const SKELETON = STICK_PLUS_SKELETON;
 const MOVEMENTS: [string, Movement<J>][] = [
-  ['Wuji to Qi Shi', WUJI_QISHI],
+  ['the planted test movement', TEST_PLANTED],
   ['Test wave', TEST_WAVE],
 ];
 
@@ -163,14 +163,14 @@ describe('FIGURE-9.4 speed', () => {
   it.each(PLAYBACK_SPEEDS)(
     'FIGURE-9.4: 60 frames of 1000 / 60 ms at speed %s advance by that many seconds',
     (speed) => {
-      const playback = run(WUJI_QISHI, 1000 / 60, 60, speed);
+      const playback = run(TEST_PLANTED, 1000 / 60, 60, speed);
       expect(Math.abs(playback.time - speed)).toBeLessThanOrEqual(1e-9);
       expect(playback.speed).toBe(speed);
     },
   );
 
   it('FIGURE-9.4: the speed applies from the change on and the time is kept', () => {
-    const playback = createPlayback(WUJI_QISHI);
+    const playback = createPlayback(TEST_PLANTED);
     playback.play();
     playback.advance(1000);
     playback.setSpeed(0.5);
@@ -185,13 +185,13 @@ describe('FIGURE-9.4 speed', () => {
       [1000 / 144, 144],
       [1000, 1],
     ] as const) {
-      const playback = run(WUJI_QISHI, stepMs, count, 0.5);
+      const playback = run(TEST_PLANTED, stepMs, count, 0.5);
       expect(Math.abs(playback.time - 0.5)).toBeLessThanOrEqual(1e-9);
     }
   });
 
   it('FIGURE-9.4: a paused playback and a zero or negative step do not move the time', () => {
-    const playback = createPlayback(WUJI_QISHI);
+    const playback = createPlayback(TEST_PLANTED);
     playback.advance(1000);
     expect(playback.time).toBe(0);
     playback.play();
@@ -201,7 +201,7 @@ describe('FIGURE-9.4 speed', () => {
   });
 
   it('FIGURE-9.4: a speed outside the choices throws a RangeError', () => {
-    const playback = createPlayback(WUJI_QISHI);
+    const playback = createPlayback(TEST_PLANTED);
     expect(() => playback.setSpeed(3 as PlaybackSpeed)).toThrow(RangeError);
     expect(() => playback.setSpeed(0 as PlaybackSpeed)).toThrow(RangeError);
     expect(playback.speed).toBe(1);

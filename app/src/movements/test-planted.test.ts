@@ -15,20 +15,20 @@ import {
   sampleMovement,
   sampleTimes,
 } from '../testing/helpers';
-import { WUJI_QISHI, WUJI_QISHI_PHASES } from './wuji-qishi';
+import { TEST_PLANTED, TEST_PLANTED_PHASES } from './test-planted';
 
 type J = StickPlusJointName;
 
 const SKELETON = STICK_PLUS_SKELETON;
 const REST = restPositions(SKELETON);
-const PHASES = WUJI_QISHI_PHASES;
-const D = WUJI_QISHI.duration;
-const KEYFRAME_TIMES = WUJI_QISHI.keyframes.map((k) => k.time);
+const PHASES = TEST_PLANTED_PHASES;
+const D = TEST_PLANTED.duration;
+const KEYFRAME_TIMES = TEST_PLANTED.keyframes.map((k) => k.time);
 
-const SAMPLES = sampleMovement(WUJI_QISHI, SKELETON, 0.01, KEYFRAME_TIMES);
-const FINE = sampleMovement(WUJI_QISHI, SKELETON, 0.001);
+const SAMPLES = sampleMovement(TEST_PLANTED, SKELETON, 0.01, KEYFRAME_TIMES);
+const FINE = sampleMovement(TEST_PLANTED, SKELETON, 0.001);
 
-const poseAt = (t: number) => evaluate(WUJI_QISHI, SKELETON, t);
+const poseAt = (t: number) => evaluate(TEST_PLANTED, SKELETON, t);
 const worldAt = (t: number) => forwardKinematics(SKELETON, poseAt(t));
 const posAt = (t: number, joint: J): Vec3 => worldAt(t)[joint].position;
 const SIDES = ['left', 'right'] as const;
@@ -102,14 +102,14 @@ function boundViolations(keyframes: readonly Keyed[]): {
   return { channels: all.length, segments, violations };
 }
 
-describe('Wuji to Qi Shi: the data', () => {
+describe('Test planted: the data', () => {
   it('FIGURE-8.1: the phase times are ordered, on the 0.01 s grid, and end with the movement', () => {
     expect(PHASES.start).toBe(0);
     expect(PHASES.peak).toBeGreaterThan(PHASES.start);
     expect(PHASES.lowered).toBeGreaterThan(PHASES.peak);
     expect(PHASES.end).toBeGreaterThan(PHASES.lowered);
     expect(PHASES.end).toBe(D);
-    expect(WUJI_QISHI.name).toBe('Wuji to Qi Shi');
+    expect(TEST_PLANTED.name).toBe('Test planted');
     for (const t of [D, PHASES.peak, PHASES.lowered, PHASES.end]) {
       expect(Math.abs(t * 100 - Math.round(t * 100))).toBeLessThanOrEqual(1e-9);
     }
@@ -121,7 +121,7 @@ describe('Wuji to Qi Shi: the data', () => {
   });
 
   it('FIGURE-7.1: both legs are planted at the rest ankle, flat, with the pole in front', () => {
-    const constraints = WUJI_QISHI.constraints ?? [];
+    const constraints = TEST_PLANTED.constraints ?? [];
     expect(constraints.length).toBe(2);
     const ends = constraints.map((c) => c.chain.end).sort();
     expect(ends).toEqual(['leftAnkle', 'rightAnkle']);
@@ -134,7 +134,7 @@ describe('Wuji to Qi Shi: the data', () => {
   });
 });
 
-describe('Wuji to Qi Shi: lengths and limits', () => {
+describe('Test planted: lengths and limits', () => {
   it('FIGURE-4.1: every bone keeps its rest length in all 1201 samples', () => {
     expect(SAMPLES.length).toBe(sampleTimes(D, 0.01, KEYFRAME_TIMES).length);
     expect(SAMPLES.length).toBe(1201);
@@ -205,7 +205,7 @@ describe('Wuji to Qi Shi: lengths and limits', () => {
       }
       for (const axis of ['x', 'y', 'z'] as const) {
         const keys: ChannelKey[] = [];
-        for (const k of WUJI_QISHI.keyframes) {
+        for (const k of TEST_PLANTED.keyframes) {
           const value = k.rotations?.[joint.name]?.[axis];
           if (value !== undefined) {
             keys.push({ time: k.time, value });
@@ -227,7 +227,7 @@ describe('Wuji to Qi Shi: lengths and limits', () => {
   });
 });
 
-describe('Wuji to Qi Shi: smoothness', () => {
+describe('Test planted: smoothness', () => {
   it('FIGURE-6.1: position and velocity are continuous at every inner keyframe', () => {
     const delta = 1e-6;
     const peak = peakJointSpeed(SAMPLES);
@@ -289,7 +289,7 @@ describe('Wuji to Qi Shi: smoothness', () => {
   });
 });
 
-describe('Wuji to Qi Shi: the feet and the ground', () => {
+describe('Test planted: the feet and the ground', () => {
   it('FIGURE-7.1: the ankles and toes stay within 1 mm of their position at time 0', () => {
     expect(SAMPLES.length).toBe(1201);
     const start = SAMPLES[0];
@@ -358,7 +358,7 @@ describe('Wuji to Qi Shi: the feet and the ground', () => {
   });
 });
 
-describe('Wuji to Qi Shi: the phases', () => {
+describe('Test planted: the phases', () => {
   const pelvisY = (t: number) => posAt(t, 'pelvis').y;
   const flexion = (t: number, side: 'left' | 'right') => kneeFlexionDeg(worldAt(t), side);
 
@@ -441,23 +441,23 @@ describe('Wuji to Qi Shi: the phases', () => {
   });
 
   it('FIGURE-8.1: the movement holds its first pose before the start and its last after the end', () => {
-    expect(evaluate(WUJI_QISHI, SKELETON, D + 1)).toEqual(evaluate(WUJI_QISHI, SKELETON, D));
-    expect(evaluate(WUJI_QISHI, SKELETON, -1)).toEqual(evaluate(WUJI_QISHI, SKELETON, 0));
+    expect(evaluate(TEST_PLANTED, SKELETON, D + 1)).toEqual(evaluate(TEST_PLANTED, SKELETON, D));
+    expect(evaluate(TEST_PLANTED, SKELETON, -1)).toEqual(evaluate(TEST_PLANTED, SKELETON, 0));
   });
 });
 
-describe('Wuji to Qi Shi: no overshoot', () => {
+describe('Test planted: no overshoot', () => {
   const shoulderX = (i: number) => FINE[i].pose.rotations.leftShoulder?.x ?? Number.NaN;
   const indexOf = (t: number) => Math.round(t * 1000);
 
-  it('FIGURE-6.3: no channel of Wuji to Qi Shi leaves the range of its two keys at any 1 ms sample', () => {
-    const result = boundViolations(WUJI_QISHI.keyframes as readonly Keyed[]);
+  it('FIGURE-6.3: no channel of Test planted leaves the range of its two keys at any 1 ms sample', () => {
+    const result = boundViolations(TEST_PLANTED.keyframes as readonly Keyed[]);
     expect(result.channels).toBe(15);
     expect(result.segments).toBe(60);
     expect(result.violations.slice(0, 5)).toEqual([]);
   });
 
-  it('FIGURE-6.3: Wuji to Qi Shi: the left shoulder stays at or below 0 from 0 to 2 s', () => {
+  it('FIGURE-6.3: Test planted: the left shoulder stays at or below 0 from 0 to 2 s', () => {
     expect(FINE.length).toBe(12001);
     let count = 0;
     for (let i = 0; i <= 2000; i += 1) {
@@ -467,7 +467,7 @@ describe('Wuji to Qi Shi: no overshoot', () => {
     expect(count).toBe(2001);
   });
 
-  it('FIGURE-6.3: Wuji to Qi Shi: the left shoulder is most negative at 6 s', () => {
+  it('FIGURE-6.3: Test planted: the left shoulder is most negative at 6 s', () => {
     expect(Math.abs(shoulderX(indexOf(6)) - -80)).toBeLessThanOrEqual(1e-9);
     for (let i = 0; i < FINE.length; i += 1) {
       expect(shoulderX(i), `at ${FINE[i].t}`).toBeGreaterThanOrEqual(-80 - 1e-9);
@@ -476,7 +476,7 @@ describe('Wuji to Qi Shi: no overshoot', () => {
     expect(shoulderX(indexOf(6) + 1)).toBeGreaterThan(-80 + 1e-6);
   });
 
-  it('FIGURE-6.3: Wuji to Qi Shi: the left shoulder holds still from 10 to 12 s', () => {
+  it('FIGURE-6.3: Test planted: the left shoulder holds still from 10 to 12 s', () => {
     const x10 = shoulderX(indexOf(10));
     expect(Math.abs(x10 - -40)).toBeLessThanOrEqual(1e-9);
     let count = 0;
@@ -490,7 +490,7 @@ describe('Wuji to Qi Shi: no overshoot', () => {
     }
   });
 
-  it('FIGURE-6.3: Wuji to Qi Shi: the pelvis does not rise above -0.02 m from 2 to 6 s', () => {
+  it('FIGURE-6.3: Test planted: the pelvis does not rise above -0.02 m from 2 to 6 s', () => {
     let count = 0;
     for (let i = indexOf(2); i <= indexOf(6); i += 1) {
       expect(Math.abs(FINE[i].pose.root.y - -0.02), `at ${FINE[i].t}`).toBeLessThanOrEqual(1e-9);

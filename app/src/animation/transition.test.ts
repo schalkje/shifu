@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { TEST_STEPS } from '../movements/test-steps';
 import { TEST_WAVE } from '../movements/test-wave';
-import { WUJI_QISHI } from '../movements/wuji-qishi';
+import { TEST_PLANTED } from '../movements/test-planted';
 import { quatRotate } from '../math/quat';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON, STICK_PLUS_SOLE } from '../skeleton/stickplus';
@@ -649,7 +649,7 @@ describe('one foot at a time', () => {
 
   it('FIGURE-19.1: a movement without steps blends for 1 s', () => {
     const cases: [Movement<J>, number, number][] = [
-      [WUJI_QISHI, 6, 0],
+      [TEST_PLANTED, 6, 0],
       [TEST_WAVE, 0, 1],
     ];
     for (const [movement, a, b] of cases) {
