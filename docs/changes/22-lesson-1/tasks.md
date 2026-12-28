@@ -9,9 +9,12 @@ it. The format is in
 
 | Stream | Tasks | Concern |
 |---|---|---|
-| A | T1, T3, T5, T6 | Test design, code and end-to-end tests |
-| B | T2 | Specs and documents |
-| C | T4 | Unit tests |
+| A | T1, T3, T5, T6, T7, T9, T11 | Test design, code and end-to-end tests |
+| B | T2, T8 | Specs and documents |
+| C | T4, T10 | Unit tests |
+
+T1 to T6 built the first version. T7 to T11 make the second one, after the
+owner's check, on top of #58 and #59.
 
 ### T1: Test design
 
@@ -92,3 +95,66 @@ Move the player's tests to `#/movement/1` and its 16 s, and write the cases of
 lesson 1 and the link on Home. With `SHIFU_EVIDENCE=1` save screenshots of the
 movement's five phases and of Home before and after completion to
 `docs/changes/22-lesson-1/evidence/`.
+
+### T7: Test design of the second version
+
+- **Stream:** A
+- **Depends on:** T1
+- **Kind:** test-design
+- **Complexity:** medium
+- **Owns:** `docs/changes/22-lesson-1/test-design.md`
+- **Covers:** LESSON-9.1, LESSON-12.1, LESSON-12.2, LESSON-12.3, LESSON-12.4, LESSON-12.5, VOICE-5.1, VOICE-5.2
+- **Status:** todo
+
+Replace the cases of the first script by those of decisions 5, 10 and 11 and the
+script, and say which end-to-end cases change on the lesson page as it is now.
+
+### T8: Specs and documents of the second version
+
+- **Stream:** B
+- **Depends on:** T2
+- **Kind:** docs
+- **Complexity:** medium
+- **Owns:** `docs/specs/lessons/spec.md`, `docs/architecture/README.md`, `app/README.md`, `app/src/lessons/lesson-1.md`, `README.md`
+- **Covers:** none
+- **Status:** todo
+
+Apply the lessons delta as it is now, and write the references of the new script.
+
+### T9: The script and its recordings
+
+- **Stream:** A
+- **Depends on:** T3, T7
+- **Kind:** implement
+- **Complexity:** low
+- **Owns:** `app/src/lessons/lesson-1.ts`, `app/src/lessons/shipped.ts`, `app/src/voice/recordings.json`, `app/public/voice/`
+- **Covers:** LESSON-12.1, LESSON-12.2, LESSON-12.3, LESSON-12.4, LESSON-12.5, VOICE-5.1, VOICE-5.2
+- **Status:** todo
+
+Implement decisions 5, 10 and 11, and record the new cues with
+`npm --prefix app run voice:record`.
+
+### T10: Unit tests of the second version
+
+- **Stream:** C
+- **Depends on:** T7, T9
+- **Kind:** test-unit
+- **Complexity:** medium
+- **Owns:** `app/src/lessons/lesson-1.test.ts`, `app/src/voice/fit.test.ts`, `app/src/voice/recordings.test.ts`
+- **Covers:** LESSON-12.1, LESSON-12.2, LESSON-12.3, LESSON-12.4, LESSON-12.5
+- **Status:** todo
+
+Write the unit cases of the new test design.
+
+### T11: End-to-end tests of the second version
+
+- **Stream:** A
+- **Depends on:** T9, T10
+- **Kind:** test-e2e
+- **Complexity:** medium
+- **Owns:** `app/e2e/`, `app/playwright.config.ts`, `docs/changes/22-lesson-1/evidence/`
+- **Covers:** LESSON-9.1, SHELL-1.1, SHELL-1.3, SHELL-9.4
+- **Status:** todo
+
+Bring lesson 1's cases to the new script and the lesson page of #59, in Chromium
+and WebKit, and take the pictures of the lesson again.

@@ -19,6 +19,13 @@ in the format of [ADR 0011](../../adr/0011-lessons-as-data.md) teaches it, and
 Home opens that lesson. No engine, session, voice or format code changes, and no
 new ADR is needed.
 
+The first version of the lesson explained each part while the figure stood
+still. The owner tried it on a phone on 2026-12-28 and found it not usable
+([findings](https://github.com/schalkje/shifu/pull/56#issuecomment-8151556151)).
+Decision 5 and the script below are the second version. It uses the recorded
+voice of [change 58](../58-recorded-voice/design.md) and the progress bar and
+turns of [change 59](../59-lesson-screen/design.md).
+
 Today's movement and sample lesson stay as test fixtures: many engine tests and
 the recorded poses of FIGURE-18.7 are fixed on their values.
 
@@ -53,8 +60,12 @@ A step back between two rounds takes 2.2 s.
    tests that use today's movement import the fixture instead. The recorded
    poses are not written again.
 5. **Lesson 1** is `lessons/lesson-1.ts`, `LESSON_1`, id `lesson-1`, title
-   `Commencing form`, with the script below. Fewer words in the last rounds is a
-   second practise segment. It is planned to last about 5 minutes.
+   `Commencing form`: five rounds, each a `demonstrate` segment from 2 to 14 s of
+   the movement, once. That leaves out the movement's still start and end. Rounds
+   1 to 3 play at speed 0.5 and take 24 s, rounds 4 and 5 at speed 1 and take
+   12 s. With the four steps back of 2.2 s the lesson takes 104.8 s. Measured on
+   2026-12-28, in every 0.2 s of it some joint moves at least 0.39 mm, so the
+   figure is never still.
 6. **References** are in `app/src/lessons/lesson-1.md`, beside the lesson: one
    row for each phase of the movement and each cue, with the reference it
    follows, or "none" and why.
@@ -71,69 +82,42 @@ A step back between two rounds takes 2.2 s.
    `import.meta.env.DEV`, so the build leaves the route, the sample lesson and
    `TEST_PLANTED` out, and the address leads to Home there.
 
+10. **Each round turns the figure once**, from 5 to 12 s of the movement, while
+    the arms move: 45 degrees in round 1, 35 in rounds 2 and 3, 20 in rounds 4
+    and 5.
+11. **`shipped.ts` lists lesson 1 and the sample lesson.** It is the list of
+    lessons whose cues are recorded, and the end-to-end tests play the sample
+    lesson's clips. So a build holds those clips too, about 220 kB that no page
+    asks for.
+
 ## The script
 
-Cue times are movement time in `demonstrate` and `practise`, and seconds since
-the segment began elsewhere. Every cue is spoken unless marked silent.
+Every round has a cue at 2 s (the step), 6 s (the arms start to rise) and 10 s
+(the arms start to lower), in movement time. All are spoken. The second is
+marked breathe in and the third breathe out, in round 1 too, where the words are
+the health note.
 
 References: **W** Tai Chi Wuji, **E** Eastcare, **G** Garofalo, **C** CUHK,
 **H** Harvard Health; the links are in the issue. "None" is Shifu's own wording,
 which describes the figure or the session.
 
-| # | Segment | Cues: time, text (breath) | Follows |
+| Round | At | Text | Follows |
 |---|---|---|---|
-| 0 | explain, 0 s, 24 s | 0 Welcome. You will learn how the form begins. | None |
-| | | 4 Keep your knees soft, never locked. | E (knees bent slightly) |
-| | | 8 If anything hurts, stop and rest. | None: Shifu's caution |
-| | | 12 If you have a health condition, ask your care team first. | H |
-| | | 18 Stand where you can see the whole figure. | None |
-| 1 | explain, 0 s, 30 s | 0 Stand with your feet together. | W, E |
-| | | 4 Let your arms hang at your sides. | W, E |
-| | | 8 Keep your body upright and relaxed. | W, E |
-| | | 12 Imagine your head is gently held from above. | W |
-| | | 17 Tuck your chin in slightly. | W, C |
-| | | 21 Breathe naturally, through your nose. | W, C, G |
-| | | 25 This quiet standing is called Wuji. (silent) | W |
-| 2 | hold, 0 s, 14 s | 0 Stand like this with the figure. | None |
-| | | 5 Let your shoulders relax. | E, C |
-| | | 9 Let your breath come and go. | W, C |
-| 3 | explain, 2 s, 14 s | 0 Next, the left foot steps out. | W, E, G |
-| | | 4 First, move your weight onto your right leg. | G |
-| | | 9 Then step left, as wide as your shoulders. | W, G |
-| 4 | demonstrate, 2 to 6 s, 0.5x, 2 times | 2 Weight onto the right leg. | G |
-| | | 3.5 Breathe out, and step left. (out) | G |
-| | | 5 Weight in the middle. | None |
-| 5 | hold, 6 s, 10 s | 0 Your feet are now shoulder-width apart. | W, G |
-| | | 5 Stand steady, without swaying. | W |
-| 6 | explain, 6 s, 18 s | 0 Now the arms rise in front of you. | W |
-| | | 4 Lift them slowly to shoulder height, palms down. | W, E, G |
-| | | 9 Let them float up. Do not use force. | E |
-| | | 14 Keep your shoulders down. | W, C |
-| 7 | demonstrate, 6 to 10 s, 0.5x, 2 times | 6 Breathe in as the arms rise. (in) | G, C |
-| | | 8.5 Shoulders stay down. | W, C |
-| 8 | hold, 10 s, 8 s | 0 Arms at shoulder height, elbows a little bent. | W, C |
-| | | 4.5 Breathe naturally. | W, C |
-| 9 | explain, 10 s, 18 s | 0 Now the arms sink and the knees bend. | W, E, G |
-| | | 5 Press your palms down to your belly. | W, G |
-| | | 9 Bend your knees only a little. | E |
-| | | 13 Keep your back upright. | E, C |
-| 10 | demonstrate, 10 to 14 s, 0.5x, 2 times | 10 Breathe out as the arms sink. (out) | G, C |
-| | | 12.5 Knees bend, back upright. | W, E, C |
-| 11 | hold, 14 s, 12 s | 0 Stay here, with your knees soft. | E |
-| | | 4 Palms face down, in front of your belly. | W, G |
-| | | 8 Breathe naturally. | W, C |
-| 12 | explain, 0 s, 10 s | 0 Now the whole movement, four times. | None |
-| | | 5 Move with the figure. | None |
-| 13 | practise, 2 times | 0 Stand quietly. | W |
-| | | 2 Breathe out and step left. (out) | G |
-| | | 6 Breathe in, arms rise. (in) | G, C |
-| | | 10 Breathe out, arms sink. (out) | G, C |
-| | | 14 Knees stay soft. | E |
-| 14 | explain, 0 s, 6 s | 0 Twice more, with fewer words from me. | None |
-| 15 | practise, 2 times | 6 Breathe in. (in) | G, C |
-| | | 10 Breathe out. (out) | G, C |
-| 16 | hold, 16 s, 12 s | 0 Well done. That is how the form begins. | None |
-| | | 5 Practise it again whenever you like. | None |
+| 1 | 2 | Welcome. This is how the form begins. Watch it once. | None |
+| | 6 | Keep your knees soft, and stop if anything hurts. | E (knees bent slightly); stopping is Shifu's own caution |
+| | 10 | If you have a health condition, ask your care team first. | H |
+| 2 | 2 | Now move with the figure. Shift your weight to the right, and step out with the left foot. | W, E, G |
+| | 6 | Breathe in, and let your arms float up to shoulder height. | G, C (breath); W, E, G |
+| | 10 | Breathe out, let your arms sink, and softly bend your knees. | G, C (breath); W, E, G |
+| 3 | 2 | Again. Weight on the right leg, and the left foot steps to shoulder width. | W, G |
+| | 6 | Breathe in as your arms rise, with your shoulders relaxed. | G, C (breath); E, C |
+| | 10 | Breathe out as your palms press down, with your back upright. | G, C (breath); W, G; E, C |
+| 4 | 2 | A little faster. Step left. | W, E, G |
+| | 6 | Breathe in, arms float up. | G, C (breath); E |
+| | 10 | Breathe out, and sink down. | G, C (breath); W, E, G |
+| 5 | 2 | Once more. | None |
+| | 6 | Breathe in. | G, C |
+| | 10 | Breathe out. Well done. | G, C |
 
 ## Where it lands
 
@@ -153,9 +137,10 @@ which describes the figure or the session.
 - **The teaching is wrong.** The references are web pages, none of them an
   official text. The owner checks each cue before the merge (AC11), and
   `lesson-1.md` makes that a list to go through.
-- **Speech runs longer than estimated** on a real phone, and the next cue cuts
-  it off. The cues have at least the estimated time, and most have spare; the
-  owner's phone check covers it.
+- **A recording is mispronounced.** No test hears it; the owner's phone check
+  covers it.
+- **A cue in the health note is missed** as the figure moves while it is spoken.
+  The caption shows it too, and it comes back each time the lesson is played.
 - **Tests that lose their subject.** Moving today's movement to a fixture could
   leave the shipped one less tested. The test design lists the same guarantees
   for the new movement.
