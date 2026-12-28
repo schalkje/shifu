@@ -4,14 +4,18 @@
  * are called" of its `test-design.md`).
  *
  * It follows the session and never drives it, so a session is the same with and
- * without speech. It cancels before it speaks, so speech never queues up behind
- * the movement. It does not use the synthesiser's `pause`, which browsers treat
- * differently: a cue cut off is spoken again from its start.
+ * without speech. It decides when a cue is spoken or cut off; the synthesiser it
+ * calls plays the recordings (`recorded.ts`, decisions 3 to 7 of
+ * `docs/changes/58-recorded-voice/design.md`). It cancels before it speaks, so
+ * speech never queues up behind the movement. A cue cut off is spoken again from
+ * its start.
  *
  * A failing synthesiser is ignored: the captions carry every word.
  */
 
 import type { ActiveCue } from '../lessons/types';
+import { appAudio, createRecordedSynthesiser } from './recorded';
+import recordings from './recordings.json';
 import { createSettingsStore } from './settings';
 import type {
   Voice,
@@ -85,7 +89,7 @@ export function createVoice({
     );
   }
 
-  /** The chosen voice while the device has it, else the default, else the first. */
+  /** The chosen voice while it is listed, else the default, else the first. */
   function voiceInUse(): VoiceInfo | undefined {
     return (
       voices.find(({ voiceURI }) => voiceURI === stored.voiceURI) ??
@@ -113,7 +117,7 @@ export function createVoice({
   }
 
   function silence(): void {
-    // Dropped first: a browser may fire `end` inside `cancel`, and a cut-off cue is not finished.
+    // Dropped first: an `end` fired inside `cancel` must not count, as a cut-off cue is not finished.
     current = null;
     try {
       synthesiser?.cancel();
@@ -227,14 +231,43 @@ export function createVoice({
   };
 }
 
-/** The voice of this browser, silent where it has no speech. What the page calls. */
-export function createBrowserVoice(session: VoiceSession): Voice {
-  const speech = globalThis.speechSynthesis;
-  const Utterance = globalThis.SpeechSynthesisUtterance;
-  return createVoice({
+/**
+ * The recorded voice of this browser, silent where it cannot play audio. What
+ * the page calls, with the texts of the lesson it opens: their clips are fetched
+ * ahead in the voice in use, also while muted, so that unmuting speaks at once.
+ */
+export function createBrowserVoice(session: VoiceSession, texts: readonly string[]): Voice {
+  const audio = appAudio();
+  const player =
+    audio &&
+    createRecordedSynthesiser({
+      recordings,
+      audio,
+      texts,
+      baseUrl: import.meta.env.BASE_URL,
+      fetch: (url, init) => fetch(url, init),
+    });
+  const voice = createVoice({
     session,
-    synthesiser: speech && Utterance ? speech : null,
-    createUtterance: (text) => new Utterance(text),
+    synthesiser: player,
+    createUtterance: (text) => ({ text, voice: null, lang: '', rate: 1, onend: null }),
     settings: createSettingsStore(),
   });
+
+  function fetchAhead(): void {
+    const { voiceURI } = voice.getSnapshot();
+    if (voiceURI !== null) {
+      player?.fetchAhead(voiceURI);
+    }
+  }
+  fetchAhead();
+  voice.subscribe(fetchAhead);
+
+  return {
+    ...voice,
+    dispose() {
+      voice.dispose();
+      player?.dispose();
+    },
+  };
 }

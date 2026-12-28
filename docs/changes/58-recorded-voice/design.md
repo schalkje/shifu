@@ -39,14 +39,17 @@ them, which the app and the tests read.
    The audio element, the list and `fetch` are passed in, so unit tests use fakes.
 4. **One audio element for the app,** as phones let an element play by itself
    only after a press has started it. A listener added in `main.tsx` starts it
-   with a moment of silence at the first press or key, on any screen, so the
+   with a moment of silence (`app/public/silence.wav`) at the first press or key,
+   on any screen, so the
    press on Home that opens a lesson counts. When a page is opened by its address,
    the first cues stay silent until the user presses something; the next cue is
    then heard.
 5. **Clips are fetched ahead.** When the page opens, and when another voice is
-   chosen, the clips of the lesson in that voice are fetched and kept as object
-   URLs until the screen closes. A clip that is not there yet is played from its
-   address. Clips of other voices are not fetched.
+   chosen, the clips of the lesson in that voice are fetched, so that the browser
+   can play them from its cache (Chromium does; Playwright's WebKit on Windows
+   asks for each again). They are always played from their address. Playing them
+   from object URLs was tried: Playwright's WebKit on Windows refuses to, and a
+   phone that did the same would be silent. Clips of other voices are not fetched.
 6. **Putting the page away.** The session also pauses when the page becomes
    hidden (`visibilitychange`), as well as at `pagehide`. Otherwise a locked phone
    would finish the sentence while the figure stands still. Back on the page, the

@@ -19,7 +19,7 @@ export interface LessonControlsProps extends CameraControlsProps {
   readonly voice: Voice | null;
 }
 
-/** Nothing without an English voice; a choice only between two or more (VOICE-3.2, 4.1). */
+/** Nothing in a browser that cannot play audio; a choice only between two or more (VOICE-3.2, 4.1). */
 function VoiceControls({ voice }: { readonly voice: Voice }) {
   const { muted, voices, voiceURI } = useSyncExternalStore(voice.subscribe, voice.getSnapshot);
   if (voiceURI === null) {

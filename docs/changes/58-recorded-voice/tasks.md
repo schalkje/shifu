@@ -59,9 +59,9 @@ sample lesson. Running it again changes no file.
 - **Depends on:** T1, T3
 - **Kind:** implement
 - **Complexity:** high
-- **Owns:** `app/src/voice/recorded.ts`, `app/src/voice/voice.ts`, `app/src/voice/types.ts`, `app/src/voice/fit.ts`, `app/src/voice/fit.test.ts`, `app/src/voice/voice.test.ts`, `app/src/main.tsx`, `app/src/ui/SessionScreen.tsx`, `app/src/ui/LessonControls.tsx`
+- **Owns:** `app/src/voice/recorded.ts`, `app/src/voice/voice.ts`, `app/src/voice/types.ts`, `app/src/voice/fit.ts`, `app/src/voice/fit.test.ts`, `app/src/voice/voice.test.ts`, `app/src/main.tsx`, `app/public/silence.wav`, `app/src/ui/SessionScreen.tsx`, `app/src/ui/LessonControls.tsx`
 - **Covers:** VOICE-1.1, VOICE-2.3, VOICE-3.2, VOICE-4.1, VOICE-5.1
-- **Status:** todo
+- **Status:** done
 
 Play the recordings in place of the browser's speech (decisions 3 to 8). Change
 the present unit tests only where the test design says their case changes, so

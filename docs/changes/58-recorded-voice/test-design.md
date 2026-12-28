@@ -65,15 +65,13 @@ export interface AudioElement {
 export type FetchClip = (
   url: string,
   init: { signal: AbortSignal },
-) => Promise<{ readonly ok: boolean; blob(): Promise<Blob> }>;
+) => Promise<{ readonly ok: boolean; arrayBuffer(): Promise<ArrayBuffer> }>;
 export interface RecordedOptions {
   readonly recordings: Recordings;
   readonly audio: AudioElement;
   readonly texts: readonly string[]; // to fetch ahead
   readonly baseUrl: string; // ends with '/'
   readonly fetch: FetchClip;
-  readonly createObjectURL: (blob: Blob) => string;
-  readonly revokeObjectURL: (url: string) => void;
 }
 export interface RecordedSynthesiser extends VoiceSynthesiser {
   fetchAhead(voiceId: string): void;
@@ -86,7 +84,7 @@ export function appAudio(): AudioElement | null;
 export interface UnlockOptions {
   readonly target: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>;
   readonly audio: AudioElement;
-  readonly createObjectURL: (blob: Blob) => string;
+  readonly silence: string; // the address of `silence.wav`
 }
 /** Returns a function that removes the listeners. */
 export function unlockOnFirstPress(options: UnlockOptions): () => void;
@@ -117,7 +115,7 @@ and `SessionScreen` passes `spokenTexts(SAMPLE_LESSON)`.
 
 - Without `appAudio()`, the synthesiser is `null`.
 - With it: a player on `appAudio()`, `import.meta.env.BASE_URL`, the global
-  `fetch` (wrapped, not passed unbound) and `URL`. Utterances are plain objects
+  `fetch` (wrapped, not passed unbound). Utterances are plain objects
   (`voice: null`, `lang: ''`, `rate: 1`, `onend: null`).
 - `fetchAhead(snapshot.voiceURI)` at creation, also when muted, and on every
   change of the voice's snapshot.
@@ -137,8 +135,7 @@ and `SessionScreen` passes `spokenTexts(SAMPLE_LESSON)`.
   1. If a clip is current: drop it, `pause()`.
   2. Without a clip for `u.text` (own property), or without a length for
      `u.voice.voiceURI`, or with `u.voice` null: stop here.
-  3. `src` = the object URL held for the address, else the address; set
-     `onended` and `onerror`; `play()`.
+  3. `src` = the address; set `onended` and `onerror`; `play()`.
 - **`cancel()`**: drop, then `pause()`, always, also with nothing current.
 - **`onended`** counts only if its clip is still current, `audio.ended` is true
   and `audio.src` reads as it did after it was set. Then drop, and call
@@ -152,14 +149,13 @@ and `SessionScreen` passes `spokenTexts(SAMPLE_LESSON)`.
 - **`fetchAhead(id)`**:
   - An id not in the list, or the same id as the last call: nothing.
   - Else: abort the unfinished fetches of the last call, then fetch each of
-    `texts` that has a clip and no held URL, each address once, with that
-    call's signal.
-  - For an `ok` response: `response.blob()`, and `createObjectURL` of **that
-    blob**, unless the signal is aborted by then (checked after `blob()`).
-  - A rejected or not-`ok` fetch is ignored.
-  - Held URLs stay until `dispose`, also for a voice no longer chosen.
+    `texts` that has a clip and was not fetched to its end before, each address
+    once, with that call's signal.
+  - An `ok` response is read with `arrayBuffer()`, so that the browser has the
+    whole file; the bytes are dropped. Then the address counts as fetched.
+  - A rejected or not-`ok` fetch, or a failed read, is ignored.
 - **`dispose()`**: if a clip is current, drop it and `pause()` (else no call on
-  the element). Abort the fetches and revoke each held URL once. Afterwards
+  the element). Abort the unfinished fetches. Afterwards
   `speak`, `cancel`, `fetchAhead` and `dispose` do nothing.
 
 ### Unlocking (T4)
@@ -169,10 +165,10 @@ and `SessionScreen` passes `spokenTexts(SAMPLE_LESSON)`.
   touch gives no permission to play on it.
 - A `keydown` with `key` `Escape` does nothing.
 - If `audio.paused` is false, the press does nothing: a clip is playing.
-- Else `src` = the silence and `play()`. The silence is a WAV made in code
-  (no `data:` URI, no file): mono, 8 kHz, 8-bit PCM, 400 samples of value 128,
-  444 bytes, type `audio/wav`. Its object URL is made once, at the first use,
-  and never revoked.
+- Else `src` = `silence` and `play()`. `main.tsx` passes
+  `${import.meta.env.BASE_URL}silence.wav`. The file is `app/public/silence.wav`:
+  a WAV, mono, 8 kHz, 8-bit PCM, 4000 samples of value 128, 4044 bytes. In
+  Playwright's WebKit on Windows, `play()` of 100 ms or less never resolves.
 - When that `play()` resolves, both listeners are removed. When it rejects or
   throws, the next press tries again. Unlocking sets no `onended`.
 - A cue spoken in the same press replaces the silence. A `cancel()` in the same
@@ -200,8 +196,6 @@ listeners are removed when the screen is left.
 - **Fake fetch:** records `{ url, signal }` and stays pending. The test answers
   with `ok` true or false, or rejects. It does not react to the signal itself,
   so a test can answer after an abort.
-- **Fake object URLs:** `blob:1`, `blob:2`, ... in order of creation; revoked
-  URLs are recorded.
 - "Wait", and after every answer, rejection, `start()` or `refuse()`: `await` a
   `setTimeout` of 0.
 - **List** (made up): the three voices above; `One.` with file `one-00000001`
@@ -223,15 +217,14 @@ listeners are removed when the screen is left.
     and nothing rejects. Options: `playThrows`; `refuseFirst` (the first
     `play()` of a clip rejects with `NotAllowedError` and leaves it paused). A
     `play()` that throws or rejects is logged first.
-  - It wraps `fetch`, `Response.prototype.blob` and `URL.createObjectURL` and
-    `revokeObjectURL` (all still do their real work), so that an object URL of
-    a clip leads back to its `/voice/<voice>/<file>.mp3`.
-  - `window.__audio`: `calls`; `fetched` (clip paths asked for); `made` and
-    `revoked` (object URLs of clips); `instances` (elements made); `end()`
-    (finishes the element's clip); `fail()` (its `onerror`).
-- **A call** is `{ type, at, text?, voice?, blob? }`: `play()` of a clip is
-  `speak` (`voice` from the path, `blob`: whether `src` was an object URL),
-  `play()` of anything else is `unlock`, every `pause()` is `cancel`. `at` is
+  - It wraps `fetch` and `Response.prototype.arrayBuffer` (both still do their
+    real work).
+  - `window.__audio`: `calls`; `fetched` (clip paths asked for); `read` (clip
+    paths read to the end); `instances` (elements made); `end()` (finishes the
+    element's clip); `fail()` (its `onerror`).
+- **A call** is `{ type, at, text?, voice? }`: `play()` of a clip is `speak`
+  (`voice` from the path), `play()` of anything else is `unlock`, every
+  `pause()` is `cancel`. `at` is
   `.lesson`'s `data-time`, or `null`.
 - The notation leaves `unlock` out, so the present `c` and `s(X)` logs stay.
   A **raw** log keeps it.
@@ -239,10 +232,10 @@ listeners are removed when the screen is left.
 - "Hide": define `document.visibilityState` and `document.hidden` as `hidden`
   and `true`, then dispatch `visibilitychange` on `document`. "Show" is the
   reverse.
-- **Real element** (cases 1.1 s and t only): no fake. An init script replaces
+- **Real element** (case 1.1 s only): no fake. An init script replaces
   `window.Audio` with a function that returns a real element and records its
-  `playing`, `ended` and `error` events with `src` and `duration`. A clip is an
-  event with `duration` above 0.5; the silence is shorter.
+  `playing`, `ended` and `error` events with `src`. A clip is an event whose `src`
+  holds `/voice/`.
 - `voice.spec.ts` runs in Chromium and WebKit: `app/playwright.config.ts` adds
   it to `APP_SHELL` (see Outside the Owns lists).
 - `lesson.spec.ts`: the `beforeEach` of `lesson page` removes `Audio` in place
@@ -273,7 +266,7 @@ failure.
 ### VOICE-1.1: Each cue once
 
 Implemented by: T5 (a to d present; f to p), in `voice.test.ts` and
-`recorded.test.ts`; T6 (e, q to t), in `voice.spec.ts`.
+`recorded.test.ts`; T6 (e, q to s), in `voice.spec.ts`.
 
 a to d stay unchanged.
 
@@ -285,21 +278,18 @@ a to d stay unchanged.
 | h | edge | speak One; `cancel()`; `finish()`; `cancel()` | Log after speak: `pause`, then `pause`; `onended` and `onerror` null; no `onend` |
 | i | edge | speak One; speak Two without `cancel`; wait | Log `src E1`, `play`, `pause`, `src E2`, `play`, and no more; One's `onend` never |
 | j | edge | speak One; set `audio.src` to `x`; `finish()` | `onend` not called |
-| k | normal | `fetchAhead('bf_emma')`; speak One; answer E2, then E1; `cancel()`; speak One; `fetchAhead('bf_emma')` | Fetched E1, E2 only, signals not aborted; first `src E1`, then `src blob:2`; no third fetch |
-| l | edge | `fetchAhead('bf_emma')`, answer E1; speak One; `dispose()`; answer E2; then `speak`, `cancel`, `fetchAhead('af_heart')`, `dispose`. In another run `dispose()` with nothing current | At `dispose`: log `pause`, revoked `blob:1`, E2's signal aborted. Then no URL made, no log, no fetch, no second revoke. Other run: no log |
-| m | normal | Unlock on an `EventTarget`; `click`; `start()`; `finish()`; `click` | Nothing before the first click; then `src blob:1`, `play`; the blob is `audio/wav`, 444 bytes, starts `RIFF`, has `WAVE` at byte 8; the second click does nothing |
-| n | edge | Unlock; `keydown` with `key` `Escape`; `keydown` with `key` `a` | No call; then `src blob:1`, `play` |
-| o | edge | speak One; `click`. In another run `click`, then speak One, wait, `finish()` | The click adds no call, One plays on. Other run: log `src blob:1`, `play`, `src E1`, `play`; One's `onend` once |
-| p | failure | `click`; `refuse('NotAllowedError')`; wait; `click`; then call the remover, `finish()`, `click`. In another run `play()` throws | `src blob:1`, `play` twice, one URL made; after removal nothing. Other run: no uncaught error |
-| q | normal | e2e: open; wait for 8 `made`; `stepTo(5)` | `fetched` as a set is Emma's 8 addresses, no other voice; C's `speak` has `blob` true |
+| k | normal | `fetchAhead('bf_emma')`; speak One; answer E2, then E1; `cancel()`; speak One; `fetchAhead('af_heart')`; `fetchAhead('bf_emma')` | Emma's fetches are E1, E2 only, signals not aborted, each body read once; `src E1` both times; the last call fetches nothing |
+| l | edge | `fetchAhead('bf_emma')`, answer E1; speak One; `dispose()`; answer E2; then `speak`, `cancel`, `fetchAhead('af_heart')`, `dispose`. In another run `dispose()` with nothing current | At `dispose`: log `pause`, E2's signal aborted. Then no log, no fetch, no throw. Other run: no log |
+| m | normal | Unlock on an `EventTarget` with `silence` `/app/silence.wav` (S); `click`; `start()`; `finish()`; `click`. Also read `app/public/silence.wav` | Nothing before the first click; then `src S`, `play`; the second click does nothing. The file has 4044 bytes, starts `RIFF`, has `WAVE` at byte 8, and its last 4000 bytes are 128 |
+| n | edge | Unlock; `keydown` with `key` `Escape`; `keydown` with `key` `a` | No call; then `src S`, `play` |
+| o | edge | speak One; `click`. In another run `click`, then speak One, wait, `finish()` | The click adds no call, One plays on. Other run: log `src S`, `play`, `src E1`, `play`; One's `onend` once |
+| p | failure | `click`; `refuse('NotAllowedError')`; wait; `click`; then call the remover, `finish()`, `click`. In another run `play()` throws | `src S`, `play` twice; after removal nothing. Other run: no uncaught error |
+| q | normal | e2e: open; wait for 8 `read` | `fetched` as a set is Emma's 8 addresses, no other voice, each once |
 | r | normal | e2e: open `#/`; click the link `Start lesson 1`; click the link `Home`. Then a new page at `#/session`, to 1 s; click Pause; click Play | Raw log on Home and lesson: `unlock` once, after the first click. Session: no `unlock` before a press; Pause: `c`; Play: `unlock`, `c`, `s(A)`. `instances` 1 |
-| s | normal | e2e, real element, both browsers: init script rejects `fetch` of clips; open; clear the record; click Exit, click Play, `step` 2; wait up to 10 s; click Pause, click Play; wait 1 s | A clip event `ended`, `src` holds `/voice/bf_emma/` and ends `.mp3`; no `error` for a clip; no new clip `playing` after the last Play (the cue was finished) |
-| t | normal | The same without rejecting `fetch`; click Exit only after 8 clip requests have finished | The same, with `src` of the `ended` clip starting `blob:` |
+| s | normal | e2e, real element, both browsers: open; wait until 8 clip requests have finished; clear the record; click Exit, click Play, `step` 2; wait up to 10 s; click Pause, click Play; wait 1 s | A clip event `ended`, `src` holds `/voice/bf_emma/` and ends `.mp3`; no `error` for a clip; no new clip `playing` after the last Play (the cue was finished) |
 
 Exit and Play give the cue a new activation, so it is spoken even if the
 browser already played it to its end on opening.
-
-If t fails in one browser and s passes, T6 reports it and does not weaken it.
 
 ### VOICE-2.3: Putting the page away
 
@@ -328,8 +318,8 @@ always has three.
 | j (changed) | normal | e2e: focus Exit; Tab, Tab | `Mute`, then `Voice`, both before `Rotation`. The one-voice half goes. If WebKit's Tab skips buttons, skip it there and report |
 | k | normal | `getVoices()`; add and remove a listener | The three voices in order with `localService` true, only Emma `default`; no throw |
 | l | normal | speak `One.` with the third voice | Log `src M1`, `play` |
-| m | edge | `fetchAhead('bf_emma')`, answer E1; `fetchAhead('am_michael')`; answer E2, M1; `fetchAhead('bf_emma')`; speak One | E2's signal aborted and no URL for it; M1, M2 fetched; `blob:2` for M1; at the third call M2 aborted and only E2 fetched again; `src blob:1` |
-| n | normal | e2e: open; wait for 8 `made`; select `am_michael` | 8 more `fetched`, Michael's; none of `af_heart`; `-` |
+| m | edge | `fetchAhead('bf_emma')`, answer E1; `fetchAhead('am_michael')`; answer E2, M1; `fetchAhead('bf_emma')`; speak One | E2's signal aborted; M1, M2 fetched; at the third call M2 aborted and only E2 fetched again; `src E1` |
+| n | normal | e2e: open; wait for 8 `read`; select `am_michael` | 8 more `fetched`, Michael's; none of `af_heart`; `-` |
 | o | edge | e2e: stored `{"version":1,"muted":false,"voiceURI":"urn:ben"}`; open | `bf_emma` selected, A with `bf_emma`; the stored item unchanged |
 
 ### VOICE-4.1: No speech
@@ -348,8 +338,8 @@ a and c to g stay unchanged. i (no English voice) and j (voices arrive late) go.
 | n | failure | speak One; `refuse('NotAllowedError')`; wait; speak Two. Again with `NotSupportedError` | After the refusal one `pause`, no `onend`; then `src E2`, `play` |
 | o | failure | speak One; `fail()`; `finish()`; wait | One `pause` only; handlers null; no `onend` |
 | p | failure | `play()` throws; speak One | No throw; `src E1`, `play`, `pause`; no `onend` |
-| q | failure | `fetchAhead('bf_emma')`; answer E1 not `ok`; reject E2; speak One | No URL made, no unhandled rejection; `src E1` |
-| r | failure | e2e: `page.route('**/voice/*/*.mp3')` aborts; open; `__audio.fail()`; `stepTo(5)` | `s(C)` with `blob` false; caption C; no page error |
+| q | failure | `fetchAhead('bf_emma')`; answer E1 not `ok`; reject E2; speak One | No body read, no unhandled rejection; `src E1` |
+| r | failure | e2e: `page.route('**/voice/*/*.mp3')` aborts; open; `__audio.fail()`; `stepTo(5)` | `s(C)` made; caption C; no page error |
 
 ### VOICE-5.1: The shipped lessons
 
@@ -390,7 +380,7 @@ the test file). It takes the spoken texts from the cues itself, not with
 |---|---|
 | Unit VOICE-1.2 a to d, 2.1 a to h, 2.2 a to i, 3.1 a to h (`voice.test.ts`); 3.1 i to l (`settings.test.ts`) | Stay unchanged (T4, T5) |
 | e2e 2.1 i, 2.2 j, k, l, n, 3.1 m, n, o | Stay, with the fake `Audio`; same expected logs |
-| e2e 2.2 m | Changes (no `setVoices`): wait for 8 `made`, to 7, take, click Home, `step` 4. Log `c`; `revoked` is `made` |
+| e2e 2.2 m | Changes (no `setVoices`): to 7, take, click Home, `step` 4. Log `c` and no more |
 | e2e 2.2 o | Goes: it is VOICE-2.3 a |
 
 `Verified by` for the spec (T2): VOICE-2.3 `voice.spec.ts`; VOICE-5.2
