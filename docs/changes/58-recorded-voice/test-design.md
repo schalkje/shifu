@@ -274,7 +274,7 @@ a to d stay unchanged.
 |---|---|---|---|
 | e (changed) | normal | e2e: open, `stepTo(49)` | The 14 texts of case b in order; a `c` right before each; each `at` in `[t - 0.25, t]` (A: `0.00`); each voice `bf_emma`. No `lang` or `rate` |
 | f | normal | speak One; then `finish()` | Log `src E1`, `play`; `onend` not yet called; then called once, no further log |
-| g | edge | speak One, keep its `onended` as h; `cancel()`; speak Two; call h; call `audio.onended` while `ended` is false; then `finish()` | Neither h nor the early call ends anything; One's `onend` never; Two's once |
+| g | edge | speak One, keep its `onended` as h; `cancel()`; speak Two; call h; call `audio.onended` while `ended` is false; then `finish()` | Neither h nor the early call ends anything; One's `onend` never; Two's once. The same with `One.` again as the second clip and h called after `finish()`: the first `onend` never, the second once |
 | h | edge | speak One; `cancel()`; `finish()`; `cancel()` | Log after speak: `pause`, then `pause`; `onended` and `onerror` null; no `onend` |
 | i | edge | speak One; speak Two without `cancel`; wait | Log `src E1`, `play`, `pause`, `src E2`, `play`, and no more; One's `onend` never |
 | j | edge | speak One; set `audio.src` to `x`; `finish()` | `onend` not called |

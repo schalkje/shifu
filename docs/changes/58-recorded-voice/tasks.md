@@ -75,7 +75,7 @@ that the type check passes.
 - **Complexity:** medium
 - **Owns:** `app/src/voice/recorded.test.ts`, `app/src/voice/recordings.test.ts`, `app/src/voice/fit.test.ts`, `app/src/voice/voice.test.ts`
 - **Covers:** VOICE-1.1, VOICE-3.2, VOICE-4.1, VOICE-5.1, VOICE-5.2
-- **Status:** todo
+- **Status:** done
 
 Implement the unit cases of the test design, and the trial break.
 
