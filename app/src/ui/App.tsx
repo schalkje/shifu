@@ -18,7 +18,9 @@ import { SessionScreen } from './SessionScreen';
 
 export function App() {
   return (
-    <HashRouter>
+    // Without `useTransitions={false}` a screen change is a React transition, which
+    // a playing figure, rendering at every frame, holds back for up to seconds.
+    <HashRouter useTransitions={false}>
       <Screens />
     </HashRouter>
   );
