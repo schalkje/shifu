@@ -489,6 +489,11 @@ Implemented by: T6, in `shell.spec.ts`.
 | e | failure | No WebGL, at `/#/lesson/1` and `/#/movement/1` | The WebGL message, no canvas, no `Play` or `Pause`; `Home` leads to Home |
 | f | edge | 20 openings of lesson 1 (the existing case) | One live context on it, none on Home |
 
+Added in Build, after T11 found the fault: `SHELL-1.3: Home leaves a playing
+lesson at once`. Press Home while lesson 1 plays, on the real clock; after a few
+microtasks, with no timer or frame in between, `.lesson` is gone. It fails when
+the router changes screens in a React transition.
+
 ### SHELL-9.4: Study the movement
 
 Implemented by: T4 (a, in `path.test.ts`), T6 (b to f, in `home.spec.ts`);

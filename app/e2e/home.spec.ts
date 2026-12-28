@@ -737,7 +737,7 @@ test.describe('study the movement', () => {
 
   test('SHELL-9.4: completing lesson 1 gives a link to its movement', async ({ page }) => {
     await openLesson1(page);
-    await pressNext(page, 17);
+    await pressNext(page, 5);
     await expect(sessionOf(page)).toHaveAttribute('data-state', 'completed');
     await goHome(page);
     const links = itemsOf(page).nth(0).getByRole('link');

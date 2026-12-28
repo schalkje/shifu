@@ -12,14 +12,17 @@
  */
 
 import path from 'node:path';
+import { type AudioWindow, CLIPS, fetchedOf, installFake } from './fake-audio';
 import { expect, type Locator, type Page, type TestInfo, test } from './fixtures';
 import {
   buttonOf,
   canvasOf,
+  circularDistance,
   imageDiffOf,
   installClock,
   linkOf,
   openApp,
+  openDrawer,
   pauseAt,
   rotationOf,
   shot,
@@ -34,15 +37,6 @@ const KEY = 'shifu.progress';
 const lessonOf = (page: Page): Locator => page.locator('.lesson');
 /** The caption line: the page's only status region. */
 const captionOf = (page: Page): Locator => page.getByRole('status');
-
-// No speech, so that the machine's voices change neither the layout nor the sound.
-test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
-    for (const name of ['speechSynthesis', 'SpeechSynthesisUtterance']) {
-      Object.defineProperty(window, name, { configurable: true, value: undefined });
-    }
-  });
-});
 
 /** One frame of 250 ms per step. */
 async function step(page: Page, count = 1): Promise<void> {
@@ -64,42 +58,91 @@ async function openLesson(page: Page): Promise<void> {
   await drawFirstFrame(page);
 }
 
-/** A time in the lesson, its segment and its caption; `blending` where it is checked. */
-type Check = readonly [t: number, segment: number, caption: string, blending?: 'true'];
+/** A time in the lesson and what the page shows then; `rotation` where it is read. */
+type Check = readonly [
+  t: number,
+  segment: number,
+  caption: string,
+  round: number,
+  blending: boolean,
+  rotation?: number,
+];
+
+const WELCOME = 'Welcome. This is how the form begins. Watch it once.';
+const KNEES = 'Keep your knees soft, and stop if anything hurts.';
+const CARE = 'If you have a health condition, ask your care team first.';
+const SHIFT =
+  'Now move with the figure. Shift your weight to the right, and step out with the left foot.';
+const FLOAT = 'Breathe in, and let your arms float up to shoulder height.';
+const SINK = 'Breathe out, let your arms sink, and softly bend your knees.';
+const AGAIN = 'Again. Weight on the right leg, and the left foot steps to shoulder width.';
+const RISE = 'Breathe in as your arms rise, with your shoulders relaxed.';
+const PRESS = 'Breathe out as your palms press down, with your back upright.';
+const FASTER = 'A little faster. Step left.';
+const UP = 'Breathe in, arms float up.';
+const DOWN = 'Breathe out, and sink down.';
+const ONCE = 'Once more.';
+const IN = 'Breathe in.';
+const OUT = 'Breathe out. Well done.';
+
+/** The spoken cues in the order of the lesson, each with the lesson time it starts at. */
+const CUES: readonly (readonly [at: number, text: string])[] = [
+  [0, WELCOME],
+  [8, KNEES],
+  [16, CARE],
+  [26.2, SHIFT],
+  [34.2, FLOAT],
+  [42.2, SINK],
+  [52.4, AGAIN],
+  [60.4, RISE],
+  [68.4, PRESS],
+  [78.6, FASTER],
+  [82.6, UP],
+  [86.6, DOWN],
+  [92.8, ONCE],
+  [96.8, IN],
+  [100.8, OUT],
+];
 
 const CHECKS: readonly Check[] = [
-  [2, 0, 'Welcome. You will learn how the form begins.'],
-  [13, 0, 'If you have a health condition, ask your care team first.'],
-  [25, 1, 'Stand with your feet together.'],
-  [84, 4, 'Weight onto the right leg.'],
-  [86, 4, 'Breathe out, and step left.'],
-  [91, 4, 'Weight in the middle.', 'true'],
-  [101, 5, 'Your feet are now shoulder-width apart.'],
-  [130, 7, 'Breathe in as the arms rise.'],
-  [148, 8, 'Arms at shoulder height, elbows a little bent.'],
-  [173, 10, 'Breathe out as the arms sink.'],
-  [201, 12, '', 'true'],
-  [219, 13, 'Breathe in, arms rise.'],
-  [223, 13, 'Breathe out, arms sink.'],
-  [250, 14, 'Twice more, with fewer words from me.'],
-  [256, 15, ''],
-  [262, 15, 'Breathe in.'],
-  [266, 15, 'Breathe out.'],
-  [290, 16, 'Well done. That is how the form begins.'],
-  [295, 16, 'Practise it again whenever you like.'],
+  [2, 0, WELCOME, 1, false, 0],
+  [10, 0, KNEES, 1, false],
+  [14, 0, KNEES, 1, false, 45],
+  [18, 0, CARE, 1, false],
+  [22, 0, CARE, 1, false],
+  [25, 1, '', 2, true, 0],
+  [28, 1, SHIFT, 2, false],
+  [36, 1, FLOAT, 2, false],
+  [44, 1, SINK, 2, false],
+  [54, 2, AGAIN, 3, false],
+  [62, 2, RISE, 3, false],
+  [70, 2, PRESS, 3, false],
+  [80, 3, FASTER, 4, false],
+  [84, 3, UP, 4, false],
+  [88, 3, DOWN, 4, false],
+  [94, 4, ONCE, 5, false],
+  [98, 4, IN, 5, false],
+  [102, 4, OUT, 5, false],
 ];
 /** The times at which the canvas is kept, to show that the figure moves. */
-const PICTURES = [2, 101, 148];
+const PICTURES = [2, 18, 22];
+
+const labelOf = (page: Page): Locator => page.locator('.progress-label');
 
 test.describe('lesson 1', () => {
   test('LESSON-9.1: lesson 1 plays to its end with no input and is completed', async ({
     page,
   }, testInfo) => {
-    // 1204 steps, one by one: the view takes at most 250 ms a frame.
-    test.setTimeout(300_000);
+    // 420 steps, one by one: the view takes at most 250 ms a frame.
+    test.setTimeout(180_000);
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(error.message));
     const started = Date.now();
+    await page.addInitScript(installFake, {
+      clips: CLIPS,
+      playThrows: false,
+      refuseFirst: false,
+    });
     await openLesson(page);
 
     let now = 0;
@@ -109,7 +152,7 @@ test.describe('lesson 1', () => {
       await expect(lessonOf(page)).toHaveAttribute('data-time', t.toFixed(2));
     };
     const pictures = new Map<number, Buffer>();
-    for (const [t, segment, caption, blending] of CHECKS) {
+    for (const [t, segment, caption, round, blending, rotation] of CHECKS) {
       await playTo(t);
       await expect(lessonOf(page), `state at ${t} s`).toHaveAttribute('data-state', 'playing');
       await expect(lessonOf(page), `segment at ${t} s`).toHaveAttribute(
@@ -117,29 +160,38 @@ test.describe('lesson 1', () => {
         String(segment),
       );
       await expect(captionOf(page), `caption at ${t} s`).toHaveText(caption);
-      if (blending) {
-        await expect(lessonOf(page), `blending at ${t} s`).toHaveAttribute(
-          'data-blending',
-          blending,
-        );
+      await expect(labelOf(page), `label at ${t} s`).toHaveText(`Round ${round} of 5`);
+      await expect(lessonOf(page), `blending at ${t} s`).toHaveAttribute(
+        'data-blending',
+        String(blending),
+      );
+      if (rotation !== undefined) {
+        // The panel is closed, so the slider has no role.
+        const slider = page.locator('#lesson-more input[type="range"]');
+        await expect
+          .poll(async () => circularDistance(Number(await slider.inputValue()), rotation), {
+            message: `rotation at ${t} s, expected ${rotation}`,
+          })
+          .toBeLessThanOrEqual(1);
       }
       if (PICTURES.includes(t)) pictures.set(t, await shotAsIs(page));
     }
 
-    await playTo(300.75);
+    await playTo(104.75);
     await expect(lessonOf(page)).toHaveAttribute('data-state', 'playing');
     await step(page);
     await expect(lessonOf(page)).toHaveAttribute('data-state', 'completed');
-    await expect(lessonOf(page)).toHaveAttribute('data-time', '301.00');
+    await expect(lessonOf(page)).toHaveAttribute('data-time', '104.80');
     await expect(captionOf(page)).toHaveText('');
+    await expect(labelOf(page)).toHaveText('Completed');
     testInfo.annotations.push({
       type: 'play-through',
       description: `${((Date.now() - started) / 1000).toFixed(1)} s`,
     });
 
     for (const [a, b] of [
-      [2, 101],
-      [101, 148],
+      [2, 18],
+      [18, 22],
     ]) {
       const [first, second] = [pictures.get(a), pictures.get(b)];
       if (!first || !second) throw new Error(`No picture at ${a} s or ${b} s`);
@@ -148,6 +200,17 @@ test.describe('lesson 1', () => {
         `pixels changed from ${a} s to ${b} s`,
       ).toBeGreaterThanOrEqual(500);
     }
+
+    const calls = await page.evaluate(() => (window as AudioWindow).__audio.calls);
+    const spoken = calls.filter((call) => call.type === 'speak');
+    expect(spoken.map((call) => call.text)).toEqual(CUES.map(([, text]) => text));
+    for (const [i, [at, text]] of CUES.entries()) {
+      expect(spoken[i].voice, `voice of ${text}`).toBe('bf_emma');
+      expect(Math.abs(Number(spoken[i].at) - at), `${text} at ${at} s`).toBeLessThanOrEqual(0.25);
+    }
+    const fetched = await fetchedOf(page);
+    expect(fetched.map(({ voice }) => voice)).toEqual(CUES.map(() => 'bf_emma'));
+    expect(fetched.map(({ text }) => text).sort()).toEqual(CUES.map(([, text]) => text).sort());
 
     await linkOf(page, 'Home').click();
     const first = page.locator('main ol > li').first();
@@ -160,7 +223,7 @@ test.describe('lesson 1', () => {
       (await page.evaluate((key) => localStorage.getItem(key), KEY)) ?? 'null',
     ) as { completed: Record<string, string>; secondsByDay: Record<string, number> };
     expect(Object.keys(stored.completed)).toEqual(['1']);
-    expect(Object.values(stored.secondsByDay).reduce((sum, s) => sum + s, 0)).toBe(301);
+    expect(Object.values(stored.secondsByDay).reduce((sum, s) => sum + s, 0)).toBe(105);
     expect(errors).toEqual([]);
   });
 
@@ -178,19 +241,33 @@ test.describe('lesson 1', () => {
     expect(errors).toEqual([]);
   });
 
-  test('LESSON-9.1: lesson 1 has the lesson and camera controls, and none of the player', async ({
+  test('LESSON-9.1: lesson 1 has the controls of the lesson page, and none of the player', async ({
     page,
   }) => {
-    await page.goto('/#/lesson/1');
-    await expect(lessonOf(page)).toBeVisible();
-    for (const name of ['Pause', 'Back', 'Next', 'Exit', 'Follow me', 'Front', 'Side', 'Rear']) {
+    await openLesson(page);
+    await expect(page.locator('.controls button')).toHaveText([
+      'Pause',
+      'Back',
+      'Next',
+      'Exit',
+      'Mute',
+      'More',
+    ]);
+    await expect(
+      page.getByRole('progressbar', { name: 'Lesson progress', exact: true }),
+    ).toHaveCount(1);
+    await expect(page.locator('.progress-part')).toHaveCount(5);
+    await expect(labelOf(page)).toHaveText('Round 1 of 5');
+    await expect(rotationOf(page)).toHaveCount(0);
+
+    await openDrawer(page);
+    await expect(page.getByRole('combobox', { name: 'Voice', exact: true })).toBeVisible();
+    await expect(rotationOf(page)).toBeVisible();
+    for (const name of ['Follow me', 'Front', 'Side', 'Rear', 'Mirror']) {
       await expect(buttonOf(page, name)).toBeVisible();
     }
-    await expect(buttonOf(page, 'Mirror')).toBeVisible();
-    await expect(rotationOf(page)).toBeVisible();
     await expect(timelineOf(page)).toHaveCount(0);
     await expect(speedOf(page)).toHaveCount(0);
-    await expect(buttonOf(page, 'More')).toHaveCount(0);
   });
 
   test('LESSON-9.1: a reload starts lesson 1 again from the beginning', async ({ page }) => {
@@ -225,6 +302,7 @@ async function savePage(page: Page, testInfo: TestInfo, file: string): Promise<v
 
 test.describe('evidence', () => {
   test.skip(process.env.SHIFU_EVIDENCE !== '1', 'Set SHIFU_EVIDENCE=1 to save the pictures');
+  test.skip(({ browserName }) => browserName !== 'chromium', 'The pictures are Chromium only');
 
   test('LESSON-9.1: pictures of the movement', async ({ page }, testInfo) => {
     await openApp(page);
@@ -251,7 +329,7 @@ test.describe('evidence', () => {
     await savePage(page, testInfo, 'home-before.png');
     await linkOf(page, 'Start lesson 1').click();
     await drawFirstFrame(page);
-    for (let i = 0; i < 17; i++) await buttonOf(page, 'Next').click();
+    for (let i = 0; i < 5; i++) await buttonOf(page, 'Next').click();
     await expect(lessonOf(page)).toHaveAttribute('data-state', 'completed');
     await linkOf(page, 'Home').click();
     await expect(linkOf(page, 'Study the movement')).toBeVisible();
@@ -267,16 +345,10 @@ test.describe('evidence', () => {
     test(`LESSON-9.1: a picture of lesson 1 at ${size}`, async ({ page }, testInfo) => {
       await page.setViewportSize(viewport);
       await openLesson(page);
-      // 130 s of the lesson's plan is 1.8 s into segment 7, the first demonstration of
-      // the arms, which begins at 128.2 s. `data-time` counts the time played, which
-      // Next does not add to, so count from the end of the blend into the segment.
-      for (let i = 0; i < 7; i++) await buttonOf(page, 'Next').click();
-      await expect(lessonOf(page)).toHaveAttribute('data-segment', '7');
-      const blending = () => lessonOf(page).getAttribute('data-blending');
-      for (let i = 0; i < 20 && (await blending()) === 'true'; i++) await step(page);
-      await expect(lessonOf(page)).toHaveAttribute('data-blending', 'false');
-      await step(page, 7);
-      await expect(captionOf(page)).toHaveText('Breathe in as the arms rise.');
+      // 14 s: in round 1, after its second cue.
+      await step(page, 56);
+      await expect(lessonOf(page)).toHaveAttribute('data-time', '14.00');
+      await expect(captionOf(page)).toHaveText(KNEES);
       await savePage(page, testInfo, `lesson-${size}.png`);
     });
   }

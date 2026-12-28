@@ -154,7 +154,7 @@ Write the unit cases of the new test design.
 - **Complexity:** medium
 - **Owns:** `app/e2e/`, `app/playwright.config.ts`, `docs/changes/22-lesson-1/evidence/`
 - **Covers:** LESSON-9.1, SHELL-1.1, SHELL-1.3, SHELL-9.4
-- **Status:** todo
+- **Status:** done
 
 Bring lesson 1's cases to the new script and the lesson page of #59, in Chromium
 and WebKit, and take the pictures of the lesson again.

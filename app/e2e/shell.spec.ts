@@ -42,7 +42,7 @@ async function expectLesson(page: Page): Promise<void> {
   await expect(canvasOf(page)).toBeVisible();
   await expect(buttonOf(page, 'Pause')).toBeVisible();
   await expect(buttonOf(page, 'Exit')).toBeVisible();
-  await expect(buttonOf(page, 'More')).toHaveCount(0);
+  await expect(buttonOf(page, 'More')).toHaveCount(1);
   await expect(lessonOf(page)).toHaveAttribute('data-state', 'playing');
   await expect(linkOf(page, 'Start lesson 1')).toHaveCount(0);
 }
@@ -55,15 +55,6 @@ async function expectMovement(page: Page): Promise<void> {
   await expect(buttonOf(page, 'Play')).toBeVisible();
   await expect(buttonOf(page, 'More')).toBeVisible();
   await expect(linkOf(page, 'Start lesson 1')).toHaveCount(0);
-}
-
-/** No speech, so that the machine's voices change neither the layout nor the sound. */
-async function removeSpeech(page: Page): Promise<void> {
-  await page.addInitScript(() => {
-    for (const name of ['speechSynthesis', 'SpeechSynthesisUtterance']) {
-      Object.defineProperty(window, name, { configurable: true, value: undefined });
-    }
-  });
 }
 
 function collectPageErrors(page: Page): string[] {
@@ -169,6 +160,21 @@ test.describe('screens', () => {
     await linkOf(page, 'Home').click();
     await expectHome(page);
     expect(hashOf(page)).toBe('#/');
+  });
+
+  // A playing lesson renders at every frame, which holds back a screen change that
+  // is not urgent, by seconds on a slow device. An urgent one is done at the press.
+  test('SHELL-1.3: Home leaves a playing lesson at once', async ({ page }) => {
+    await page.goto('/#/lesson/1');
+    await expectLesson(page);
+    const left = await linkOf(page, 'Home').evaluate(async (link: HTMLAnchorElement) => {
+      link.click();
+      // Microtasks only: no timer, frame or other task runs in between.
+      for (let i = 0; i < 5; i++) await Promise.resolve();
+      return document.querySelector('.lesson') === null;
+    });
+    expect(left).toBe(true);
+    await expectHome(page);
   });
 
   test('SHELL-1.3: from the movement, Home leads back', async ({ page }) => {
@@ -308,6 +314,10 @@ const lessonPageControls = (page: Page): Locator[] => [
   buttonOf(page, 'Back'),
   buttonOf(page, 'Next'),
   buttonOf(page, 'Exit'),
+  buttonOf(page, 'More'),
+];
+/** The camera controls, in the panel behind More on the lesson page. */
+const lessonPanelControls = (page: Page): Locator[] => [
   rotationOf(page),
   buttonOf(page, 'Follow me'),
   buttonOf(page, 'Front'),
@@ -396,13 +406,15 @@ test.describe('layout', () => {
 
     test(`SHELL-4.1: lesson 1 fits ${size}`, async ({ page }) => {
       await page.setViewportSize(viewport);
-      await removeSpeech(page);
       await installClock(page);
       await page.goto('/#/lesson/1');
       await expectLesson(page);
       await page.clock.fastForward(250);
       await expectNoScroll(page, true);
       await expectReachable(lessonPageControls(page));
+      await openDrawer(page);
+      await expectNoScroll(page, true);
+      await expectReachable(lessonPanelControls(page));
       await expectNoScroll(page, true);
     });
 
