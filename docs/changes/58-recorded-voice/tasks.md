@@ -20,7 +20,7 @@ it. The format is in
 - **Complexity:** medium
 - **Owns:** `docs/changes/58-recorded-voice/test-design.md`
 - **Covers:** VOICE-1.1, VOICE-2.3, VOICE-3.2, VOICE-4.1, VOICE-5.1, VOICE-5.2
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values, the fake audio element of the unit tests and
 of the end-to-end tests, the exported names and types of `recorded.ts`, and which
@@ -85,7 +85,7 @@ Implement the unit cases of the test design, and the trial break.
 - **Depends on:** T4, T5
 - **Kind:** test-e2e
 - **Complexity:** medium
-- **Owns:** `app/e2e/`, `docs/changes/58-recorded-voice/evidence/`
+- **Owns:** `app/e2e/`, `app/playwright.config.ts`, `docs/changes/58-recorded-voice/evidence/`
 - **Covers:** VOICE-1.1, VOICE-2.1, VOICE-2.2, VOICE-2.3, VOICE-3.1, VOICE-3.2, VOICE-4.1
 - **Status:** todo
 
