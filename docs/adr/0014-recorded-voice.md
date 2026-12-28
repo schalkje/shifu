@@ -28,7 +28,9 @@ app, and play them in place of the browser's speech.
 - **The browser's speech is removed.** Nothing uses `speechSynthesis`.
 - **Versions.** `kokoro-js` 1.2.1, `wasm-media-encoders` 0.7.0, and the model
   `onnx-community/Kokoro-82M-v1.0-ONNX` at revision
-  `1939ad2a8e416c0acfeecc08a694d14ef25f2231`, `q8`, on the CPU.
+  `1939ad2a8e416c0acfeecc08a694d14ef25f2231`, `q8`, on the CPU. The voices come with
+  `kokoro-js`, so its version pins them. `@huggingface/transformers` 3.8.1, which
+  `kokoro-js` uses, is pinned too, as the script sets the revision through it.
 - **Licences.** Kokoro's model and voices are Apache-2.0. The
   [model card](https://huggingface.co/hexgrad/Kokoro-82M) says it was trained
   "exclusively on permissive/non-copyrighted audio data", which includes under
@@ -62,3 +64,7 @@ app, and play them in place of the browser's speech.
   lesson in Emma's voice.
 - Phones let an audio element play by itself only after a press has started it,
   so a page opened by its address is silent until the user presses something.
+- The script's packages are not part of the app, its install or CI. On 2026-12-28
+  `npm audit` reported four high findings in them (`sharp` and `tar`), for `sharp`
+  without a fix. They touch only the computer of whoever records, and the script
+  reads no files but its own model.

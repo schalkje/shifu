@@ -47,7 +47,7 @@ documents "Where it lands" names.
 - **Complexity:** medium
 - **Owns:** `app/tools/voice/`, `app/public/voice/`, `app/src/voice/recordings.json`, `app/src/lessons/shipped.ts`, `app/package.json`
 - **Covers:** VOICE-5.2
-- **Status:** todo
+- **Status:** done
 
 Write `record.mjs` with its package and lockfile, the list of shipped lessons and
 the `voice:record` script (decisions 1, 2, 9, 10 and 11), and run it for the
