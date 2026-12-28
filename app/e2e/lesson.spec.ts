@@ -96,12 +96,10 @@ async function canvasSize(page: Page): Promise<{ width: number; height: number }
 }
 
 test.describe('lesson page', () => {
-  // No speech, so that the machine's voices change neither the layout nor the sound.
+  // No audio, so that there are no voice controls to change the layout and no clip is played.
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => {
-      for (const name of ['speechSynthesis', 'SpeechSynthesisUtterance']) {
-        Object.defineProperty(window, name, { configurable: true, value: undefined });
-      }
+      Object.defineProperty(window, 'Audio', { configurable: true, value: undefined });
     });
   });
 

@@ -3,25 +3,29 @@
 Part of the [Shifu specs](../README.md).
 
 - **Prefix:** `VOICE`
-- **Implemented by:** `app/src/voice/`, `app/src/ui/`.
+- **Implemented by:** `app/src/voice/`, `app/src/ui/`, `app/tools/voice/`,
+  `app/public/voice/`.
 
 The app speaks the cues of a session, so you can follow it without reading.
-Cues, captions and sessions are in the [lessons spec](../lessons/spec.md).
+"Speech" in this spec means the recording of a cue; why it is recorded is in
+[ADR 0014](../../adr/0014-recorded-voice.md). Cues, captions and sessions are in
+the [lessons spec](../lessons/spec.md).
 
 ## Requirements
 
 ### Requirement VOICE-1: Spoken cues
 
 While a session plays, the app SHALL speak each cue marked to be spoken, when
-it starts and with the words of its caption.
+it starts and with the words of its caption. It SHALL play a recording made
+beforehand, not the browser's speech.
 
 #### Scenario VOICE-1.1: Each cue once
 
 - **WHEN** a cue marked to be spoken becomes active while the session plays
-- **THEN** its caption text is spoken once
-- **AND** it is spoken again on each repetition, and a cue not marked is never spoken
+- **THEN** the recording of its caption text in the chosen voice is played once
+- **AND** it is played again on each repetition, and a cue not marked is never spoken
 
-**Verified by:** [`voice.test.ts`](../../../app/src/voice/voice.test.ts), [`voice.spec.ts`](../../../app/e2e/voice.spec.ts)
+**Verified by:** [`voice.test.ts`](../../../app/src/voice/voice.test.ts), [`recorded.test.ts`](../../../app/src/voice/recorded.test.ts), [`voice.spec.ts`](../../../app/e2e/voice.spec.ts)
 
 #### Scenario VOICE-1.2: Speech never falls behind
 
@@ -50,10 +54,18 @@ The app SHALL stop speaking at once when the session stops or moves on.
 
 **Verified by:** [`voice.test.ts`](../../../app/src/voice/voice.test.ts), [`voice.spec.ts`](../../../app/e2e/voice.spec.ts)
 
+#### Scenario VOICE-2.3: Putting the page away
+
+- **WHEN** the page is hidden or closed while the session plays, for example by locking the phone or switching to another app
+- **THEN** the session pauses and speech stops
+- **AND** back on the page, the session stays paused until the user plays it
+
+**Verified by:** [`voice.spec.ts`](../../../app/e2e/voice.spec.ts)
+
 ### Requirement VOICE-3: Voice settings
 
-The user SHALL be able to mute the voice and, where the device has several
-English voices, choose one. The app SHALL remember both.
+The user SHALL be able to mute the voice and to choose one of three: Emma (UK),
+Heart (US) and Michael (US). The app SHALL remember both.
 
 #### Scenario VOICE-3.1: Mute
 
@@ -66,9 +78,9 @@ English voices, choose one. The app SHALL remember both.
 
 #### Scenario VOICE-3.2: Choosing a voice
 
-- **WHEN** the device has at least two English voices
-- **THEN** the user can choose one, the next cue is spoken with it, and it is still chosen after a reload
-- **AND** with fewer than two there is no choice to make
+- **WHEN** the user chooses a voice
+- **THEN** the next cue is spoken with it, and it is still chosen after a reload
+- **AND** without a choice, or when the chosen voice is not one of the three, it is Emma
 
 **Verified by:** [`voice.test.ts`](../../../app/src/voice/voice.test.ts), [`voice.spec.ts`](../../../app/e2e/voice.spec.ts)
 
@@ -78,11 +90,11 @@ The session SHALL work without speech.
 
 #### Scenario VOICE-4.1: No speech
 
-- **WHEN** the browser has no speech or no English voice, or speaking fails
-- **THEN** the session plays with its captions and shows no error
-- **AND** without speech or an English voice there are no voice controls
+- **WHEN** a recording is missing, does not load or may not be played
+- **THEN** the session plays with its captions and shows no error, and the next cue is tried
+- **AND** in a browser that cannot play audio there are no voice controls
 
-**Verified by:** [`voice.test.ts`](../../../app/src/voice/voice.test.ts), [`voice.spec.ts`](../../../app/e2e/voice.spec.ts)
+**Verified by:** [`voice.test.ts`](../../../app/src/voice/voice.test.ts), [`recorded.test.ts`](../../../app/src/voice/recorded.test.ts), [`voice.spec.ts`](../../../app/e2e/voice.spec.ts)
 
 ### Requirement VOICE-5: Cues fit their time
 
@@ -91,10 +103,17 @@ until the next spoken cue or the end of its segment or repetition.
 
 #### Scenario VOICE-5.1: The shipped lessons
 
-- **WHEN** the speaking time of each spoken cue is estimated
-- **THEN** none is longer than its time at the segment's speed
+- **WHEN** the length of each spoken cue's recording is compared with its time at the segment's speed
+- **THEN** none is longer, in any of the voices
 
 **Verified by:** [`fit.test.ts`](../../../app/src/voice/fit.test.ts)
+
+#### Scenario VOICE-5.2: Every spoken cue is recorded
+
+- **WHEN** the spoken cues of the shipped lessons are compared with the recordings
+- **THEN** each has a recording of exactly its text in every voice
+
+**Verified by:** [`recordings.test.ts`](../../../app/src/voice/recordings.test.ts)
 
 ## Retired scenario IDs
 

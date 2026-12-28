@@ -1,0 +1,14 @@
+{
+  "name": "shifu-voice-tools",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "3.8.1",
+    "kokoro-js": "1.2.1",
+    "wasm-media-encoders": "0.7.0"
+  }
+}

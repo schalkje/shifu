@@ -71,23 +71,27 @@ The first press on a faded bar only brings it back.
 The address `#/session` plays a sample lesson as soon as it opens
 ([lessons spec](../docs/specs/lessons/spec.md)); the lesson is a placeholder
 with no teaching authority, and nothing links to it yet. The current cue is
-shown as a caption, and the cues marked to be spoken are also spoken, in English
-([voice spec](../docs/specs/voice/spec.md)). A browser may stay silent until you
-have pressed something, for example right after you open the address or reload;
-the next cue tries again. Without speech or an English voice, the captions carry
-every word and there are no voice controls. Playing the lesson to the end
+shown as a caption, and the cues marked to be spoken are also spoken, in English,
+from recordings ([voice spec](../docs/specs/voice/spec.md)). When you open the
+page by its address, or reload it, it is silent until you press something; the
+next cue is then heard. The captions carry every word, also when a recording
+cannot be played. In a browser that cannot play audio there are no voice
+controls. Playing the lesson to the end
 completes lesson 1, whose movement it practises, until
 [#22](https://github.com/schalkje/shifu/issues/22) replaces it. The controls are
 below the canvas.
 
 - **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
-  Exit, **Play** starts it from the beginning.
+  Exit, **Play** starts it from the beginning. The lesson also pauses when you
+  put the page away, for example by locking the phone
+  ([VOICE-2.3](../docs/specs/voice/spec.md#scenario-voice-23-putting-the-page-away)).
 - **Back** restarts the segment or returns to the previous one
   ([LESSON-7](../docs/specs/lessons/spec.md#requirement-lesson-7-back)).
 - **Next** skips to the next segment.
 - **Exit** stops the lesson and returns to its start.
 - **Mute** silences the voice until you press it again.
-- **Voice** chooses the voice. It is there only with two English voices or more.
+- **Voice** chooses the voice: Emma (UK), which is used until you choose,
+  Heart (US) or Michael (US).
 - The camera controls, as below.
 
 The app remembers whether the voice is muted and which voice you chose, in
@@ -125,13 +129,33 @@ Run all commands from `app/`.
 | `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js and React ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences), [ADR 0008](../docs/adr/0008-ui-framework-react.md#consequences)). |
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium webkit` | One-time download of the browsers the e2e tests use. On Linux, add `--with-deps`. |
-| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the app shell's tests (`shell`, `theme` and `bar.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to `docs/changes/17-app-shell/evidence/`. |
+| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the tests of the app shell and the voice (`shell`, `theme`, `bar` and `voice.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to `docs/changes/17-app-shell/evidence/`. |
 | `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
 | `npm run format` | Formats the code with Biome, writing the changes. |
 | `npm run check` | Runs `npm run lint`, `npm run format:check`, `npm run build` and `npm test`, in that order, and stops at the first that fails, with its non-zero exit code: the checks to run before pushing. It leaves out the Playwright browser install and the e2e suite (`npm run test:e2e`), which stay separate. |
 
 Linting and formatting use Biome, decided in [ADR 0007](../docs/adr/0007-lint-and-format-with-biome.md). Its configuration is in `biome.json`. Markdown files are not formatted.
+
+## Recording a lesson
+
+The spoken cues are recordings, made beforehand
+([ADR 0014](../docs/adr/0014-recorded-voice.md)). Record again when a spoken cue
+of a shipped lesson is new or changed. From the repository root:
+
+```sh
+npm --prefix app run voice:record
+```
+
+It installs the tools of `tools/voice/`, then makes the clips that are missing
+for the lessons in `src/lessons/shipped.ts`, in every voice, into
+`public/voice/`. It writes their list, `src/voice/recordings.json`, and removes
+the clips no lesson uses. The first time, it downloads a model of about 90 MB.
+
+To make every clip again, run `npm --prefix app run voice:record -- --all`.
+
+Listen to the new clips afterwards, as no test hears a wrong word, and commit
+them with the list.
 
 ## Working in a worktree
 
@@ -145,7 +169,8 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
 
 ## Layout
 
-- `src/main.tsx`: loads the stylesheets and mounts the app.
+- `src/main.tsx`: loads the stylesheets, mounts the app and, at the first press
+  or key, starts the audio element of the voice.
 - `src/math/`: vectors and quaternions.
 - `src/skeleton/`: the Stick+ figure, pose limits, forward and inverse
   kinematics.
@@ -157,7 +182,8 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   `test-steps.ts` are test fixtures).
 - `src/lessons/`: the lesson format (`types.ts`), its validator
   (`validate.ts`), the session that plays a lesson (`session.ts`), the sample
-  lesson (`sample-lesson.ts`) and the lesson path of Yang 24 (`path.ts`).
+  lesson (`sample-lesson.ts`), the list of the lessons that ship (`shipped.ts`)
+  and the lesson path of Yang 24 (`path.ts`).
 - `src/progress/`: what the user has practised:
   - the types (`types.ts`), the pure rules (`progress.ts`), the store
     (`store.ts`) and the recorder that the playing screens feed
@@ -165,8 +191,9 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   - `app-progress.ts`: the app's one store, and the only file there that touches
     `localStorage`, the clock and `pagehide`.
 - `src/voice/`: the spoken cues: the types (`types.ts`), the voice that follows
-  a session (`voice.ts`), the store of its settings (`settings.ts`) and the check
-  that a lesson's cues fit their time (`fit.ts`).
+  a session (`voice.ts`), the player of the recordings (`recorded.ts`), their
+  list (`recordings.json`), the store of the voice's settings (`settings.ts`) and
+  the check that a lesson's cues fit their time (`fit.ts`).
 - `src/render/`: the Three.js view, figure meshes and colours.
 - `src/ui/`: the React screens and controls:
   - `App.tsx` (the routes), `HomeScreen.tsx`, `LessonScreen.tsx` and
@@ -196,6 +223,9 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   `bar.spec.ts`, `lesson.spec.ts`, `voice.spec.ts`, `stickplus.spec.ts`,
   `playback.spec.ts`, `camera.spec.ts`, `density.spec.ts` and
   `viewpoint.spec.ts`, with `helpers.ts`.
+- `public/voice/`: the recordings, one folder per voice.
+- `tools/voice/`: the script that makes them (`record.mjs`), with its own
+  `package.json` and lockfile.
 - `vite.config.ts`, `playwright.config.ts`, `tsconfig.json`: build, e2e and
   TypeScript configuration.
 - `biome.json`: lint and format configuration (Biome). `app/` is checked out

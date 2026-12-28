@@ -793,10 +793,10 @@ describe('no speech', () => {
     expect(voice.getSnapshot().voiceURI).toBeNull();
   });
 
-  it('VOICE-4.1 b: the browser voice is silent where there is no speech', () => {
+  it('VOICE-4.1 b: the browser voice is silent where there is no audio', () => {
     const session = newSession();
 
-    const voice = createBrowserVoice(session);
+    const voice = createBrowserVoice(session, [TEXT.A]);
 
     expect(voice.getSnapshot()).toEqual(NO_VOICES);
     expect(() => {

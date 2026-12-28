@@ -4,7 +4,8 @@
  * start. Nothing links to it until #22 supplies the real lesson 1. What it
  * plays counts as practice, and reaching its end completes lesson 1, whose
  * movement it practises (PROGRESS-1 and 2). A voice speaks its cues while the
- * screen is open (decision 8 of `docs/changes/21-voice-cues/design.md`).
+ * screen is open (decision 8 of `docs/changes/21-voice-cues/design.md`), by
+ * playing recordings (`docs/changes/58-recorded-voice/design.md`).
  */
 
 import { useLayoutEffect, useState } from 'react';
@@ -13,6 +14,7 @@ import { createSession } from '../lessons/session';
 import type { Session } from '../lessons/types';
 import { recorder } from '../progress/app-progress';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
+import { spokenTexts } from '../voice/recorded';
 import type { Voice, VoiceSession } from '../voice/types';
 import { createBrowserVoice } from '../voice/voice';
 import { type FigureSource, FigureStage, useFigure } from './FigureStage';
@@ -62,20 +64,29 @@ function createSessionPlayer() {
  * effect, so that leaving stops the speech and an effect run twice, as under
  * StrictMode, leaves only one voice following the session.
  *
- * A reload or a closed tab runs no cleanup, and a browser may then finish the
- * sentence. So the session pauses when the page is put away; if the browser
- * brings the page back, it is paused where the user left it.
+ * A reload or a closed tab runs no cleanup, and a locked phone or another app in
+ * front stops the frames but not the sound: the sentence would go on while the
+ * figure stands still. So the session pauses when the page is hidden or closed.
+ * Nothing resumes it: back on the page, it is paused where the user left it
+ * (VOICE-2.3; decision 6 of `docs/changes/58-recorded-voice/design.md`).
  */
 function useVoice(session: VoiceSession & Pick<Session, 'pause'>): Voice | null {
   const [voice, setVoice] = useState<Voice | null>(null);
   // Before the first paint, so that the canvas is not resized after it is seen.
   useLayoutEffect(() => {
-    const opened = createBrowserVoice(session);
+    const opened = createBrowserVoice(session, spokenTexts(SAMPLE_LESSON));
     setVoice(opened);
     const pause = () => session.pause();
+    const pauseWhenHidden = () => {
+      if (document.visibilityState === 'hidden') {
+        pause();
+      }
+    };
     window.addEventListener('pagehide', pause);
+    document.addEventListener('visibilitychange', pauseWhenHidden);
     return () => {
       window.removeEventListener('pagehide', pause);
+      document.removeEventListener('visibilitychange', pauseWhenHidden);
       opened.dispose();
     };
   }, [session]);
