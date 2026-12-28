@@ -108,4 +108,9 @@ describe('every spoken cue is recorded', () => {
       VOICE_IDS.flatMap((id) => SPOKEN.map((text) => `${id}/${clips[text].file}.mp3`)).sort(),
     );
   });
+
+  // Cases a to d hold for any list, so also for one that misses a lesson.
+  it('VOICE-5.2 e: the lessons recorded are lesson 1 and the sample lesson', () => {
+    expect(SHIPPED_LESSONS.map(({ id }) => id).sort()).toEqual(['lesson-1', 'sample-wuji-qishi']);
+  });
 });

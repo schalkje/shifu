@@ -142,7 +142,7 @@ Implement decisions 5, 10 and 11, and record the new cues with
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/lesson-1.test.ts`, `app/src/voice/fit.test.ts`, `app/src/voice/recordings.test.ts`
 - **Covers:** LESSON-12.1, LESSON-12.2, LESSON-12.3, LESSON-12.4, LESSON-12.5
-- **Status:** todo
+- **Status:** done
 
 Write the unit cases of the new test design.
 
