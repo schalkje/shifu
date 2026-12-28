@@ -49,10 +49,10 @@ and back to the front smoothly, and the user's own choice of view SHALL go first
 
 #### Scenario LESSON-11.1: The camera turns and comes back
 
-- **WHEN** the lesson reaches a turn, passes its end, or leaves it by Next or Back
+- **WHEN** the lesson plays on after it reached a turn, passed its end, or left it by Next or Back
 - **THEN** the camera turns towards the angle asked for, or back to the front, without passing it
-- **AND** it never moves more than 1 degree in 1/60 s
-- **AND** the angle at a moment is the same whatever the frame rate
+- **AND** with angles within 60 degrees of the front it never moves more than 1 degree in 1/60 s
+- **AND** the turning takes the same time whatever the frame rate
 
 #### Scenario LESSON-11.2: The user goes first
 

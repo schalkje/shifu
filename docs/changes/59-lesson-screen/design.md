@@ -37,8 +37,8 @@ lesson 1, on a phone.
 3. **The camera follows like a spring without overshoot** (critically damped,
    1.3 per second), stepped with its exact solution, so that the motion does not
    depend on the frame rate. This is what the owner tried. For 45° it turns at
-   most about 22° per second. It moves only while the session plays: on Pause it
-   stops with the figure. On Exit the camera goes to the front at once, as the
+   most about 22° per second. It moves only while the session plays: on Pause,
+   and at the end of the lesson, it stops with the figure. On Exit the camera goes to the front at once, as the
    figure goes to its start pose at once (LESSON-4).
 4. **The user goes first.** A drag, Rotation, Front, Side or Rear ends the turning
    until Follow me, which gives the follow-me view and starts the turning again.
@@ -52,8 +52,9 @@ lesson 1, on a phone.
    are not counted. Parts before the current segment are full, also when they
    were skipped; those after it are empty. The label beside it is
    "Round <n> of <m>", or "Completed". It is one `role="progressbar"` named
-   "Lesson progress", with a whole percentage as its value and the label as its
-   value text, so a screen reader is not told of each change.
+   "Lesson progress", with a whole percentage as its value, and the label with
+   the percentage as its value text. It is no live region, so a screen reader is
+   not told of each change.
 7. **More.** A button at the end of the row, after Mute, opens a panel over the
    lower part of the canvas, right above the lesson's text and buttons. It holds
    the voice choice, Rotation, Follow me, Front, Side, Rear and Mirror. It behaves

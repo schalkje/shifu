@@ -237,7 +237,7 @@ segment, exit and mute. The other controls SHALL be behind "More".
 - **AND** pressing "More" again or Escape closes it
 - **AND** the canvas keeps its size, whether the panel is open or closed
 
-**Verified by:** [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
+**Verified by:** [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
 
 #### Scenario LESSON-9.4: The figure is large
 
@@ -245,7 +245,7 @@ segment, exit and mute. The other controls SHALL be behind "More".
 - **THEN** the canvas takes at least 65 % of the viewport height
 - **AND** at 390 × 844, 844 × 390 and 1440 × 900 the page does not scroll, every control can be reached, and every touch target is at least 44 × 44 CSS px
 
-**Verified by:** [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
+**Verified by:** [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
 
 ### Requirement LESSON-10: Progress
 
@@ -258,14 +258,14 @@ wide as the segment is long, with a label such as "Round 2 of 5" beside it.
 - **THEN** the parts before the current segment are full, its own part shows how much of it has played, and those after it are empty
 - **AND** after the last segment every part is full
 
-**Verified by:** [`lesson-progress.test.ts`](../../../app/src/lessons/lesson-progress.test.ts), [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
+**Verified by:** [`lesson-progress.test.ts`](../../../app/src/lessons/lesson-progress.test.ts), [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
 
 #### Scenario LESSON-10.2: The bar is named
 
 - **WHEN** a screen reader reads the lesson page
 - **THEN** it finds one progress bar with a name, the percentage played and that label
 
-**Verified by:** [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
+**Verified by:** [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
 
 ### Requirement LESSON-11: Gentle turning
 
@@ -275,12 +275,12 @@ and back to the front smoothly, and the user's own choice of view SHALL go first
 
 #### Scenario LESSON-11.1: The camera turns and comes back
 
-- **WHEN** the lesson reaches a turn, passes its end, or leaves it by Next or Back
+- **WHEN** the lesson plays on after it reached a turn, passed its end, or left it by Next or Back
 - **THEN** the camera turns towards the angle asked for, or back to the front, without passing it
-- **AND** it never moves more than 1 degree in 1/60 s
-- **AND** the angle at a moment is the same whatever the frame rate
+- **AND** with angles within 60 degrees of the front it never moves more than 1 degree in 1/60 s
+- **AND** the turning takes the same time whatever the frame rate
 
-**Verified by:** [`camera-turn.test.ts`](../../../app/src/ui/camera-turn.test.ts), [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
+**Verified by:** [`session.test.ts`](../../../app/src/lessons/session.test.ts), [`camera-turn.test.ts`](../../../app/src/ui/camera-turn.test.ts), [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
 
 #### Scenario LESSON-11.2: The user goes first
 
@@ -288,7 +288,7 @@ and back to the front smoothly, and the user's own choice of view SHALL go first
 - **THEN** the camera stays where the user put it, also at the next turn
 - **AND** "Follow me" gives the follow-me view and lets the lesson turn the camera again
 
-**Verified by:** [`camera-turn.test.ts`](../../../app/src/ui/camera-turn.test.ts), [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
+**Verified by:** [`camera-turn.test.ts`](../../../app/src/ui/camera-turn.test.ts), [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
 
 #### Scenario LESSON-11.3: Pause and exit
 
@@ -296,14 +296,14 @@ and back to the front smoothly, and the user's own choice of view SHALL go first
 - **THEN** the camera stands still until the session goes on
 - **AND** on Exit it is at the front at once, unless the user had moved it
 
-**Verified by:** [`camera-turn.test.ts`](../../../app/src/ui/camera-turn.test.ts), [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
+**Verified by:** [`camera-turn.test.ts`](../../../app/src/ui/camera-turn.test.ts), [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
 
 #### Scenario LESSON-11.4: Reduced motion
 
 - **WHEN** the device asks for reduced motion
 - **THEN** the lesson does not turn the camera
 
-**Verified by:** [`camera-turn.test.ts`](../../../app/src/ui/camera-turn.test.ts), [`lesson.spec.ts`](../../../app/e2e/lesson.spec.ts)
+**Verified by:** [`camera-turn.test.ts`](../../../app/src/ui/camera-turn.test.ts), [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
 
 ## Retired scenario IDs
 

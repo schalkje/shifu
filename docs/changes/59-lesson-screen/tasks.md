@@ -20,7 +20,7 @@ it. The format is in
 - **Complexity:** medium
 - **Owns:** `docs/changes/59-lesson-screen/test-design.md`
 - **Covers:** LESSON-1.3, LESSON-9.3, LESSON-9.4, LESSON-10.1, LESSON-10.2, LESSON-11.1, LESSON-11.2, LESSON-11.3, LESSON-11.4
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values, the exported names and types of the turns,
 the progress and the camera's turning, and which present cases change.
