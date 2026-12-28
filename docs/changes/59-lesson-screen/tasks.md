@@ -73,7 +73,7 @@ progress bar, the panel and the layout (decisions 3 to 8).
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/`, `app/src/ui/`
 - **Covers:** LESSON-1.3, LESSON-10.1, LESSON-11.1, LESSON-11.2, LESSON-11.3, LESSON-11.4
-- **Status:** todo
+- **Status:** done
 
 Implement the unit cases of the test design, and the trial break. Only test files
 change.
