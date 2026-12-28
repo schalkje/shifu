@@ -10,8 +10,8 @@ issue by issue in this repository.
 Shifu is built with the [Gimli](https://github.com/schalkje/Gimli) development
 lifecycle: every change starts as an issue from the work item template and
 goes through Refine, Plan, Build, Test, Evidence, Assess, Review and Merge
-([Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/lifecycle.md)).
-Gimli is a Claude Code plugin, pinned to `v0.3.0` in `.claude/settings.json`.
+([Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/lifecycle.md)).
+Gimli is a Claude Code plugin, pinned to `v0.4.0` in `.claude/settings.json`.
 The pin and what was set up are in
 [`docs/gimli-adoption.md`](docs/gimli-adoption.md).
 
@@ -35,14 +35,14 @@ from any folder. Extra arguments go to `claude`, for example
 `.\scripts\claude.ps1 --continue`.
 
 The stage skills are then `/gimli:<stage>`. The steps, and how to update, are
-in [Gimli's installing guide](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/installing.md).
+in [Gimli's installing guide](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/installing.md).
 
 ## Documentation
 
 ### Specification and architecture
 
 The documentation is layered: start here and follow the links down. The
-[documentation model](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/documentation-model.md)
+[documentation model](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/documentation-model.md)
 explains the layers.
 
 | Document | What it covers |
@@ -54,16 +54,16 @@ explains the layers.
 
 ### Process, review and repository controls
 
-These are Gimli's documents, at the pinned release `v0.3.0`.
+These are Gimli's documents, at the pinned release `v0.4.0`.
 
 | Document | What it covers |
 |---|---|
-| [Lifecycle](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/lifecycle.md) | The specification: principles, stage labels, every stage's entry and exit criteria and artifact, the documentation rule, returning to an earlier stage, and what is automated. |
-| [Risk assessment](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/risk-assessment.md) | Risk tiers, the dimensions that score them, the procedure, and escalation. |
-| [Documentation model](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/documentation-model.md) | The layers of the documentation, how they link, and where a new document goes. |
-| [AI review](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/ai-review.md) | How the AI review workflow behaves, the local `/code-review` fallback, asking Claude on a pull request, and the cases where the workflow skips. |
-| [Repository settings](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/repository-settings.md) | The `protect-main` ruleset and merge settings, what they enforce and what stays a process rule, and recovery. |
-| [Installing Gimli](https://github.com/schalkje/Gimli/blob/v0.3.0/docs/installing.md) | Installing the plugin, setting a repository up with `/gimli:setup`, and updating to a new release. |
+| [Lifecycle](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/lifecycle.md) | The specification: principles, stage labels, every stage's entry and exit criteria and artifact, the documentation rule, returning to an earlier stage, and what is automated. |
+| [Risk assessment](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/risk-assessment.md) | Risk tiers, the dimensions that score them, the procedure, and escalation. |
+| [Documentation model](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/documentation-model.md) | The layers of the documentation, how they link, and where a new document goes. |
+| [AI review](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/ai-review.md) | How the AI review workflow behaves, the local `/code-review` fallback, asking Claude on a pull request, and the cases where the workflow skips. |
+| [Repository settings](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/repository-settings.md) | The `protect-main` ruleset and merge settings, what they enforce and what stays a process rule, and recovery. |
+| [Installing Gimli](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/installing.md) | Installing the plugin, setting a repository up with `/gimli:setup`, and updating to a new release. |
 
 ### Tooling
 
