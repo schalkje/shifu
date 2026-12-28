@@ -1,5 +1,5 @@
 /**
- * The control bar of the Lesson screen (decisions 7 to 9 of
+ * The control bar of the Movement screen (decisions 7 to 9 of
  * `docs/changes/17-app-shell/design.md`; SHELL-5, SHELL-6): Play or Pause,
  * Restart, and "More", which opens the drawer. It has a row of its own below
  * the canvas and keeps it while faded.

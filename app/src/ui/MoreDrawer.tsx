@@ -1,5 +1,5 @@
 /**
- * The drawer of the Lesson screen (decision 8 of
+ * The drawer of the Movement screen (decision 8 of
  * `docs/changes/17-app-shell/design.md`; SHELL-5): Speed, Timeline, the time
  * readout and the camera controls. It lies over the canvas without blocking it.
  * Closed, it stays mounted but is inert and hidden.

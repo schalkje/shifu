@@ -84,6 +84,10 @@
   color: var(--color-text);
 }
 
+.path-movement {
+  font-size: var(--text-body);
+}
+
 /* Wide enough for the state to stand beside the name. */
 @media (min-width: 40rem) {
   .path li {
@@ -97,14 +101,15 @@
     margin-right: auto;
   }
 
-  .path-status {
+  .path-status,
+  .path-movement {
     flex: none;
   }
 }
 
 /* The stage: the canvas fills it, the title floats over its top left corner. */
 
-.lesson-screen,
+.movement-screen,
 .session-screen {
   position: relative;
   display: flex;
@@ -274,7 +279,7 @@ button[aria-pressed="true"] {
   }
 }
 
-/* The sample session: the caption and a wrapping row of controls below the canvas. */
+/* The lesson page: the caption and a wrapping row of controls below the canvas. */
 
 .lesson {
   padding: var(--space-2) var(--space-4) var(--space-3);

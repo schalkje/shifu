@@ -1,5 +1,5 @@
 /**
- * The controls of the sample session at `#/session` (LESSON-9; "The page (T8)" of
+ * The controls of the lesson page (LESSON-9; "The page (T8)" of
  * `docs/changes/20-guided-session/test-design.md`): the caption line with the
  * active cue, Pause or Play, Back, Next and Exit, the voice's Mute and Voice
  * (decision 8 of `docs/changes/21-voice-cues/design.md`) and the camera

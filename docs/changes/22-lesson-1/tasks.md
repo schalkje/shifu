@@ -72,9 +72,9 @@ Write the unit cases of `test-design.md`.
 - **Depends on:** T1, T3
 - **Kind:** implement
 - **Complexity:** medium
-- **Owns:** `app/src/ui/App.tsx`, `app/src/ui/HomeScreen.tsx`, `app/src/ui/SessionScreen.tsx`, `app/src/ui/LessonScreen.tsx`, `app/src/ui/MovementScreen.tsx`, `app/src/ui/CameraControls.tsx`, `app/src/ui/ControlBar.tsx`, `app/src/ui/MoreDrawer.tsx`, `app/src/ui/screens.css`
+- **Owns:** `app/src/ui/App.tsx`, `app/src/ui/HomeScreen.tsx`, `app/src/ui/SessionScreen.tsx`, `app/src/ui/LessonScreen.tsx`, `app/src/ui/MovementScreen.tsx`, `app/src/ui/CameraControls.tsx`, `app/src/ui/ControlBar.tsx`, `app/src/ui/LessonControls.tsx`, `app/src/ui/MoreDrawer.tsx`, `app/src/ui/screens.css`
 - **Covers:** LESSON-9.1, SHELL-1.1, SHELL-1.3, SHELL-9.4
-- **Status:** todo
+- **Status:** done
 
 Implement decisions 7 to 9.
 
@@ -84,7 +84,7 @@ Implement decisions 7 to 9.
 - **Depends on:** T1, T5
 - **Kind:** test-e2e
 - **Complexity:** medium
-- **Owns:** `app/e2e/`
+- **Owns:** `app/e2e/`, `docs/changes/22-lesson-1/evidence/`
 - **Covers:** LESSON-9.1, SHELL-1.1, SHELL-1.3, SHELL-9.4
 - **Status:** todo
 
