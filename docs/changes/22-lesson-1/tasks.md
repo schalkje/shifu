@@ -21,7 +21,7 @@ it. The format is in
 - **Complexity:** medium
 - **Owns:** `docs/changes/22-lesson-1/test-design.md`
 - **Covers:** FIGURE-4.1, FIGURE-5.3, FIGURE-6.2, FIGURE-7.1, FIGURE-7.2, FIGURE-7.3, FIGURE-8.1, FIGURE-8.2, FIGURE-16.2, FIGURE-18.7, LESSON-9.1, LESSON-10.1, LESSON-10.2, LESSON-10.3, LESSON-10.4, SHELL-1.1, SHELL-1.3, SHELL-9.4
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values, and which existing tests move to the fixture,
 change address or change expected value.
@@ -57,7 +57,7 @@ writes the new movement's own test file.
 ### T4: Unit tests
 
 - **Stream:** C
-- **Depends on:** T1, T3
+- **Depends on:** T1, T2, T3
 - **Kind:** test-unit
 - **Complexity:** medium
 - **Owns:** `app/src/movements/wuji-qishi.test.ts`, `app/src/lessons/lesson-1.test.ts`, `app/src/lessons/path.test.ts`, `app/src/voice/fit.test.ts`
