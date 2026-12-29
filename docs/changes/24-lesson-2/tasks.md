@@ -96,7 +96,7 @@ lesson, the page and the script.
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/lesson-2.test.ts`, `app/src/lessons/path.test.ts`, `app/src/voice/recordings.test.ts`
 - **Covers:** LESSON-13.1, LESSON-13.2
-- **Status:** todo
+- **Status:** done
 
 Implement the cases of the test design.
 
