@@ -279,51 +279,6 @@ test.describe('lesson 1', () => {
     await expect(lessonOf(page)).toHaveAttribute('data-segment', '0');
     await expect(lessonOf(page)).toHaveAttribute('data-state', 'playing');
   });
-
-  // The longest cues take three lines on a phone and four on the narrowest one.
-  for (const viewport of [
-    // What the toolbars of a browser leave of a phone of 320 x 568.
-    { width: 320, height: 460 },
-    { width: 320, height: 568 },
-    { width: 360, height: 800 },
-    { width: 390, height: 844 },
-    { width: 844, height: 390 },
-    { width: 1440, height: 900 },
-  ]) {
-    test(`LESSON-9.4: every caption fits its place at ${viewport.width} x ${viewport.height}`, async ({
-      page,
-    }) => {
-      await page.setViewportSize(viewport);
-      await openLesson(page);
-      // On the paused clock nothing renders the caption again, so each cue can be put in it.
-      const places = await captionOf(page).evaluate(
-        (caption, texts) => {
-          const edge = (selector: string) => {
-            const element = document.querySelector(`.lesson ${selector}`);
-            if (!element) throw new Error(`No ${selector}`);
-            return element.getBoundingClientRect();
-          };
-          return texts.map((text) => {
-            caption.textContent = text;
-            const range = document.createRange();
-            range.selectNodeContents(caption);
-            const { top, bottom } = range.getBoundingClientRect();
-            return {
-              text,
-              above: top - edge('.progress').bottom,
-              below: edge('.controls').top - bottom,
-            };
-          });
-        },
-        CUES.map(([, text]) => text),
-      );
-      expect(places).toHaveLength(15);
-      for (const { text, above, below } of places) {
-        expect(above, `room above "${text}"`).toBeGreaterThanOrEqual(0);
-        expect(below, `room below "${text}"`).toBeGreaterThanOrEqual(0);
-      }
-    });
-  }
 });
 
 // ---------------------------------------------------------------------------

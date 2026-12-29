@@ -13,9 +13,14 @@
  *
  * With `SHIFU_EVIDENCE=1` the last tests save pictures of the page to the change
  * folder's `evidence/`, in Chromium; without it they are skipped.
+ *
+ * The caption cases (#65) open the lessons of the path instead, and read their
+ * captions from the app, so that a new lesson is covered without a change here.
  */
 
 import path from 'node:path';
+import { LESSON_PATH } from '../src/lessons/path';
+import { SHIPPED_LESSONS } from '../src/lessons/shipped';
 import { expect, type Locator, type Page, test } from './fixtures';
 import {
   buttonOf,
@@ -97,10 +102,10 @@ async function firstFrame(page: Page): Promise<void> {
 }
 
 /** Loads the lesson page on a paused clock, at time 0. */
-async function openLesson(page: Page): Promise<void> {
+async function openLesson(page: Page, address = '/session'): Promise<void> {
   await installClock(page);
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/#/session');
+  await page.goto(`/#${address}`);
   await firstFrame(page);
 }
 
@@ -393,6 +398,69 @@ test.describe('sizes', () => {
     await expect(labelOf(page)).toHaveText('Completed');
     expect(await canvasSize(page), 'completed').toEqual(withCue);
   });
+});
+
+/** The longest captions take three lines on a phone and four on the narrowest one. */
+const CAPTION_SIZES = [
+  // What the toolbars of a browser leave of a phone of 320 x 568.
+  { width: 320, height: 460 },
+  { width: 320, height: 568 },
+  { width: 360, height: 800 },
+  { width: 390, height: 844 },
+  { width: 844, height: 390 },
+  { width: 1440, height: 900 },
+] as const;
+
+/** Every caption of the path's lesson of this name, spoken or not, each once. */
+function captionsOf(name: string): string[] {
+  const lesson = SHIPPED_LESSONS.find(({ title }) => title === name);
+  if (!lesson) throw new Error(`"${name}" is in the path but not in SHIPPED_LESSONS`);
+  return [...new Set(lesson.segments.flatMap(({ cues }) => cues.map(({ text }) => text)))];
+}
+
+/** The captions that do not fit between the progress bar and the buttons, and by how much. */
+async function misfits(page: Page, texts: readonly string[]): Promise<string[]> {
+  // On the paused clock nothing renders the caption again, so each can be put in it.
+  return captionOf(page).evaluate(async (caption, all) => {
+    await document.fonts.ready;
+    const edge = (selector: string) => {
+      const element = document.querySelector(`.lesson ${selector}`);
+      if (!element) throw new Error(`No ${selector}`);
+      return element.getBoundingClientRect();
+    };
+    return all.flatMap((text) => {
+      caption.textContent = text;
+      const range = document.createRange();
+      range.selectNodeContents(caption);
+      const { top, bottom } = range.getBoundingClientRect();
+      const above = top - edge('.progress').bottom;
+      const below = edge('.controls').top - bottom;
+      const room = Math.min(above, below);
+      return room >= 0 ? [] : [`"${text}" lacks ${(-room).toFixed(1)} px`];
+    });
+  }, texts);
+}
+
+test.describe('captions', () => {
+  for (const { number, name, address } of LESSON_PATH) {
+    if (address === null) continue;
+    for (const viewport of CAPTION_SIZES) {
+      const size = `${viewport.width} x ${viewport.height}`;
+      test(`LESSON-9.4: every caption of lesson ${number} fits its place at ${size}`, async ({
+        page,
+      }) => {
+        const texts = captionsOf(name);
+        expect(texts.length).toBeGreaterThan(0);
+        await page.setViewportSize(viewport);
+        await openLesson(page, address);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+        expect(
+          await misfits(page, texts),
+          `captions of lesson ${number} that do not fit at ${size}`,
+        ).toEqual([]);
+      });
+    }
+  }
 });
 
 // ---------------------------------------------------------------------------
