@@ -64,7 +64,7 @@ const SCRIPT: readonly LessonSegment[] = [
     0.5,
     [10, 16, -35],
     [
-      [9, 'Now the right side. Sit back, turn the left toes out, and hold the ball.', 'in'],
+      [9, 'Now the right side. Breathe in, sit back, left toes out, and hold the ball.', 'in'],
       [12, 'Step out, right heel first.', 'none'],
       [13.5, 'Breathe out. The right hand opens, and the left hand sinks to the hip.', 'out'],
     ],
@@ -344,6 +344,18 @@ describe('lesson 2: breathing', () => {
     expect(LESSON_2.segments.map((_, i) => breaths(i, 'out'))).toEqual(
       STEPS.map((starts) => starts.map((start) => start + part)),
     );
+  });
+
+  it('LESSON-13.2 e: every cue marked with a breath names it, as the captions do not show the mark', () => {
+    const NAMED = { in: /\bin\b/i, out: /\bout\b/i };
+    for (const [i, { cues }] of LESSON_2.segments.entries()) {
+      for (const { breath, text } of cues) {
+        if (breath === 'none') continue;
+        // The slow rounds teach it in full; the last one is short enough to say "in" and "out".
+        const named = i < 5 ? new RegExp(`\\bbreathe ${breath}\\b`, 'i') : NAMED[breath];
+        expect(text, `round ${i + 1}`).toMatch(named);
+      }
+    }
   });
 
   it('LESSON-13.2 c: the first round and the steps name no breath', () => {

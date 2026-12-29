@@ -67,7 +67,7 @@ marker.
 | 2 | 1 | Now with the figure. Breathe in, right toes out, left foot in, and hold a ball. | in | G, W, E; the right toes first are Shifu's own, see Sit back |
 | 2 | 4 | Step out, left heel first. | - | W, C |
 | 2 | 5.5 | Breathe out. The left hand opens upward, and the right hand sinks to the hip. | out | G, E, W |
-| 3 | 9 | Now the right side. Sit back, turn the left toes out, and hold the ball. | in | G, E |
+| 3 | 9 | Now the right side. Breathe in, sit back, left toes out, and hold the ball. | in | G, E |
 | 3 | 12 | Step out, right heel first. | - | W, C |
 | 3 | 13.5 | Breathe out. The right hand opens, and the left hand sinks to the hip. | out | G, E, W |
 | 4 | 9 | Again. Breathe in, the left hand on top of the ball, the right foot in. | in | G, W, E |
