@@ -9,6 +9,8 @@
 import {
   BufferGeometry,
   CapsuleGeometry,
+  Fog,
+  type LineSegments,
   type Material,
   type Mesh,
   type MeshLambertMaterial,
@@ -22,7 +24,10 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { evaluate } from '../animation/evaluate';
 import { createPlayback } from '../animation/playback';
+import { LESSON_1 } from '../lessons/lesson-1';
+import { createSession } from '../lessons/session';
 import { TEST_PLANTED } from '../movements/test-planted';
+import { WUJI_QISHI } from '../movements/wuji-qishi';
 import { directionVectors, forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type {
@@ -1676,5 +1681,765 @@ describe('FIGURE-17.3: from behind and back', () => {
     expect(h.sched.pendingCount).toBe(0);
     expect(screenX(h, 'leftPalm')).toBeLessThan(0);
     expect(figureRoot(h.view.scene).scale.x).toBe(-1);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// FIGURE-20: the cases of docs/changes/53-follow-camera/test-design.md
+// ---------------------------------------------------------------------------
+
+/** The camera's offset from its target: 4.6 m away at 80 degrees from straight up. */
+const CAMERA_R = 4.6 * Math.sin((80 * Math.PI) / 180);
+const CAMERA_H = 4.6 * Math.cos((80 * Math.PI) / 180);
+const TARGET_HEIGHT = 1.025;
+
+type Rotations = Pose<StickPlusJointName>['rotations'];
+
+const at = (x: number, z: number, rotations: Rotations = {}, y = 0) =>
+  forwardKinematics(STICK_PLUS_SKELETON, { root: { x, y, z }, rotations });
+
+const T_POSE: Rotations = {
+  leftShoulder: { x: 0, y: 0, z: 90 },
+  rightShoulder: { x: 0, y: 0, z: -90 },
+};
+const ARMS_FORWARD: Rotations = {
+  leftShoulder: { x: -90, y: 0, z: 0 },
+  rightShoulder: { x: -90, y: 0, z: 0 },
+};
+
+const AZIMUTHS = [0, 90, 180, 235];
+/** Azimuths 0, 90, 180 and 235, each unmirrored and mirrored. */
+const VIEWS = AZIMUTHS.flatMap((azimuth) =>
+  [false, true].map((mirrored) => ({ azimuth, mirrored })),
+);
+/** The canvas at the viewports 390 x 844 and 1440 x 900. */
+const SIZES = { narrow: { width: 390, height: 599 }, wide: { width: 1440, height: 736 } };
+
+function resize(h: Harness, size: { width: number; height: number }): void {
+  h.env.size = { ...size };
+  h.env.observers[0].fire();
+}
+
+/** Largest difference per component between a point and where it should be; -0 equals 0. */
+function miss(actual: Vec3, x: number, y: number, z: number): number {
+  return Math.max(Math.abs(actual.x - x), Math.abs(actual.y - y), Math.abs(actual.z - z));
+}
+
+const cameraOffset = (h: Harness): Vector3 => h.view.camera.position.clone().sub(h.controls.target);
+
+/** How far the camera is from where azimuth `a` puts it, seen from the target. */
+function offsetMiss(h: Harness, a: number): number {
+  const rad = (a * Math.PI) / 180;
+  return miss(cameraOffset(h), CAMERA_R * Math.sin(rad), CAMERA_H, CAMERA_R * Math.cos(rad));
+}
+
+function expectTarget(h: Harness, x: number, z: number, tolerance = 1e-9): void {
+  const { target } = h.controls;
+  expect(miss(target, x, TARGET_HEIGHT, z), `target ${target.x} ${target.z}`).toBeLessThan(
+    tolerance,
+  );
+}
+
+function sceneObject(h: Harness, name: string): Object3D {
+  const object = h.view.scene.getObjectByName(name);
+  if (object === undefined) throw new Error(`the scene has no ${name}`);
+  return object;
+}
+const groundOf = (h: Harness) =>
+  sceneObject(h, 'ground') as Mesh & {
+    geometry: { parameters: { width: number; height: number } };
+  };
+const gridOf = (h: Harness) => sceneObject(h, 'grid') as LineSegments;
+
+function fogOf(h: Harness): Fog {
+  const { fog } = h.view.scene;
+  if (!(fog instanceof Fog)) throw new Error('the scene has no linear fog');
+  return fog;
+}
+
+function updateMatrices(h: Harness): void {
+  h.view.scene.updateMatrixWorld(true);
+  h.view.camera.updateMatrixWorld(true);
+}
+
+/** The figure's meshes with a corner of their bounding box outside the camera's view. */
+function outOfView(h: Harness): string[] {
+  updateMatrices(h);
+  const problems: string[] = [];
+  for (const mesh of figureMeshes(h.view.scene)) {
+    mesh.geometry.computeBoundingBox();
+    const box = mesh.geometry.boundingBox;
+    if (box === null) throw new Error(`${mesh.name} has no bounding box`);
+    for (const x of [box.min.x, box.max.x]) {
+      for (const y of [box.min.y, box.max.y]) {
+        for (const z of [box.min.z, box.max.z]) {
+          const p = new Vector3(x, y, z).applyMatrix4(mesh.matrixWorld).project(h.view.camera);
+          if (Math.max(Math.abs(p.x), Math.abs(p.y), Math.abs(p.z)) > 1) {
+            problems.push(`${mesh.name} at ${p.x.toFixed(3)} ${p.y.toFixed(3)} ${p.z.toFixed(3)}`);
+          }
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+function expectInView(h: Harness, label = ''): void {
+  expect(figureMeshes(h.view.scene).length).toBeGreaterThan(30);
+  expect(outOfView(h), label).toEqual([]);
+}
+
+/** How deep a point lies, along the direction the camera looks: what linear fog measures. */
+const depthOf = (h: Harness, p: Vector3): number =>
+  -p.clone().applyMatrix4(h.view.camera.matrixWorldInverse).z;
+
+/** Runs `record` at each render from now on. */
+function onRender(h: Harness, record: () => void): void {
+  const { renderer } = h.stub;
+  const original = renderer.render;
+  renderer.render = (scene, camera) => {
+    record();
+    original(scene, camera);
+  };
+}
+
+/** An idle view with the figure 2.5 m from its start: the target is at (2.25, 0). */
+function awayHarness(options: { colors?: ViewColors } = {}): Harness {
+  const h = createIdleHarness(options);
+  h.view.setPose(at(2.5, 0));
+  h.sched.tick();
+  return h;
+}
+
+describe('FIGURE-20.1: the camera goes along', () => {
+  /** A pelvis 2.5 m from the start, and the target that follows it. */
+  const rows = [
+    { pelvis: [2.5, 0], target: [2.25, 0] },
+    { pelvis: [-2.5, 0], target: [-2.25, 0] },
+    { pelvis: [0, 2.5], target: [0, 2.25] },
+    { pelvis: [0, -2.5], target: [0, -2.25] },
+    { pelvis: [1.5, 2.0], target: [1.35, 1.8] },
+  ];
+
+  it('FIGURE-20.1 a: the target goes to 0.25 m from a pelvis that walked on, at its own height', () => {
+    for (const { pelvis, target } of rows) {
+      const h = createHarness();
+      h.view.setPose(at(pelvis[0], pelvis[1]));
+      expectTarget(h, target[0], target[1]);
+    }
+  });
+
+  it('FIGURE-20.1 b: in every view the camera goes along at the same angle, and Mirror mirrors the target', () => {
+    for (const { pelvis, target } of rows) {
+      for (const { azimuth, mirrored } of VIEWS) {
+        const label = `pelvis ${pelvis}, azimuth ${azimuth}, mirrored ${mirrored}`;
+        const h = createHarness();
+        h.view.setAzimuth(azimuth);
+        h.view.setMirrored(mirrored);
+        const quaternion = h.view.camera.quaternion.clone();
+        const calls = h.azimuths.length;
+
+        h.view.setPose(at(pelvis[0], pelvis[1]));
+
+        const m = mirrored ? -1 : 1;
+        expect(
+          miss(h.controls.target, m * target[0], TARGET_HEIGHT, target[1]),
+          label,
+        ).toBeLessThan(1e-9);
+        expect(offsetMiss(h, azimuth), label).toBeLessThan(1e-9);
+        expect(Math.abs(h.view.getAzimuth() - azimuth), label).toBeLessThan(1e-9);
+        expect(h.azimuths.length, label).toBe(calls);
+        expect(h.view.camera.quaternion.angleTo(quaternion), label).toBeLessThan(1e-7);
+      }
+    }
+  });
+
+  it('FIGURE-20.1 c: up to 0.25 m the target stays; beyond it, it moves by the rest', () => {
+    for (const [x, z] of [
+      [0.2, 0],
+      [0.25, 0],
+      [0, -0.25],
+    ]) {
+      const h = createHarness();
+      h.view.setPose(at(x, z));
+      expectTarget(h, 0, 0);
+    }
+    const h = createHarness();
+    h.view.setPose(at(0.35, 0));
+    expectTarget(h, 0.1, 0);
+  });
+
+  it('FIGURE-20.1 d: the height of the pelvis moves neither the target nor the camera', () => {
+    const h = createHarness();
+    for (const transforms of [at(0, 0, {}, -0.3), at(2.5, 0, {}, 0.3)]) {
+      h.view.setPose(transforms);
+      expect(Math.abs(h.controls.target.y - TARGET_HEIGHT)).toBeLessThan(1e-9);
+      expect(Math.abs(h.view.camera.position.y - (TARGET_HEIGHT + CAMERA_H))).toBeLessThan(1e-9);
+    }
+  });
+
+  it('FIGURE-20.1 e: on the way back the target waits until the pelvis is 0.25 m past it', () => {
+    const h = createHarness();
+    const steps = [
+      [2.5, 2.25],
+      [2.1, 2.25],
+      [2.0, 2.25],
+      [1.0, 1.25],
+      [0, 0.25],
+    ];
+    for (const [pelvis, target] of steps) {
+      h.view.setPose(at(pelvis, 0));
+      expectTarget(h, target, 0);
+    }
+  });
+
+  it('FIGURE-20.1 f: a scrub there and back in one step follows the same rule', () => {
+    const h = createHarness();
+    const steps = [
+      [2.5, 2.25],
+      [0, 0.25],
+      [0, 0.25],
+      [2.5, 2.25],
+    ];
+    for (const [pelvis, target] of steps) {
+      h.view.setPose(at(pelvis, 0));
+      expectTarget(h, target, 0);
+    }
+  });
+
+  it('FIGURE-20.1 g: the target moves straight towards the pelvis, not per axis', () => {
+    const h = createHarness();
+    h.view.setPose(at(2.5, 0));
+    h.view.setPose(at(2.5, 2.5));
+    expectTarget(h, 2.475124, 2.251241, 1e-6);
+  });
+
+  it('FIGURE-20.1 h: on a walk in 1 mm steps the pelvis stays within 0.25 m and the target never outruns it', () => {
+    const corners = [
+      [0, 0],
+      [2.5, 0],
+      [2.5, 2.5],
+      [-2.5, -2.5],
+      [0, 0],
+    ];
+    for (const { azimuth, mirrored } of [
+      { azimuth: 0, mirrored: false },
+      { azimuth: 235, mirrored: true },
+    ]) {
+      const h = createHarness({ azimuth, mirrored });
+      const m = mirrored ? -1 : 1;
+      const offset = cameraOffset(h);
+      const calls = h.azimuths.length;
+      let samples = 0;
+      let distance = 0;
+      let excess = 0;
+      let offsetChange = 0;
+      let pelvis = { x: 0, z: 0 };
+      let target = h.controls.target.clone();
+      for (let leg = 1; leg < corners.length; leg += 1) {
+        const [x0, z0] = corners[leg - 1];
+        const [x1, z1] = corners[leg];
+        const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 0.001);
+        for (let i = 1; i <= n; i += 1) {
+          const next = { x: x0 + ((x1 - x0) * i) / n, z: z0 + ((z1 - z0) * i) / n };
+          h.view.setPose(at(next.x, next.z));
+          const now = h.controls.target;
+          samples += 1;
+          distance = Math.max(distance, Math.hypot(m * next.x - now.x, next.z - now.z));
+          excess = Math.max(
+            excess,
+            Math.hypot(now.x - target.x, now.z - target.z) -
+              Math.hypot(next.x - pelvis.x, next.z - pelvis.z),
+          );
+          offsetChange = Math.max(offsetChange, cameraOffset(h).distanceTo(offset));
+          pelvis = next;
+          target = now.clone();
+        }
+      }
+      expect(samples).toBeGreaterThan(15_000);
+      expect(distance).toBeLessThanOrEqual(0.25 + 1e-9);
+      // The walk does reach the lead, so the bound above is not empty.
+      expect(distance).toBeGreaterThan(0.249);
+      expect(excess).toBeLessThanOrEqual(1e-9);
+      expect(offsetChange).toBeLessThan(1e-9);
+      expect(h.azimuths.length).toBe(calls);
+    }
+  });
+});
+
+describe('FIGURE-20.2: in its place', () => {
+  /** Sets each transform on a mirrored view; returns how far anything moved from its start. */
+  function watch(h: Harness) {
+    const position = h.view.camera.position.clone();
+    const { fov } = h.view.camera;
+    const moved = { target: 0, camera: 0, fov: 0, ground: 0 };
+    return {
+      moved,
+      set(transforms: WorldTransforms<StickPlusJointName>): void {
+        h.view.setPose(transforms);
+        moved.target = Math.max(moved.target, miss(h.controls.target, 0, TARGET_HEIGHT, 0));
+        moved.camera = Math.max(moved.camera, h.view.camera.position.distanceTo(position));
+        moved.fov = Math.max(moved.fov, Math.abs(h.view.camera.fov - fov));
+        moved.ground = Math.max(
+          moved.ground,
+          miss(groundOf(h).position, 0, 0, 0),
+          miss(gridOf(h).position, 0, 0, 0),
+        );
+      },
+    };
+  }
+
+  function expectUnmoved(moved: ReturnType<typeof watch>['moved']): void {
+    expect(moved.target).toBeLessThan(1e-9);
+    expect(moved.camera).toBeLessThan(1e-9);
+    expect(moved.fov).toBeLessThan(1e-9);
+    expect(moved.ground).toBeLessThan(1e-9);
+  }
+
+  it('FIGURE-20.2 a: Wuji to Qi Shi moves neither the camera nor the ground', () => {
+    const h = createHarness({ mirrored: true });
+    const watched = watch(h);
+    for (let step = 0; step <= 16 * 60; step += 1) {
+      watched.set(
+        forwardKinematics(
+          STICK_PLUS_SKELETON,
+          evaluate(WUJI_QISHI, STICK_PLUS_SKELETON, step / 60),
+        ),
+      );
+    }
+    expectUnmoved(watched.moved);
+  });
+
+  it('FIGURE-20.2 b: lesson 1, its blends included, moves neither the camera nor the ground', () => {
+    const h = createHarness({ mirrored: true });
+    const watched = watch(h);
+    const session = createSession(LESSON_1, STICK_PLUS_SKELETON);
+    session.play();
+    let furthest = 0;
+    let blends = 0;
+    for (let step = 0; step < 60 * 3600; step += 1) {
+      session.advance(1000 / 60);
+      const transforms = forwardKinematics(STICK_PLUS_SKELETON, session.getPose());
+      watched.set(transforms);
+      const { x, z } = transforms.pelvis.position;
+      furthest = Math.max(furthest, Math.hypot(x, z));
+      const { state, blending } = session.getSnapshot();
+      if (blending) blends += 1;
+      if (state === 'completed') break;
+    }
+    expect(session.getSnapshot().state).toBe('completed');
+    expect(blends).toBeGreaterThan(0);
+    expect(furthest).toBeGreaterThan(0.15);
+    expect(furthest).toBeLessThanOrEqual(0.25);
+    expectUnmoved(watched.moved);
+  });
+});
+
+describe("FIGURE-20.3: the view's controls away from the start", () => {
+  it('FIGURE-20.3 a: a drag turns about the followed point, and following keeps the dragged angle', () => {
+    const h = awayHarness();
+    const calls = h.azimuths.length;
+    moveCameraToAzimuth(h, 200);
+    h.controls.emit('change');
+    expect(Math.abs(h.view.getAzimuth() - 200)).toBeLessThan(1e-9);
+    expect(h.azimuths.length).toBe(calls + 1);
+    expectTarget(h, 2.25, 0);
+
+    h.view.setPose(at(2.6, 0));
+    expect(Math.abs(h.view.getAzimuth() - 200)).toBeLessThan(1e-9);
+    expectTarget(h, 2.35, 0);
+    expect(offsetMiss(h, 200)).toBeLessThan(1e-9);
+  });
+
+  it('FIGURE-20.3 b: the slider and the presets give the same angle and offset as at the start', () => {
+    const h = awayHarness();
+    const controls: [() => void, number][] = [
+      [() => h.view.setAzimuth(235), 235],
+      [() => h.view.preset('front'), 0],
+      [() => h.view.preset('side'), 90],
+      [() => h.view.preset('rear'), 180],
+    ];
+    for (const [use, azimuth] of controls) {
+      use();
+      expect(Math.abs(h.view.getAzimuth() - azimuth)).toBeLessThan(1e-9);
+      expectTarget(h, 2.25, 0);
+      expect(offsetMiss(h, azimuth), `azimuth ${azimuth}`).toBeLessThan(1e-9);
+    }
+  });
+
+  it('FIGURE-20.3 c: Mirror moves the camera and the ground to the mirrored figure, at the same angle', () => {
+    const h = awayHarness();
+    h.view.setAzimuth(120);
+    h.sched.tick();
+    const calls = h.azimuths.length;
+    const offset = cameraOffset(h);
+    for (const [mirrored, x] of [
+      [true, -2.25],
+      [false, 2.25],
+    ] as const) {
+      const requests = h.sched.requestCount;
+      const renders = h.stub.renders();
+      h.view.setMirrored(mirrored);
+      expectTarget(h, x, 0);
+      expect(cameraOffset(h).distanceTo(offset)).toBeLessThan(1e-9);
+      expect(Math.abs(groundOf(h).position.x - x)).toBeLessThanOrEqual(0.25 + 1e-9);
+      expect(Math.abs(gridOf(h).position.x - x)).toBeLessThanOrEqual(0.25 + 1e-9);
+      h.sched.tick();
+      expect(h.sched.requestCount).toBe(requests + 1);
+      expect(h.stub.renders()).toBe(renders + 1);
+      expect(h.sched.pendingCount).toBe(0);
+    }
+    expect(Math.abs(h.view.getAzimuth() - 120)).toBeLessThan(1e-9);
+    expect(h.azimuths.length).toBe(calls);
+  });
+
+  it('FIGURE-20.3 d: Follow me and Rear give their angle and mirroring in one frame each', () => {
+    const h = awayHarness();
+    for (const [preset, mirrored, azimuth, x] of [
+      ['front', true, 0, -2.25],
+      ['rear', false, 180, 2.25],
+    ] as const) {
+      const renders = h.stub.renders();
+      h.view.preset(preset);
+      h.view.setMirrored(mirrored);
+      h.sched.tick();
+      expect(h.stub.renders()).toBe(renders + 1);
+      expect(h.sched.pendingCount).toBe(0);
+      expect(Math.abs(h.view.getAzimuth() - azimuth)).toBeLessThan(1e-9);
+      expect(figureRoot(h.view.scene).scale.x).toBe(mirrored ? -1 : 1);
+      expectTarget(h, x, 0);
+      expect(offsetMiss(h, azimuth)).toBeLessThan(1e-9);
+    }
+  });
+
+  /** Checks the figure in every view at both sizes, on a view that already has its pose. */
+  function expectInEveryView(h: Harness, label: string): void {
+    for (const [size, measured] of Object.entries(SIZES)) {
+      resize(h, measured);
+      expect(Math.abs(h.view.camera.aspect - measured.width / measured.height)).toBeLessThan(1e-9);
+      for (const { azimuth, mirrored } of VIEWS) {
+        h.view.setAzimuth(azimuth);
+        h.view.setMirrored(mirrored);
+        expectInView(h, `${label}, ${size}, azimuth ${azimuth}, mirrored ${mirrored}`);
+      }
+    }
+  }
+
+  it('FIGURE-20.3 e: a figure away from the start is in view from every side at both sizes', () => {
+    const wuji = evaluate(WUJI_QISHI, STICK_PLUS_SKELETON, 10);
+    const poses: [string, WorldTransforms<StickPlusJointName>][] = [
+      ['(2.5, 0) arms forward', at(2.5, 0, ARMS_FORWARD)],
+      ['(-2.5, 0) arms forward', at(-2.5, 0, ARMS_FORWARD)],
+      ['(0, 2.5) arms forward', at(0, 2.5, ARMS_FORWARD)],
+      ['(0, -2.5) arms forward', at(0, -2.5, ARMS_FORWARD)],
+      ['(0, 2.5) T pose', at(0, 2.5, T_POSE)],
+      ['(0, -2.5) T pose', at(0, -2.5, T_POSE)],
+      ['rest pose', at(1.5, 2.0)],
+      [
+        'Wuji to Qi Shi at 10 s',
+        forwardKinematics(STICK_PLUS_SKELETON, {
+          root: { x: wuji.root.x + 1.5, y: wuji.root.y, z: wuji.root.z + 2.0 },
+          rotations: wuji.rotations,
+        }),
+      ],
+    ];
+    for (const [label, transforms] of poses) {
+      const h = createHarness();
+      h.view.setPose(transforms);
+      expectInEveryView(h, label);
+    }
+  });
+
+  it('FIGURE-20.3 f: after a scrub there and back the figure is in view', () => {
+    const h = createHarness();
+    h.view.setPose(at(0, 2.5, ARMS_FORWARD));
+    h.view.setPose(at(0, 0, ARMS_FORWARD));
+    expectTarget(h, 0, 0.25);
+    expectInEveryView(h, 'back at the start');
+  });
+
+  it('FIGURE-20.3 g: Mirror inside onFrame is drawn in that frame, with the camera already there', () => {
+    const h = awayHarness();
+    h.hooks.onFrame = () => h.view.setMirrored(true);
+    const drawn: number[] = [];
+    onRender(h, () => drawn.push(h.controls.target.x));
+    h.view.requestFrame();
+    h.sched.tick();
+    expect(drawn.length).toBe(1);
+    expect(Math.abs(drawn[0] + 2.25)).toBeLessThan(1e-9);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
+  it('FIGURE-20.3 h: after dispose, nothing moves the camera or the ground or recolours the fog', () => {
+    const h = awayHarness({ colors: LIGHT });
+    h.view.dispose();
+    const state = () => ({
+      target: h.controls.target.toArray(),
+      camera: h.view.camera.position.toArray(),
+      ground: groundOf(h).position.toArray(),
+      grid: gridOf(h).position.toArray(),
+      fog: fogOf(h).color.getHex(),
+    });
+    const before = state();
+    const requests = h.sched.requestCount;
+    expect(() => {
+      h.view.setMirrored(true);
+      h.view.setPose(at(0, 2.5));
+      h.view.setColors(DARK);
+    }).not.toThrow();
+    expect(state()).toEqual(before);
+    expect(h.sched.requestCount).toBe(requests);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+});
+
+describe('FIGURE-20.4: the ground goes along', () => {
+  /** A pelvis, mirrored or not, and where the ground is then centred. */
+  const rows = [
+    { pelvis: [2.6, 0], mirrored: false, centre: [2.5, 0] },
+    { pelvis: [-2.6, 0], mirrored: false, centre: [-2.5, 0] },
+    { pelvis: [0, 2.6], mirrored: false, centre: [0, 2.5] },
+    { pelvis: [1.5, 2.0], mirrored: false, centre: [1.5, 2.0] },
+    { pelvis: [1.1, 0], mirrored: false, centre: [1.0, 0] },
+    { pelvis: [2.6, 0], mirrored: true, centre: [-2.5, 0] },
+  ];
+
+  function viewOf(row: { pelvis: number[]; mirrored: boolean }): Harness {
+    const h = createHarness({ mirrored: row.mirrored });
+    h.view.setPose(at(row.pelvis[0], row.pelvis[1]));
+    return h;
+  }
+
+  it('FIGURE-20.4 a: the plane and the grid are centred on the grid line nearest the target', () => {
+    for (const row of rows) {
+      const h = viewOf(row);
+      const [x, z] = row.centre;
+      expect(miss(groundOf(h).position, x, 0, z), `${row.pelvis}`).toBeLessThan(1e-9);
+      expect(miss(gridOf(h).position, x, 0, z), `${row.pelvis}`).toBeLessThan(1e-9);
+    }
+  });
+
+  it('FIGURE-20.4 b: halfway between two lines either one will do, for both', () => {
+    const h = createHarness();
+    h.view.setPose(at(2.5, 0));
+    const ground = groundOf(h).position;
+    expect(miss(gridOf(h).position, ground.x, ground.y, ground.z)).toBeLessThan(1e-9);
+    expect(Math.abs(ground.x * 2 - Math.round(ground.x * 2))).toBeLessThan(1e-9);
+    expect(Math.abs(ground.x - 2.25)).toBeLessThanOrEqual(0.25 + 1e-9);
+    expect(Math.abs(ground.y)).toBeLessThan(1e-9);
+    expect(Math.abs(ground.z)).toBeLessThan(1e-9);
+  });
+
+  it('FIGURE-20.4 c: the lines stay on the same 0.5 m world grid and reach as far around as at the start', () => {
+    /** The grid's vertices in the world, as x and z pairs. */
+    const verticesOf = (h: Harness): [number, number][] => {
+      updateMatrices(h);
+      const grid = gridOf(h);
+      const position = grid.geometry.getAttribute('position');
+      return Array.from({ length: position.count }, (_, i) => {
+        const p = new Vector3().fromBufferAttribute(position, i).applyMatrix4(grid.matrixWorld);
+        return [p.x, p.z];
+      });
+    };
+    const start = createHarness();
+    const startVertices = verticesOf(start);
+    const { width, height } = groundOf(start).geometry.parameters;
+    expect(startVertices.length).toBeGreaterThan(100);
+
+    for (const h of [start, ...rows.map(viewOf)]) {
+      const centre = groundOf(h).position;
+      const vertices = verticesOf(h);
+      expect(vertices.length).toBe(startVertices.length);
+      expect(groundOf(h).geometry.parameters.width).toBe(width);
+      expect(groundOf(h).geometry.parameters.height).toBe(height);
+      let offLine = 0;
+      let moved = 0;
+      let halfX = 0;
+      let halfZ = 0;
+      for (let i = 0; i < vertices.length; i += 1) {
+        const [x, z] = vertices[i];
+        offLine = Math.max(
+          offLine,
+          Math.abs(x - Math.round(x * 2) / 2),
+          Math.abs(z - Math.round(z * 2) / 2),
+        );
+        moved = Math.max(
+          moved,
+          Math.abs(x - centre.x - startVertices[i][0]),
+          Math.abs(z - centre.z - startVertices[i][1]),
+        );
+        halfX = Math.max(halfX, Math.abs(x - centre.x));
+        halfZ = Math.max(halfZ, Math.abs(z - centre.z));
+      }
+      expect(offLine).toBeLessThan(1e-6);
+      expect(moved).toBeLessThan(1e-6);
+      expect(Math.abs(halfX - width / 2)).toBeLessThan(1e-6);
+      expect(Math.abs(halfZ - height / 2)).toBeLessThan(1e-6);
+      for (const axis of [0, 1]) {
+        const values = [...new Set(vertices.map((v) => Math.round(v[axis] * 1e6) / 1e6))].sort(
+          (a, b) => a - b,
+        );
+        const gaps = values.slice(1).map((v, i) => v - values[i]);
+        expect(gaps.filter((gap) => Math.abs(gap - 0.5) > 1e-6)).toEqual([]);
+      }
+    }
+  });
+
+  it('FIGURE-20.4 d: the fog has the background colour and only the grid takes it', () => {
+    const h = createHarness({ colors: LIGHT });
+    const fog = fogOf(h);
+    const range = [fog.near, fog.far];
+    const check = (hex: number) => {
+      expect(fogOf(h).color.getHex()).toBe(hex);
+      expect([fogOf(h).near, fogOf(h).far]).toEqual(range);
+      const grid = gridOf(h);
+      expect(materialsOf(grid).map((m) => (m as MeshLambertMaterial).fog)).toEqual([true]);
+      const others = allObjects(h.view.scene)
+        .filter((o) => o !== grid)
+        .flatMap((o) => materialsOf(o).map((m) => ({ name: o.name, material: m })));
+      expect(others.length).toBeGreaterThan(30);
+      expect(
+        others.filter((o) => (o.material as MeshLambertMaterial).fog !== false).map((o) => o.name),
+      ).toEqual([]);
+    };
+    check(0xf6f2e9);
+    h.view.setColors(DARK);
+    check(0x14181f);
+    h.view.setColors(LIGHT);
+    check(0xf6f2e9);
+  });
+
+  it('FIGURE-20.4 e: the fog starts beyond the ground around the figure', () => {
+    for (const size of Object.values(SIZES)) {
+      for (const x of [0, 2.6]) {
+        for (const azimuth of AZIMUTHS) {
+          const h = createHarness({ azimuth });
+          resize(h, size);
+          h.view.setPose(at(x, 0));
+          updateMatrices(h);
+          const rad = (azimuth * Math.PI) / 180;
+          const { target } = h.controls;
+          const far = new Vector3(
+            target.x - 0.95 * Math.sin(rad),
+            0,
+            target.z - 0.95 * Math.cos(rad),
+          );
+          const fog = fogOf(h);
+          expect(fog.near).toBeLessThan(fog.far);
+          expect(fog.near).toBeGreaterThanOrEqual(depthOf(h, far));
+        }
+      }
+    }
+  });
+
+  it('FIGURE-20.4 f: every part of the ground edge inside the picture is fully faded', () => {
+    const places = [
+      { pelvis: [0, 0], mirrored: false },
+      ...[
+        [2.6, 0],
+        [1.5, 2.0],
+        [2.4268, 2.4268],
+      ].flatMap((pelvis) => [false, true].map((mirrored) => ({ pelvis, mirrored }))),
+    ];
+    for (const [name, size] of Object.entries(SIZES)) {
+      for (const place of places) {
+        const h = viewOf(place);
+        resize(h, size);
+        const { far } = fogOf(h);
+        const ground = groundOf(h);
+        const half = ground.geometry.parameters.width / 2;
+        const steps = Math.round((2 * half) / 0.05);
+        const sample = new Vector3();
+        const eye = new Vector3();
+        const projected = new Vector3();
+        let seen = 0;
+        let nearest = Number.POSITIVE_INFINITY;
+        for (let azimuth = 0; azimuth < 360; azimuth += 5) {
+          h.view.setAzimuth(azimuth);
+          updateMatrices(h);
+          const { camera } = h.view;
+          for (let i = 0; i <= steps; i += 1) {
+            const s = -half + (2 * half * i) / steps;
+            for (const [x, z] of [
+              [s, -half],
+              [s, half],
+              [-half, s],
+              [half, s],
+            ]) {
+              sample.set(ground.position.x + x, 0, ground.position.z + z);
+              eye.copy(sample).applyMatrix4(camera.matrixWorldInverse);
+              const depth = -eye.z;
+              if (depth <= 0) continue;
+              projected.copy(eye).applyMatrix4(camera.projectionMatrix);
+              if (Math.abs(projected.x) > 1 || Math.abs(projected.y) > 1) continue;
+              seen += 1;
+              nearest = Math.min(nearest, depth);
+            }
+          }
+        }
+        const label = `${name}, pelvis ${place.pelvis}, mirrored ${place.mirrored}`;
+        expect(seen, label).toBeGreaterThan(0);
+        expect(nearest, label).toBeGreaterThanOrEqual(far);
+      }
+    }
+  });
+});
+
+describe('FIGURE-20.5: one frame', () => {
+  /** An idle view after a scrub 2.5 m away and a second more; what each render saw. */
+  function scrubbed() {
+    const h = createIdleHarness();
+    const drawn: { x: number; outOfView: string[] }[] = [];
+    onRender(h, () => drawn.push({ x: h.controls.target.x, outOfView: outOfView(h) }));
+    const requests = h.sched.requestCount;
+    h.view.setPose(at(2.5, 0));
+    h.sched.tick();
+    h.sched.runFor(1000);
+    return { h, drawn, requests };
+  }
+
+  it('FIGURE-20.5 a: a scrub away draws exactly one frame, with the figure in view', () => {
+    const { h, drawn, requests } = scrubbed();
+    expect(h.sched.requestCount).toBe(requests + 1);
+    expect(drawn.length).toBe(1);
+    expect(Math.abs(drawn[0].x - 2.25)).toBeLessThan(1e-9);
+    expect(drawn[0].outOfView).toEqual([]);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
+  it('FIGURE-20.5 b: the scrub back draws exactly one more', () => {
+    const { h, drawn } = scrubbed();
+    h.view.setPose(at(0, 0));
+    h.sched.tick();
+    h.sched.runFor(1000);
+    expect(drawn.length).toBe(2);
+    expect(Math.abs(drawn[1].x - 0.25)).toBeLessThan(1e-9);
+    expect(drawn[1].outOfView).toEqual([]);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
+  it('FIGURE-20.5 c: a pose set inside onFrame is followed in that frame, and no other follows', () => {
+    const h = createIdleHarness();
+    h.hooks.onFrame = () => h.view.setPose(at(2.5, 0));
+    const drawn: number[] = [];
+    onRender(h, () => drawn.push(h.controls.target.x));
+    h.view.requestFrame();
+    h.sched.tick();
+    expect(drawn.length).toBe(1);
+    expect(Math.abs(drawn[0] - 2.25)).toBeLessThan(1e-9);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
+  it('FIGURE-20.5 d: while animating, following adds no frame', () => {
+    const h = createIdleHarness();
+    h.view.setAnimating(true);
+    const requests = h.sched.requestCount;
+    const renders = h.stub.renders();
+    h.view.setPose(at(2.5, 0));
+    expect(h.sched.requestCount).toBe(requests);
+    for (let tick = 1; tick <= 3; tick += 1) {
+      h.sched.tick();
+      expect(h.stub.renders()).toBe(renders + tick);
+    }
   });
 });

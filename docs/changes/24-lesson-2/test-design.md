@@ -216,7 +216,7 @@ Implemented by: T7, in `lesson-2.test.ts`, with the script as literals.
 | f | edge | All cue texts | 24, all different; exactly one matches `/hurts/`: `The hands part as the weight moves forward. Stop if anything hurts.` |
 | g | edge | `lesson-2.md` | Each cue text is a whole cell of a table row; each of the five phase names starts a row |
 | h | normal | One pass of the whole lesson, `advance(1)` until not `playing`, sampled as LESSON-12.4 (timeout 120 s) | `completed`, `skipped` `[]`; no joint moves more than 0.002 m between samples, blends included |
-| i | edge | The same pass | Bones within 1e-6 m, no joint or heel below -1e-6, every angle within its limit (1e-9) |
+| i | edge | The same pass | Bones within 1e-6 m, no joint or heel below -1e-6, every angle within its limit (1e-9), but for the ankles in blends, which FIGURE-19 allows to pass theirs in a step from a turned stance |
 
 ### LESSON-13.2: Breathing
 

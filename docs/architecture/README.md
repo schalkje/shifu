@@ -168,6 +168,10 @@ meshes in [`render/figure.ts`](../../app/src/render/figure.ts).
   view can also mirror the figure left to right without changing the pose; the
   screens open mirrored, facing the user
   ([FIGURE-17](../specs/figure-animation/spec.md#requirement-figure-17-follow-me-view)).
+  The point the camera looks at follows the pelvis over the ground once it is
+  more than 0.25 m away, and the ground goes along in whole squares of 0.5 m, so
+  its lines keep their places, and fades into the background at a distance
+  ([FIGURE-20](../specs/figure-animation/spec.md#requirement-figure-20-the-view-follows-the-figure)).
 
 The app is linted and formatted with Biome
 ([ADR 0007](../adr/0007-lint-and-format-with-biome.md)), and the workflow
