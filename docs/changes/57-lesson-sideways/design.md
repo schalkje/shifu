@@ -7,7 +7,7 @@ Part of the [change folders](../README.md).
   assessment.
 - **Tasks:** [`tasks.md`](tasks.md).
 - **Test design:** `test-design.md`, written by T1.
-- **Spec delta:** [app shell](specs/app-shell/delta.md).
+- **Spec deltas:** [lessons](specs/lessons/delta.md) and [app shell](specs/app-shell/delta.md).
 
 ## Approach
 
@@ -37,7 +37,9 @@ leave. The caption had room above and below at all of them, 14 px at the least.
    its size while cues change (LESSON-9).
 4. **The caption takes the height that is left** between the progress bar and
    the buttons, and stands in its middle. The buttons stay at the lower edge and
-   never move.
+   never move. On a page at most 19rem (304 px) high, what a browser's toolbars
+   leave of a small phone, its text is 20 px instead of 24, or the longest
+   caption would touch the buttons (found in the final review).
 5. **Six buttons in two rows of three,** all of one width: Play or Pause, Back
    and Next above, Exit, Mute and More below. Without Mute (VOICE-4.1) the last
    place stays empty.

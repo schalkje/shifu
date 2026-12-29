@@ -413,6 +413,8 @@ const CAPTION_SIZES = [
   { width: 360, height: 800 },
   { width: 390, height: 844 },
   { width: 844, height: 390 },
+  // The same of a phone of 800 x 360, held sideways.
+  { width: 800, height: 280 },
   { width: 1440, height: 900 },
 ] as const;
 
