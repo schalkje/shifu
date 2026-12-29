@@ -20,7 +20,7 @@ it. The format is in
 - **Complexity:** low
 - **Owns:** `docs/changes/57-lesson-sideways/test-design.md`
 - **Covers:** SHELL-4.3
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values, and the sizes of the canvas and the controls at
 390 × 844 and 1440 × 900 before the change, which T4 compares with (AC5).
