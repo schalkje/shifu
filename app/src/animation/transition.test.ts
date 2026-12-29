@@ -39,13 +39,18 @@ const other = (side: Side): Side => (side === 'left' ? 'right' : 'left');
 /** `P(t)` of the test design. */
 const P = (t: number): StickPose => deepFreeze(evaluate(MOVEMENT, SKELETON, t));
 
-/** `S(root, L, R)` of the test design: a standing pose. */
-function S(root: readonly [number, number, number], left: Place, right: Place): StickPose {
+/** `S(root, L, R)` of the test design: a standing pose, the pelvis turned by `turn` degrees. */
+function S(
+  root: readonly [number, number, number],
+  left: Place,
+  right: Place,
+  turn = 0,
+): StickPose {
   const [x, y, z] = root;
   const movement: Movement<J> = {
     name: 'Standing',
     duration: 1,
-    keyframes: [{ time: 0, root: { x, y, z } }],
+    keyframes: [{ time: 0, root: { x, y, z }, rotations: { pelvis: { y: turn } } }],
     steps: (MOVEMENT.steps ?? []).map((foot, i) => {
       const [px, pz, heading] = i === 0 ? left : right;
       return { ...foot, start: { x: px, z: pz, heading }, keys: [] };
@@ -728,6 +733,86 @@ describe("the way keeps the figure's guarantees", () => {
     },
     TIMEOUT_MS,
   );
+});
+
+// ---------------------------------------------------------------------------
+// FIGURE-19.4
+// ---------------------------------------------------------------------------
+
+/** Bow stances with the feet 0.61 m apart, the back one and the pelvis turned out, as in #24. */
+const BOW_LEFT = S([-0.095, -0.13, 0.385], [0.05, 0.61, 0], [-0.249497, -0.020503, -45], -10);
+const BOW_RIGHT = S([-0.055, -0.13, 0.995], [0.099497, 0.589497, 45], [-0.2, 1.22, 0], 10);
+const PARALLEL = S([0, -0.07, 0], [0.2, 0, 0], [-0.2, 0, 0]);
+
+describe('from a long stance', () => {
+  /** How far the pelvis is from its place above the standing ankle, over the ground. */
+  const lean = (world: WorldTransforms<J>, side: Side): number => {
+    const { ankle } = pointsOf(world, side);
+    const { x, z } = world.pelvis.position;
+    return Math.hypot(x - ankle.x, z - ankle.z);
+  };
+  const standingSide = ({ foot }: Plan['steps'][number]): Side =>
+    foot === 'leftAnkle' ? 'right' : 'left';
+
+  const WAYS: readonly (readonly [string, StickPose, StickPose])[] = [
+    ['left bow to parallel', BOW_LEFT, PARALLEL],
+    ['right bow to left bow', BOW_RIGHT, BOW_LEFT],
+    ['right bow to parallel', BOW_RIGHT, PARALLEL],
+  ];
+
+  it.each(WAYS)(
+    'FIGURE-19.4: %s: it steps back without a squat, over the standing foot',
+    (_name, from, to) => {
+      const transition = plan(from, to);
+      const sampled = sample(transition);
+      const violations: string[] = [];
+
+      let lowest = 0;
+      let furthest = 0;
+      for (const { t, world } of sampled.frames) {
+        lowest = Math.max(lowest, 0.96 - world.pelvis.position.y);
+        const step = transition.steps.find(({ start, end }) => t >= start && t <= end);
+        if (step !== undefined) furthest = Math.max(furthest, lean(world, standingSide(step)));
+      }
+      if (!(lowest <= 0.16)) violations.push(`the pelvis sinks ${lowest} m`);
+      if (!(furthest <= 0.2 + 1e-6)) violations.push(`the pelvis leans ${furthest} m`);
+
+      for (const step of transition.steps) {
+        violations.push(
+          ...stillness(
+            sampled,
+            standingSide(step),
+            ['ankle', 'heel', 'toe'],
+            Math.round(step.start * 100) / 100,
+            Math.round(step.end * 100) / 100,
+            'toe',
+          ),
+        );
+      }
+      if (!(sampled.largest <= 0.002)) {
+        violations.push(`moves ${sampled.largest} m, ${sampled.largestAt}`);
+      }
+      violations.push(...sampled.body.map(([bound, text]) => `${bound} ${text}`));
+      // FIGURE-19 allows an ankle of a turned stance to pass its limit.
+      violations.push(
+        ...sampled.angles
+          .filter(([bound, text]) => !/Ankle/.test(`${bound} ${text}`))
+          .map(([bound, text]) => `${bound} ${text}`),
+      );
+      expect(violations).toEqual([]);
+    },
+    TIMEOUT_MS,
+  );
+
+  it('FIGURE-19.4: on a short way the pelvis stays straight above the standing foot', () => {
+    const transition = plan(NEAR, HOME);
+    for (const step of transition.steps) {
+      for (const t of [step.start, (step.start + step.end) / 2, step.end]) {
+        const world = forwardKinematics(SKELETON, transition.poseAt(t));
+        expect(lean(world, standingSide(step)), `at ${t}`).toBeLessThan(1e-6);
+      }
+    }
+  });
 });
 
 // ---------------------------------------------------------------------------
