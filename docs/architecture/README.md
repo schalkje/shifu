@@ -177,7 +177,8 @@ The app is linted and formatted with Biome
 ([ADR 0007](../adr/0007-lint-and-format-with-biome.md)), and the workflow
 [`app-ci.yml`](../../.github/workflows/app-ci.yml) runs its lint, format
 check, build, unit tests and end-to-end tests on every pull request and push
-to `main`.
+to `main`, the end-to-end tests in four parts at the same time, each on a
+machine of its own.
 
 The development tooling comes from the Gimli plugin and is described in
 Gimli's [agents](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/architecture/agents.md),
