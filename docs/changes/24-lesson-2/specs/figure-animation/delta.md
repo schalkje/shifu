@@ -38,7 +38,11 @@ Wuji to Qi Shi, three bow steps forward, left, right and left.
 
 ## MODIFIED
 
-None.
+#### Scenario FIGURE-1.1: The figure is drawn
+
+- **WHEN** the Movement screen opens, in the light or the dark theme
+- **THEN** a canvas with role `img` is visible, whose label names the movement shown: at `#/movement/1` "Stick+ figure performing Wuji to Qi Shi"
+- **AND** it shows pixels of the theme's segment colour, joint colour and ground grid colour on its background colour
 
 ## REMOVED
 

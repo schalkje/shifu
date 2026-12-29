@@ -7,8 +7,9 @@ Part of the [change folders](../README.md).
   assessment.
 - **Tasks:** [`tasks.md`](tasks.md).
 - **Test design:** `test-design.md`, written by T1.
-- **Spec deltas:** [figure animation](specs/figure-animation/delta.md) and
-  [lessons](specs/lessons/delta.md).
+- **Spec deltas:** [figure animation](specs/figure-animation/delta.md),
+  [lessons](specs/lessons/delta.md) and
+  [app shell](specs/app-shell/delta.md).
 
 ## Approach
 
@@ -77,6 +78,10 @@ follows G and E.
 6. **The voices** are recorded with `app/tools/voice/record.mjs`, as in lesson 1.
    A cue that does not end before the next begins is made shorter, never faster.
 
+7. **The canvas says what it shows.** Its label for screen readers, "Stick+ figure
+   performing Wuji to Qi Shi", was fixed. It now ends with the name of the
+   movement on the screen, which leaves it the same in lesson 1.
+
 ## The script
 
 "At" is movement time in seconds. Every cue is spoken. A changed text is changed
@@ -114,12 +119,13 @@ here, in the lesson and in `lesson-2.md`.
 - `app/src/movements/part-mane.ts` (new) with `part-mane.test.ts`: the movement.
 - `app/src/lessons/lesson-2.ts` and `lesson-2.md` (new) with `lesson-2.test.ts`;
   `path.ts` and `shipped.ts`.
-- `app/src/ui/App.tsx` and `MovementScreen.tsx`: the routes and the property.
+- `app/src/ui/App.tsx`, `MovementScreen.tsx`, `SessionScreen.tsx` and
+  `FigureStage.tsx`: the routes, the property and the label.
 - `app/public/`: the recordings, where lesson 1 has them.
 - `app/e2e/`: a new `lesson-2.spec.ts`, and the present cases that say that
   `#/lesson/2` and `#/movement/2` do not exist.
 - `docs/specs/figure-animation/spec.md` and `docs/specs/lessons/spec.md`: the
-  deltas; `docs/specs/app-shell/spec.md` where it says which lessons have content.
+  deltas; `docs/specs/app-shell/spec.md`, which says which lessons have content.
 - `app/README.md`, `README.md` and `docs/architecture/README.md` where they name
   the lessons, the movements or their files.
 

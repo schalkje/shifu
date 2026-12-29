@@ -36,7 +36,7 @@ session, and which present cases change.
 - **Covers:** none
 - **Status:** todo
 
-Apply the two deltas, with **Verified by** lines, and update the documents "Where
+Apply the deltas, with **Verified by** lines, and update the documents "Where
 it lands" names.
 
 ### T3: The movement
@@ -69,11 +69,11 @@ Implement the cases of the test design.
 - **Depends on:** T3
 - **Kind:** implement
 - **Complexity:** medium
-- **Owns:** `app/src/lessons/lesson-2.ts`, `app/src/lessons/lesson-2.md`, `app/src/lessons/path.ts`, `app/src/lessons/shipped.ts`, `app/src/ui/App.tsx`, `app/src/ui/MovementScreen.tsx`
+- **Owns:** `app/src/lessons/lesson-2.ts`, `app/src/lessons/lesson-2.md`, `app/src/lessons/path.ts`, `app/src/lessons/shipped.ts`, `app/src/ui/App.tsx`, `app/src/ui/MovementScreen.tsx`, `app/src/ui/SessionScreen.tsx`, `app/src/ui/FigureStage.tsx`
 - **Covers:** LESSON-13.1, LESSON-13.2, LESSON-13.3, LESSON-13.4
 - **Status:** todo
 
-Decisions 4 and 5 and the script.
+Decisions 4, 5 and 7 and the script.
 
 ### T6: The voices
 
