@@ -84,12 +84,20 @@ the app's npm scripts in `app/` (details in [`app/README.md`](app/README.md)):
 - `npm --prefix app test`: the unit tests.
 - `npm --prefix app exec -- playwright install chromium webkit`: the
   browsers the end-to-end tests drive.
-- `npm --prefix app run test:e2e`: the end-to-end tests.
+- `npm --prefix app run test:e2e:chromium-1`: the end-to-end tests in
+  Chromium, the first half.
+- `npm --prefix app run test:e2e:chromium-2`: the second half.
+- `npm --prefix app run test:e2e:webkit`: the end-to-end tests in WebKit.
+- `npm --prefix app run test:e2e:real-time`: the end-to-end tests that measure
+  real time, in both browsers.
 
-Run the e2e suite in one worktree at a time, and set `SHIFU_E2E_PORT` to move
+The four end-to-end commands together are the whole e2e suite, which
+`npm --prefix app run test:e2e` runs at once. On one machine, run them one after
+the other. Run the e2e suite in one worktree at a time, and set `SHIFU_E2E_PORT` to move
 it off port 5199 (see Parallel sessions and worktrees below). In CI, the
 workflow `App CI` (`.github/workflows/app-ci.yml`) runs every command above,
-with the same text and from the root, so `/gimli:test` takes CI's result and
+with the same text and from the root, the end-to-end ones each on a machine of
+its own, so `/gimli:test` takes CI's result and
 does not run them again. Change a command in both files together. The
 workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh` on
 `docs/specs`, and fails on a scenario without a **Verified by** line.
