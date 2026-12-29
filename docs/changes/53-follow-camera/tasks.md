@@ -83,7 +83,7 @@ Reads the whole change against the spec and the design.
 - **Complexity:** low
 - **Owns:** `docs/changes/53-follow-camera/evidence/`
 - **Covers:** FIGURE-20.4
-- **Status:** todo
+- **Status:** done
 
 Save pictures of the page before and after the change, with the figure at its
 start and, on a movement moved for the picture only, 2.5 m away, at 390 × 844
