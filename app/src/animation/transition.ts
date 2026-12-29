@@ -55,6 +55,9 @@ const REACH_M = 0.82;
 const DEEPEST_M = 0.15;
 const MAX_LEAN_M = 0.2;
 
+/** Feet further apart than this, in metres, are too far for the weight to go back (FIGURE-19.5). */
+const LONG_STANCE_M = 0.62;
+
 /** How finely the lean is chosen, in metres. */
 const LEAN_STEP_M = 0.01;
 
@@ -269,6 +272,8 @@ interface Route<J extends string> {
   readonly ways: readonly FootWay<J>[];
   /** The index of the left foot. */
   readonly left: number;
+  /** The index of the foot that has to step first, or -1. */
+  readonly starting: number;
   readonly first: Stance;
   readonly last: Stance;
 }
@@ -336,11 +341,32 @@ function widestStance<J extends string>(
 }
 
 /**
- * Whether the feet in the air allow `starter` to take the first of `count` steps:
- * a foot that starts in the air is set down first, one that ends there goes last.
+ * The foot that has to step first, or -1: one in the air, or one on its toes while the
+ * pelvis is nearer to the other and the feet are further apart than in a long stance.
+ * If the other foot stepped first, the weight would have to go back onto this one, and
+ * the figure would squat to reach it (FIGURE-19.5).
  */
-function suitsAir<J extends string>({ ways }: Route<J>, starter: number, count: number): boolean {
-  const starting = ways.findIndex((way) => way.from.inAir);
+function firstFoot<J extends string>(ways: readonly FootWay<J>[], root: Vec3): number {
+  const inAir = ways.findIndex((way) => way.from.inAir);
+  if (inAir >= 0) {
+    return inAir;
+  }
+  if (groundDistance(ways[0].from.place, ways[1].from.place) <= LONG_STANCE_M) {
+    return -1;
+  }
+  const away = ways.map((way) => groundDistance(way.from.foot.ankle, root));
+  return ways.findIndex((way, foot) => way.from.foot.pitch < 0 && away[foot] > away[1 - foot]);
+}
+
+/**
+ * Whether `starter` can take the first of `count` steps: a foot that has to step first
+ * does so, and one that ends in the air goes last.
+ */
+function canStart<J extends string>(
+  { ways, starting }: Route<J>,
+  starter: number,
+  count: number,
+): boolean {
   const ending = ways.findIndex((way) => way.to.inAir);
   return (
     (starting < 0 || starter === starting) && (ending < 0 || footOfStep(starter, count) === ending)
@@ -358,7 +384,7 @@ function chooseSteps<J extends string>(route: Route<J>): readonly Stride[] {
     // Side stepping takes its steps in pairs.
     const patterns: readonly Pattern[] = count % 2 === 0 ? ['walk', 'side'] : ['walk'];
     for (const pattern of patterns) {
-      for (const starter of [0, 1].filter((foot) => suitsAir(route, foot, count))) {
+      for (const starter of [0, 1].filter((foot) => canStart(route, foot, count))) {
         const strides = layOut(route, pattern, starter, count);
         const widest = widestStance(route, strides);
         if (widest !== undefined && widest < (best?.widest ?? Infinity) - LENGTH_TOLERANCE_M) {
@@ -384,7 +410,7 @@ function walkAnyway<J extends string>(route: Route<J>): readonly Stride[] {
     [furthest, 1 - furthest].map((starter) => ({ starter, steps })),
   );
   const { starter, steps } =
-    options.find((option) => suitsAir(route, option.starter, option.steps)) ?? options[0];
+    options.find((option) => canStart(route, option.starter, option.steps)) ?? options[0];
   return layOut(route, 'walk', starter, steps);
 }
 
@@ -392,6 +418,7 @@ function walkAnyway<J extends string>(route: Route<J>): readonly Stride[] {
 function planStrides<J extends string>(
   ways: readonly FootWay<J>[],
   skeleton: Skeleton<J>,
+  fromRoot: Vec3,
 ): readonly Stride[] {
   const stepping = [...ways.keys()].filter((foot) => hasToStep(ways[foot]));
   if (stepping.length < 2) {
@@ -405,6 +432,7 @@ function planStrides<J extends string>(
   return chooseSteps({
     ways,
     left,
+    starting: firstFoot(ways, fromRoot),
     first: stance(ways.map((way) => way.from.place)),
     last: stance(ways.map((way) => way.to.place)),
   });
@@ -669,7 +697,7 @@ export const planTransition: PlanTransitionFn = <J extends string>(
   }
 
   const ways = readWays(steps, skeleton, from, to);
-  const strides = planStrides(ways, skeleton);
+  const strides = planStrides(ways, skeleton, from.root);
   const duration = strides.length === 0 ? BLEND_S : strides.length * STEP_S + SHIFT_S;
 
   /** The blend at `t` with its root at `root`: every angle, and the plants. */
