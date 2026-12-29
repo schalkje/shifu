@@ -252,8 +252,8 @@ export interface View {
    */
   setPose(transforms: WorldTransforms<StickPlusJointName>): void;
   /**
-   * Recolours the figure, the ground grid, the ground and the clear colour, and
-   * requests a frame, also when the colours are unchanged. Replaces no
+   * Recolours the figure, the ground grid, the ground and the clear colour,
+   * into which the grid fades, and requests a frame, also when the colours are unchanged. Replaces no
    * material, and changes no pose, azimuth or playback.
    */
   setColors(colors: ViewColors): void;
