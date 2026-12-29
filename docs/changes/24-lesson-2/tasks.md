@@ -83,7 +83,7 @@ Decisions 4, 5 and 7 and the script.
 - **Complexity:** low
 - **Owns:** `app/public/`, `app/src/voice/recordings.json`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Record the cues in every voice, and shorten a text that is too long, in the
 lesson, the page and the script.
