@@ -7,6 +7,9 @@
  */
 
 import { exec } from 'node:child_process';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -55,13 +58,24 @@ function testsOf(report: Report): string[] {
 
 /** The tests a command would run. Rejects when the command fails. */
 async function listTests(command: string): Promise<string[]> {
-  const { stdout } = await promisify(exec)(`${command} -- --list --reporter=json`, {
-    cwd: ROOT,
-    // Without it npm prints the script's name in front of the report.
-    env: { ...process.env, npm_config_loglevel: 'silent' },
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  return testsOf(JSON.parse(stdout));
+  // Listings that run at the same time and fill one empty cache can report wrong
+  // line numbers, so each has its own.
+  const cache = await mkdtemp(join(tmpdir(), 'shifu-e2e-parts-'));
+  try {
+    const { stdout } = await promisify(exec)(`${command} -- --list --reporter=json`, {
+      cwd: ROOT,
+      env: {
+        ...process.env,
+        PLAYWRIGHT_TRANSFORM_CACHE_DIR: cache,
+        // Without it npm prints the script's name in front of the report.
+        npm_config_loglevel: 'silent',
+      },
+      maxBuffer: 64 * 1024 * 1024,
+    });
+    return testsOf(JSON.parse(stdout));
+  } finally {
+    await rm(cache, { recursive: true, force: true });
+  }
 }
 
 /** What keeps the parts from being the whole suite; empty when they are. */
