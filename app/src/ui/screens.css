@@ -428,3 +428,77 @@ button[aria-pressed="true"] {
       visibility var(--duration-drawer);
   }
 }
+
+/*
+ * A phone held sideways is too low to stack these under the figure, so they stand
+ * in a column beside it. The height keeps laptops out, and the width a page zoomed
+ * to 400 %, which is as low but much narrower.
+ */
+@media (orientation: landscape) and (max-height: 30rem) and (min-width: 35rem) {
+  .session-screen {
+    flex-direction: row;
+  }
+
+  /* Or the canvas's own size would keep the stage wider than what is left. */
+  .session-screen .stage {
+    min-width: 0;
+  }
+
+  /* Its width never follows the caption, so that the canvas keeps its size. */
+  .lesson {
+    display: flex;
+    flex: 0 0 clamp(16rem, 34%, 20rem);
+    flex-direction: column;
+    padding: var(--space-3);
+  }
+
+  .progress {
+    width: 100%;
+    margin: 0;
+  }
+
+  /* The height that is left, so that the buttons stay at the lower edge. */
+  .lesson .caption {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+  }
+
+  /* Two rows of three; without Mute the last place stays empty. */
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+  }
+
+  /* Over `.play`, whose width is more than a third of the narrowest column. */
+  .controls button {
+    min-width: var(--target-size);
+    padding-inline: 0;
+  }
+
+  /*
+   * Over the figure, leftwards from the column, and never wider than the canvas,
+   * which is what the column leaves of the page. It slides to the right; what is
+   * over the column by then is cut off, as on an upright phone.
+   */
+  .more-panel {
+    right: 100%;
+    bottom: 0;
+    max-width: calc(100vw - 100%);
+    max-height: 100%;
+    clip-path: inset(0);
+    transition:
+      transform var(--duration-drawer),
+      clip-path var(--duration-drawer);
+  }
+
+  .more-panel[data-open="false"] {
+    clip-path: inset(0 100% 0 0);
+    transition:
+      transform var(--duration-drawer),
+      clip-path var(--duration-drawer),
+      visibility var(--duration-drawer);
+  }
+}

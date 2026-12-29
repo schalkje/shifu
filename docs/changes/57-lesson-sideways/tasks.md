@@ -46,7 +46,7 @@ the sideways layout in the app's README.
 - **Complexity:** medium
 - **Owns:** `app/src/ui/screens.css`
 - **Covers:** SHELL-4.3
-- **Status:** todo
+- **Status:** done
 
 The media query with the layout (decisions 1 to 6).
 
