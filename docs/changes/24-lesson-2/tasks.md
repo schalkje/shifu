@@ -81,7 +81,7 @@ Decisions 4, 5 and 7 and the script.
 - **Depends on:** T5
 - **Kind:** implement
 - **Complexity:** low
-- **Owns:** `app/public/`
+- **Owns:** `app/public/`, `app/src/voice/recordings.json`
 - **Covers:** none
 - **Status:** todo
 
