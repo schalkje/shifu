@@ -547,6 +547,15 @@ middle of a step or a turned stance an ankle can pass its limit on the way.
 
 **Verified by:** [`transition.test.ts`](../../../app/src/animation/transition.test.ts)
 
+#### Scenario FIGURE-19.5: No squat from the middle of a step
+
+- **GIVEN** the feet are more than 0.62 m apart, one of them on its toes and the pelvis nearer to the other
+- **WHEN** both feet have to step
+- **THEN** the foot on its toes steps first
+- **AND** Next or Back at any moment of a round of lesson 1 or 2 never takes the pelvis more than 0.17 m below its rest height
+
+**Verified by:** [`press-mid-step.test.ts`](../../../app/src/lessons/press-mid-step.test.ts)
+
 ### Requirement FIGURE-20: The view follows the figure
 
 The view SHALL stay with a figure that walks, without changing its pose or the
