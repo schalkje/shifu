@@ -31,8 +31,9 @@ screens, the session and the movements do not change.
 3. **Mirrored, the target is mirrored too.** Mirroring reflects the figure in the
    plane x = 0 of the world. The view keeps the target in the figure's own,
    unmirrored world and reflects its x when it places the camera, so Mirror shows
-   the mirror image of the same picture at the same angle. The ground stays
-   where it is: feet that stand still, stand still on it.
+   the mirror image of the same picture at the same angle. The ground's
+   lines keep their places in the world; away from the start the ground goes
+   along to the other side (decision 5).
 4. **The angle is the user's.** Following changes the target and the camera's
    position together and keeps the azimuth, so it calls no `onAzimuthChange`, and
    the slider, a drag, the presets and the turning of a lesson work as before.
@@ -42,7 +43,7 @@ screens, the session and the movements do not change.
    stay at the same places in the world, and the user sees the figure walk past
    them.
 6. **The ground fades out.** The grid's lines blend into the background colour
-   with the distance from the camera, with Three.js's linear `Fog` on the grid
+   with the depth seen from the camera, with Three.js's linear `Fog` on the grid
    alone, and are gone before the nearest far edge of the ground, so neither the
    edge nor a step of the ground is seen. The figure takes no fog. `setColors`
    gives the fog the new background. Where the lines begin to fade and where they
@@ -70,6 +71,7 @@ No ADR: the decisions stay inside the view and are cheap to change.
   camera is placed, as the view does now for the azimuth, and a test drags while
   the figure is away from its start.
 - A figure 0.25 m from the target that stretches an arm the same way reaches
-  1.2 m from it, outside the framed 0.95 m. T3 checks the framing at both sizes;
-  if a hand leaves the picture, the framed radius grows only while the target is
-  away from the start.
+  further from it than the framed 0.95 m. Arms forward along the walk stay in the
+  picture, which the tests check at both sizes. Arms stretched sideways while
+  walking sideways can leave a phone's picture. No movement does that, and room
+  for it would make every walking figure smaller.
