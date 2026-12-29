@@ -38,3 +38,4 @@ in spec deltas follow the rules in [`specs/README.md`](../specs/README.md).
 | [58-recorded-voice](58-recorded-voice/design.md) | [#58](https://github.com/schalkje/shifu/issues/58) |
 | [59-lesson-screen](59-lesson-screen/design.md) | [#59](https://github.com/schalkje/shifu/issues/59) |
 | [57-lesson-sideways](57-lesson-sideways/design.md) | [#57](https://github.com/schalkje/shifu/issues/57) |
+| [53-follow-camera](53-follow-camera/design.md) | [#53](https://github.com/schalkje/shifu/issues/53) |

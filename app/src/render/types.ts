@@ -76,7 +76,10 @@ export type ControlsEventType = 'change' | 'start' | 'end';
  * camera at a fixed height and leaves horizontal orbit only.
  */
 export interface ControlsLike {
-  /** The point the camera orbits and looks at: the middle of the framed space, y = 1.025 m. */
+  /**
+   * The point the camera orbits and looks at: the middle of the framed space,
+   * y = 1.025 m. Over the ground it follows the figure (`View.setPose`).
+   */
   readonly target: Vector3;
   minPolarAngle: number;
   maxPolarAngle: number;
@@ -150,8 +153,9 @@ export interface ViewEnvironment {
  *
  * Azimuth is measured about the world y axis, from +z towards +x, as
  * `OrbitControls` does: the camera stands at `target + (r sin a, h, r cos a)`,
- * where `target` is the middle of the framed space. So 0 faces the figure from
- * the front, 90 looks at its left side (+x), and 180 at its back.
+ * where `target` is the middle of the framed space, which follows the figure. So
+ * 0 faces the figure from the front, 90 looks at its left side (+x), and 180 at
+ * its back.
  */
 export const CAMERA_PRESETS = { front: 0, side: 90, rear: 180 } as const;
 
@@ -238,21 +242,29 @@ export interface ViewOptions {
 export interface View {
   /**
    * Moves the figure's meshes to these world transforms and requests a frame.
+   * When the pelvis is then more than 0.25 m, over the ground, from the point
+   * the camera looks at, that point moves straight towards it until it is
+   * 0.25 m away, at once and at the same height (FIGURE-20). The camera goes
+   * along at the same azimuth, without `onAzimuthChange`, and the ground in
+   * whole squares of the grid.
    * The view reads the transforms and never mutates or keeps them; nothing
    * the view does changes a pose (FIGURE-10.3).
    */
   setPose(transforms: WorldTransforms<StickPlusJointName>): void;
   /**
-   * Recolours the figure, the ground grid, the ground and the clear colour, and
-   * requests a frame, also when the colours are unchanged. Replaces no
+   * Recolours the figure, the ground grid, the ground and the clear colour,
+   * into which the grid fades, and requests a frame, also when the colours are unchanged. Replaces no
    * material, and changes no pose, azimuth or playback.
    */
   setColors(colors: ViewColors): void;
   /**
    * Draws the figure as its mirror image, left to right, or no longer so
-   * (FIGURE-17), and requests a frame, also when nothing changes. Reflects only
-   * the figure's meshes: changes no pose, azimuth, camera, light, ground or
-   * playback.
+   * (FIGURE-17), and requests a frame, also when nothing changes. Reflects the
+   * figure's meshes in the plane x = 0 of the world, and the point the camera
+   * looks at with them, so a figure away from its start stays in the picture:
+   * the camera moves along at the same azimuth, and the ground in whole
+   * squares of the grid. Changes no pose, azimuth, light or playback, and at
+   * the start neither the camera nor the ground.
    */
   setMirrored(mirrored: boolean): void;
   /**

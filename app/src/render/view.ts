@@ -4,17 +4,21 @@
  * `types.ts`: `createView`, `View` and `ViewOptions`.
  *
  * - Scene: the figure's meshes (`figure.ts`), a hemisphere light and a key
- *   light that follows the camera, and a ground grid on an unlit plane in the
- *   background colour. Tone mapping is off, so the flat colours are exact.
+ *   light that turns with the camera, and a ground grid on an unlit plane in
+ *   the background colour. Tone mapping is off, so the flat colours are exact.
  * - Colours: given as `ViewColors` and changed by `setColors` (decision 5 of
  *   `docs/changes/17-app-shell/design.md`); the view reads no CSS.
- * - Mirroring: `setMirrored` reflects the figure's root left to right and
- *   leaves the camera, lights and ground as they are (decisions 1 and 2 of
- *   `docs/changes/18-follow-me-view/design.md`; FIGURE-17).
+ * - Mirroring: `setMirrored` reflects the figure's root left to right, and
+ *   the point the camera looks at with it, and keeps the camera's angle and
+ *   the lights (decisions 1 and 2 of `docs/changes/18-follow-me-view/design.md`;
+ *   FIGURE-17).
  * - Camera: a perspective camera on a horizontal circle around the figure,
  *   a little above the point it looks at, framing the figure with its arms
  *   raised at any aspect ratio. The controls hold its polar angle fixed, so a
  *   drag only orbits horizontally (FIGURE-10).
+ * - Following: when the figure walks on, the camera and the ground go along
+ *   with it, and the grid fades out before the ground's edge (decisions 1 to 6
+ *   of `docs/changes/53-follow-camera/design.md`; FIGURE-20).
  * - Frames are drawn on demand (FIGURE-15): a change requests one frame; the
  *   loop runs only while animating.
  * - Size and pixel ratio: a resize observer and a `matchMedia` resolution
@@ -26,9 +30,13 @@
  */
 
 import {
+  BufferGeometry,
   DirectionalLight,
-  GridHelper,
+  Float32BufferAttribute,
+  Fog,
   HemisphereLight,
+  LineBasicMaterial,
+  LineSegments,
   Mesh,
   MeshBasicMaterial,
   NoToneMapping,
@@ -70,8 +78,14 @@ const FRAME_RADIUS = 0.95;
 /** Extra room around the framed cylinder, as a factor on the field of view's tangent. */
 const FRAME_MARGIN = 1.06;
 
-/** The point the camera orbits and looks at: on the body axis, halfway up the framed space. */
+/** The height of the point the camera orbits and looks at: halfway up the framed space. */
 const TARGET_Y = (FRAME_BOTTOM + FRAME_TOP) / 2;
+/**
+ * How far the pelvis may stand from that point, over the ground, in metres,
+ * before the point goes along (decision 1 of the change folder for #53). A
+ * shift of weight stays within it.
+ */
+const FOLLOW_LEAD = 0.25;
 /** The camera's distance from the target, in metres. */
 const CAMERA_DISTANCE = 4.6;
 /**
@@ -107,9 +121,21 @@ const KEY_LIGHT_INTENSITY = 1.8;
  */
 const KEY_LIGHT_OFFSET = new Vector3(-2.5, 4, 4);
 
-/** The ground grid: 8 m square, lines every 0.5 m. */
-const GRID_SIZE = 8;
-const GRID_DIVISIONS = 16;
+/**
+ * The ground grid: lines every 0.5 m, on a square large enough that its edge
+ * lies beyond `GRID_FADE_END` wherever a canvas up to 3.5 times as wide as
+ * high shows it, from any azimuth.
+ */
+const GRID_SPACING = 0.5;
+const GRID_SIZE = 28;
+/**
+ * Where the grid's lines begin to blend into the background, and where they
+ * are gone: metres in front of the camera, along the direction it looks. The
+ * furthest ground of the framed cylinder is at 5.72, so the lines around the
+ * figure keep their colour.
+ */
+const GRID_FADE_START = 6;
+const GRID_FADE_END = 10;
 
 // ---------------------------------------------------------------------------
 // Browser defaults (only used when the option is not given)
@@ -202,6 +228,29 @@ function fieldOfView(aspect: number): number {
   return (2 * Math.atan(tangent) * 180) / Math.PI;
 }
 
+/** The multiple of the grid's spacing nearest to `x`. */
+function nearestLine(x: number): number {
+  return Math.round(x / GRID_SPACING) * GRID_SPACING;
+}
+
+/**
+ * The grid's lines, in pieces of one square. The camera stands above the
+ * ground, and a software renderer (SwiftShader, in headless Chromium) leaves
+ * out a line that starts behind the camera, so no line runs from edge to edge.
+ */
+function gridGeometry(): BufferGeometry {
+  const squares = GRID_SIZE / GRID_SPACING;
+  const at = (i: number): number => (i - squares / 2) * GRID_SPACING;
+  const points: number[] = [];
+  for (let line = 0; line <= squares; line++) {
+    for (let i = 0; i < squares; i++) {
+      points.push(at(line), 0, at(i), at(line), 0, at(i + 1));
+      points.push(at(i), 0, at(line), at(i + 1), 0, at(line));
+    }
+  }
+  return new BufferGeometry().setAttribute('position', new Float32BufferAttribute(points, 3));
+}
+
 // ---------------------------------------------------------------------------
 // createView
 // ---------------------------------------------------------------------------
@@ -216,12 +265,21 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
 
   // The scene, built before the renderer so an error here leaks no context.
   const scene = new Scene();
+  // The fade of the grid, which alone takes it: every other material has `fog` false.
+  const fade = new Fog(colors.background, GRID_FADE_START, GRID_FADE_END);
+  scene.fog = fade;
+
   const figure = createFigure(undefined, colors);
+  figure.root.traverse((object) => {
+    if (!(object instanceof Mesh)) return;
+    for (const material of [object.material].flat()) material.fog = false;
+  });
   // A negative scale mirrors; Three.js turns the winding order and the normals with it.
-  const mirrorFigure = (mirrored: boolean): void => {
+  const mirrorFigure = (): void => {
     figure.root.scale.x = mirrored ? -1 : 1;
   };
-  mirrorFigure(options.mirrored ?? false);
+  let mirrored = options.mirrored ?? false;
+  mirrorFigure();
   scene.add(figure.root);
 
   const ground = new Mesh(
@@ -229,6 +287,7 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     // Unlit and pushed back in depth: exactly the background colour, under the grid.
     new MeshBasicMaterial({
       color: colors.background,
+      fog: false,
       polygonOffset: true,
       polygonOffsetFactor: 1,
       polygonOffsetUnits: 1,
@@ -238,11 +297,8 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
   ground.rotation.x = -Math.PI / 2;
   scene.add(ground);
 
-  const grid = new GridHelper(GRID_SIZE, GRID_DIVISIONS, colors.grid, colors.grid);
+  const grid = new LineSegments(gridGeometry(), new LineBasicMaterial({ color: colors.grid }));
   grid.name = 'grid';
-  // One flat colour from the material, not from the vertex colours.
-  grid.material.vertexColors = false;
-  grid.material.color.setHex(colors.grid);
   scene.add(grid);
 
   const hemisphere = new HemisphereLight(HEMISPHERE_SKY, HEMISPHERE_GROUND, HEMISPHERE_INTENSITY);
@@ -250,6 +306,9 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
   scene.add(hemisphere, keyLight);
 
   const camera = new PerspectiveCamera(fieldOfView(1), 1, CAMERA_NEAR, CAMERA_FAR);
+  /** The followed point over the ground, in the figure's own, unmirrored world. */
+  const followed = { x: 0, z: 0 };
+  /** The point the camera looks at: the followed point, mirrored with the figure. */
   const target = new Vector3(0, TARGET_Y, 0);
 
   // State.
@@ -326,6 +385,7 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
       target.z + radius * Math.cos(a),
     );
     if (controls !== null) {
+      controls.target.copy(target);
       syncingControls = true;
       try {
         controls.update();
@@ -334,6 +394,34 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
       }
     }
     placeKeyLight();
+  };
+
+  // Following (FIGURE-20).
+
+  /** Moves the camera and the ground to the followed point, at the same azimuth. */
+  const placeTarget = (): void => {
+    const x = mirrored ? -followed.x : followed.x;
+    if (x === target.x && followed.z === target.z) return;
+    target.setX(x).setZ(followed.z);
+    placeCamera();
+    // In whole squares, so the lines keep their places in the world.
+    ground.position.set(nearestLine(x), 0, nearestLine(followed.z));
+    grid.position.copy(ground.position);
+  };
+
+  /**
+   * Draws the followed point straight towards the pelvis until it is within
+   * the lead. It depends on the poses given alone, not on time, so nothing
+   * moves on after the figure stops.
+   */
+  const follow = (pelvis: { readonly x: number; readonly z: number }): void => {
+    const dx = pelvis.x - followed.x;
+    const dz = pelvis.z - followed.z;
+    const distance = Math.hypot(dx, dz);
+    if (distance <= FOLLOW_LEAD) return;
+    followed.x = pelvis.x - (dx * FOLLOW_LEAD) / distance;
+    followed.z = pelvis.z - (dz * FOLLOW_LEAD) / distance;
+    placeTarget();
   };
 
   const setAzimuth = (azimuthDeg: number): void => {
@@ -360,15 +448,18 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     figure.setColors(next);
     ground.material.color.setHex(next.background);
     grid.material.color.setHex(next.grid);
+    fade.color.setHex(next.background);
     renderer.setClearColor(next.background, 1);
     requestFrame();
   };
 
   // Mirroring (FIGURE-17).
 
-  const setMirrored = (mirrored: boolean): void => {
+  const setMirrored = (value: boolean): void => {
     if (disposed) return;
-    mirrorFigure(mirrored);
+    mirrored = value;
+    mirrorFigure();
+    placeTarget();
     requestFrame();
   };
 
@@ -435,7 +526,8 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     figure.dispose();
     ground.geometry.dispose();
     ground.material.dispose();
-    grid.dispose();
+    grid.geometry.dispose();
+    grid.material.dispose();
     hemisphere.dispose();
     keyLight.dispose();
     renderer?.dispose();
@@ -447,7 +539,6 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     renderer.setClearColor(colors.background, 1);
 
     controls = createControls(camera, canvas);
-    controls.target.copy(target);
     controls.minPolarAngle = POLAR_ANGLE;
     controls.maxPolarAngle = POLAR_ANGLE;
     controls.enablePan = false;
@@ -472,6 +563,7 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     setPose: (transforms) => {
       if (disposed) return;
       figure.update(transforms);
+      follow(transforms.pelvis.position);
       requestFrame();
     },
     setColors,

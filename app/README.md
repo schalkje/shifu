@@ -137,9 +137,11 @@ The Movement screen's drawer and the lesson page's **More** panel have them.
   not stop it. The camera does not turn by itself when your device asks for
   reduced motion.
 
-The camera never changes the figure's pose. The rules are in
-[FIGURE-10](../docs/specs/figure-animation/spec.md#requirement-figure-10-camera)
-and [FIGURE-17](../docs/specs/figure-animation/spec.md#requirement-figure-17-follow-me-view).
+The camera never changes the figure's pose, and it goes along when the figure
+walks. The rules are in
+[FIGURE-10](../docs/specs/figure-animation/spec.md#requirement-figure-10-camera),
+[FIGURE-17](../docs/specs/figure-animation/spec.md#requirement-figure-17-follow-me-view)
+and [FIGURE-20](../docs/specs/figure-animation/spec.md#requirement-figure-20-the-view-follows-the-figure).
 
 ## Prerequisites
 
