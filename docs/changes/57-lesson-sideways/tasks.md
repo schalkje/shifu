@@ -58,7 +58,7 @@ The media query with the layout (decisions 1 to 6).
 - **Complexity:** medium
 - **Owns:** `app/e2e/lesson-screen.spec.ts`
 - **Covers:** SHELL-4.3
-- **Status:** todo
+- **Status:** done
 
 Implement the cases of the test design in Chromium and WebKit, and the trial
 break.

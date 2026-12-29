@@ -11,8 +11,11 @@
  * "Rotation" is read from the slider in the panel, which follows the camera also
  * while the panel is closed. An angle written as a number allows 1 degree.
  *
- * With `SHIFU_EVIDENCE=1` the last tests save pictures of the page to the change
- * folder's `evidence/`, in Chromium; without it they are skipped.
+ * With `SHIFU_EVIDENCE=1` the last tests save pictures of the page to their
+ * change folder's `evidence/`, in Chromium; without it they are skipped.
+ *
+ * The SHELL-4.3 cases, the lesson page sideways (#57), are the cases a to u of
+ * `docs/changes/57-lesson-sideways/test-design.md`.
  *
  * The caption cases (#65) open the lessons of the path instead, and read their
  * captions from the app, so that a new lesson is covered without a change here.
@@ -281,7 +284,9 @@ test.describe('more', () => {
         return { bottom, height };
       });
       expect(Math.abs(panel.bottom - (closed.y + closed.height))).toBeLessThanOrEqual(1);
-      expect(panel.height).toBeLessThanOrEqual(0.6 * closed.height + 1);
+      // On a phone held sideways it may be as high as the page (SHELL-4.3).
+      const share = viewport.width === 844 ? 1 : 0.6;
+      expect(panel.height).toBeLessThanOrEqual(share * closed.height + 1);
 
       // Above the panel the canvas still turns the figure.
       await expect(rotationValueOf(page)).toHaveValue('0');
@@ -418,7 +423,10 @@ function captionsOf(name: string): string[] {
   return [...new Set(lesson.segments.flatMap(({ cues }) => cues.map(({ text }) => text)))];
 }
 
-/** The captions that do not fit between the progress bar and the buttons, and by how much. */
+/**
+ * The captions that do not fit between the progress bar and the buttons, or
+ * between the edges of the block they are in, and by how much.
+ */
 async function misfits(page: Page, texts: readonly string[]): Promise<string[]> {
   // On the paused clock nothing renders the caption again, so each can be put in it.
   return captionOf(page).evaluate(async (caption, all) => {
@@ -432,10 +440,13 @@ async function misfits(page: Page, texts: readonly string[]): Promise<string[]> 
       caption.textContent = text;
       const range = document.createRange();
       range.selectNodeContents(caption);
-      const { top, bottom } = range.getBoundingClientRect();
+      const { top, bottom, left, right } = range.getBoundingClientRect();
+      const column = caption.closest('.lesson');
+      if (!column) throw new Error('No .lesson');
+      const sides = column.getBoundingClientRect();
       const above = top - edge('.progress').bottom;
       const below = edge('.controls').top - bottom;
-      const room = Math.min(above, below);
+      const room = Math.min(above, below, left - sides.left, sides.right - right);
       return room >= 0 ? [] : [`"${text}" lacks ${(-room).toFixed(1)} px`];
     });
   }, texts);
@@ -460,6 +471,356 @@ test.describe('captions', () => {
         ).toEqual([]);
       });
     }
+  }
+});
+
+// ---------------------------------------------------------------------------
+// SHELL-4.3: the lesson page sideways
+// ---------------------------------------------------------------------------
+
+/** [left, top, width, height] in CSS px. */
+type Box = [number, number, number, number];
+
+/** A phone held sideways, and the width of the column beside the figure. */
+const SIDEWAYS = [
+  { width: 844, height: 390, column: 286.96 },
+  { width: 568, height: 320, column: 256 },
+] as const;
+
+const CONTROL_NAMES = ['Pause', 'Back', 'Next', 'Exit', 'Mute', 'More'] as const;
+
+const rightOf = ([left, , width]: Box): number => left + width;
+const bottomOf = ([, top, , height]: Box): number => top + height;
+
+/** The boxes of the lesson page, read in one call. */
+const layoutOf = (page: Page) =>
+  page.evaluate(() => {
+    const boxOf = (element: Element | null): Box => {
+      if (!element) throw new Error('A part of the lesson page is missing');
+      const { left, top, width, height } = element.getBoundingClientRect();
+      return [left, top, width, height];
+    };
+    const one = (selector: string) => boxOf(document.querySelector(selector));
+    return {
+      canvas: one('canvas'),
+      progress: one('.lesson .progress'),
+      caption: one('.lesson .caption'),
+      controls: one('.lesson .controls'),
+      column: one('.lesson'),
+      buttons: [...document.querySelectorAll('.lesson .controls button')].map((button) => ({
+        name: button.textContent?.trim() ?? '',
+        box: boxOf(button),
+      })),
+    };
+  });
+
+/** Each number within its tolerance; a failure shows both boxes. */
+function expectBox(actual: Box, expected: Box, what: string, tolerance: Box = [1, 1, 1, 1]): void {
+  const snapped = actual.map((value, i) =>
+    Math.abs(value - expected[i]) <= tolerance[i] ? expected[i] : value,
+  );
+  expect(snapped, `${what} [left, top, width, height]`).toEqual(expected);
+}
+
+/** Within 1 px. */
+function expectNear(actual: number, expected: number, what: string): void {
+  expect(Math.abs(actual - expected), `${what}: ${actual}, not ${expected}`).toBeLessThanOrEqual(1);
+}
+
+const overlap = (a: Box, b: Box): boolean =>
+  Math.min(rightOf(a), rightOf(b)) - Math.max(a[0], b[0]) > 0.5 &&
+  Math.min(bottomOf(a), bottomOf(b)) - Math.max(a[1], b[1]) > 0.5;
+
+/** The figure on the left over the full height, the column of width `column` on the right. */
+async function expectSideways(
+  page: Page,
+  { width, height, column }: { width: number; height: number; column: number },
+): Promise<void> {
+  const layout = await layoutOf(page);
+  expectBox(layout.canvas, [0, 0, width - column, height], 'canvas');
+  expectBox(layout.column, [width - column, 0, column, height], 'column');
+}
+
+/** The figure over the full width, and the buttons below it. */
+async function expectStacked(page: Page, width: number): Promise<void> {
+  const { canvas, controls } = await layoutOf(page);
+  expectBox([canvas[0], canvas[1], canvas[2], 0], [0, 0, width, 0], 'canvas');
+  expect(controls[1], 'top of the controls, below the canvas').toBeGreaterThanOrEqual(
+    bottomOf(canvas) - 0.5,
+  );
+}
+
+const pageControls = (page: Page): Locator[] => [
+  linkOf(page, 'Home'),
+  ...CONTROL_NAMES.map((name) => buttonOf(page, name)),
+];
+
+test.describe('sideways', () => {
+  for (const viewport of SIDEWAYS) {
+    const { width, height, column } = viewport;
+    const size = `${width} x ${height}`;
+
+    test(`SHELL-4.3: at ${size} the progress bar, the caption and the buttons stand beside the figure`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await openLesson(page, '/lesson/1');
+
+      // Cases a and b.
+      await expectSideways(page, viewport);
+      const layout = await layoutOf(page);
+      if (width === 844) expect(layout.canvas[2], 'canvas width').toBeGreaterThanOrEqual(506.4);
+
+      // Case c.
+      const { canvas, progress, caption, controls, buttons } = layout;
+      for (const [name, box] of Object.entries({ progress, caption, controls })) {
+        expect(box[0], `left of ${name}`).toBeGreaterThanOrEqual(width - column - 1);
+        expect(rightOf(box), `right of ${name}`).toBeLessThanOrEqual(width + 1);
+        expect(box[1], `top of ${name}`).toBeGreaterThanOrEqual(-1);
+        expect(bottomOf(box), `bottom of ${name}`).toBeLessThanOrEqual(height + 1);
+      }
+      expect(bottomOf(progress), 'progress above the caption').toBeLessThanOrEqual(
+        caption[1] + 0.5,
+      );
+      expect(bottomOf(caption), 'caption above the controls').toBeLessThanOrEqual(
+        controls[1] + 0.5,
+      );
+      expect(buttons.map(({ name }) => name)).toEqual([...CONTROL_NAMES]);
+      const parts = [
+        { name: 'progress', box: progress },
+        { name: 'caption', box: caption },
+      ];
+      parts.push(...buttons);
+      for (const [i, a] of parts.entries()) {
+        expect(overlap(a.box, canvas), `${a.name} overlaps the canvas`).toBe(false);
+        for (const b of parts.slice(i + 1)) {
+          expect(overlap(a.box, b.box), `${a.name} overlaps ${b.name}`).toBe(false);
+        }
+      }
+      expect(bottomOf(controls), 'bottom of the controls').toBeGreaterThanOrEqual(height - 16);
+
+      // Case d: two rows of three.
+      const [pause, back, next, exit, mute, more] = buttons.map(({ box }) => box);
+      for (const [i, button] of buttons.entries()) {
+        expectNear(button.box[2], pause[2], `width of ${button.name}`);
+        expectNear(button.box[1], i < 3 ? pause[1] : exit[1], `top of ${button.name}`);
+      }
+      expect(exit[1], 'the second row is lower').toBeGreaterThanOrEqual(bottomOf(pause) - 0.5);
+      expectNear(exit[0], pause[0], 'left of Exit');
+      expectNear(mute[0], back[0], 'left of Mute');
+      expectNear(more[0], next[0], 'left of More');
+    });
+
+    test(`SHELL-4.3: at ${size} nothing scrolls, and the panel opens over the figure`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await openLesson(page, '/lesson/1');
+
+      // Case i.
+      await expectNoScroll(page);
+      await expectReachable(pageControls(page));
+      const closed = await canvasSize(page);
+
+      // Case k.
+      await openDrawer(page);
+      await expectPanel(page, true);
+      expect(await canvasSize(page), 'canvas with the panel open').toEqual(closed);
+
+      // Case l.
+      const [left, top, panelWidth, panelHeight] = await panelOf(page).evaluate((panel): Box => {
+        const box = panel.getBoundingClientRect();
+        return [box.left, box.top, box.width, box.height];
+      });
+      expectNear(
+        left + panelWidth,
+        closed.x + closed.width,
+        'right of the panel and of the canvas',
+      );
+      expectNear(left + panelWidth, width - column, 'right of the panel, at the column');
+      expectNear(top + panelHeight, height, 'bottom of the panel');
+      expect(left, 'left of the panel').toBeGreaterThanOrEqual(-1);
+      expect(top, 'top of the panel').toBeGreaterThanOrEqual(-1);
+      expect(panelWidth, 'width of the panel').toBeLessThanOrEqual(Math.min(320, closed.width) + 1);
+
+      // Case j.
+      await expectNoScroll(page);
+      await expectReachable([
+        ...pageControls(page),
+        ...PANEL_CONTROLS.map((name) => panelControl(page, name)),
+      ]);
+      await expectNoScroll(page);
+
+      await closeDrawer(page);
+      await expectPanel(page, false);
+      expect(await canvasSize(page), 'canvas with the panel closed again').toEqual(closed);
+    });
+
+    test(`SHELL-4.3: at ${size} without audio the last place of the second row is empty`, async ({
+      page,
+    }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(window, 'Audio', { configurable: true, value: undefined });
+      });
+      await page.setViewportSize({ width, height });
+      await openLesson(page, '/lesson/1');
+
+      // Case e.
+      await expectSideways(page, viewport);
+      const { buttons } = await layoutOf(page);
+      expect(buttons.map(({ name }) => name)).toEqual(['Pause', 'Back', 'Next', 'Exit', 'More']);
+      const [pause, back, , exit, more] = buttons.map(({ box }) => box);
+      for (const button of buttons) expectNear(button.box[2], pause[2], `width of ${button.name}`);
+      expect(exit[1], 'the second row is lower').toBeGreaterThanOrEqual(bottomOf(pause) - 0.5);
+      expectNear(more[1], exit[1], 'top of More');
+      expectNear(exit[0], pause[0], 'left of Exit');
+      expectNear(more[0], back[0], 'left of More');
+    });
+
+    for (const { number, name, address } of LESSON_PATH) {
+      if (address === null) continue;
+      test(`SHELL-4.3: at ${size} every caption of lesson ${number} fits the column and moves nothing`, async ({
+        page,
+      }) => {
+        const texts = captionsOf(name);
+        expect(texts.length).toBeGreaterThan(0);
+        await page.setViewportSize({ width, height });
+        await openLesson(page, address);
+        await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+        await expectSideways(page, viewport);
+        const before = await layoutOf(page);
+
+        // Case f.
+        expect(
+          await misfits(page, texts),
+          `captions of lesson ${number} that do not fit at ${size}`,
+        ).toEqual([]);
+
+        // Case g.
+        const after = await layoutOf(page);
+        expect(after.canvas, 'canvas').toEqual(before.canvas);
+        expect(after.progress, 'progress').toEqual(before.progress);
+        expect(after.controls, 'controls').toEqual(before.controls);
+        expect(after.buttons, 'buttons').toEqual(before.buttons);
+
+        // Case h: the longest caption stands in the middle of the room left to it.
+        const longest = texts.reduce((a, b) => (b.length > a.length ? b : a));
+        const textBox = await captionOf(page).evaluate((caption, text) => {
+          caption.textContent = text;
+          const range = document.createRange();
+          range.selectNodeContents(caption);
+          const { top, bottom } = range.getBoundingClientRect();
+          return { top, bottom };
+        }, longest);
+        const above = textBox.top - bottomOf(after.progress);
+        const below = after.controls[1] - textBox.bottom;
+        expect(
+          Math.abs(above - below),
+          `room above the text ${above} px, below it ${below} px`,
+        ).toBeLessThanOrEqual(12);
+      });
+    }
+
+    test(`SHELL-4.3: at ${size} the canvas and the buttons stay while the cues change`, async ({
+      page,
+    }) => {
+      // Case m.
+      await page.setViewportSize({ width, height });
+      await openLessonAt(page, 1);
+      await expectSideways(page, viewport);
+      await expect(captionOf(page)).not.toHaveText('');
+      const boxes = async () => ({
+        canvas: await canvasSize(page),
+        buttons: (await layoutOf(page)).buttons.map(({ box }) => box),
+      });
+      const withCue = await boxes();
+      expect(withCue.buttons).toHaveLength(6);
+      await stepTo(page, 3.5);
+      await expect(captionOf(page)).toHaveText('');
+      expect(await boxes(), 'without a cue').toEqual(withCue);
+      await nextToEnd(page, 4);
+      await expect(labelOf(page)).toHaveText('Completed');
+      await expect(buttonOf(page, 'Play')).toBeVisible();
+      expect(await boxes(), 'completed').toEqual(withCue);
+    });
+  }
+
+  // Cases n to r: where the layout applies. `column` is null where it does not.
+  for (const { width, height, column, why } of [
+    { width: 844, height: 480, column: 286.96, why: '30rem high' },
+    { width: 844, height: 481, column: null, why: 'higher than 30rem' },
+    { width: 560, height: 320, column: 256, why: '35rem wide' },
+    { width: 559, height: 320, column: null, why: 'narrower than 35rem' },
+    { width: 1200, height: 480, column: 320, why: 'the widest column' },
+  ]) {
+    const layout = column === null ? 'stacked' : 'sideways';
+    test(`SHELL-4.3: at ${width} x ${height}, ${why}, the page is ${layout}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await openLesson(page, '/lesson/1');
+      if (column === null) await expectStacked(page, width);
+      else await expectSideways(page, { width, height, column });
+    });
+  }
+
+  test('SHELL-4.3: turning the phone changes the layout and turning it back restores it', async ({
+    page,
+  }) => {
+    // Case s.
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openLesson(page, '/lesson/1');
+    await expectStacked(page, 390);
+    await page.setViewportSize({ width: 844, height: 390 });
+    await step(page);
+    await expectSideways(page, SIDEWAYS[0]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await step(page);
+    await expectStacked(page, 390);
+  });
+
+  // Case t: the sizes measured before the change.
+  const BEFORE: { width: number; height: number; boxes: Record<string, Box> }[] = [
+    {
+      width: 390,
+      height: 844,
+      boxes: {
+        canvas: [0, 0, 390, 599],
+        progress: [16, 607, 358, 27],
+        caption: [16, 638, 358, 88],
+        controls: [16, 734, 358, 98],
+      },
+    },
+    {
+      width: 1440,
+      height: 900,
+      boxes: {
+        canvas: [0, 0, 1440, 736],
+        progress: [400, 744, 640, 27],
+        caption: [16, 775, 1408, 60],
+        controls: [16, 843, 1408, 45],
+      },
+    },
+  ];
+  for (const { width, height, boxes } of BEFORE) {
+    test(`SHELL-4.3: at ${width} x ${height} the sizes are those from before`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      await openLesson(page, '/lesson/1');
+      const layout = await layoutOf(page);
+      const { canvas, progress, caption, controls } = layout;
+      for (const [name, box] of Object.entries({ canvas, progress, caption, controls })) {
+        // CI has other fonts: more room on every top and height.
+        expectBox(box, boxes[name], name, [1, 8, 1, 8]);
+      }
+      expectBox([canvas[0], canvas[1], canvas[2], 0], [0, 0, width, 0], 'canvas', [0, 0, 0, 0]);
+      expect(progress[1], 'progress below the canvas').toBeGreaterThanOrEqual(
+        bottomOf(canvas) - 0.5,
+      );
+      expect(caption[1], 'caption below the progress').toBeGreaterThanOrEqual(
+        bottomOf(progress) - 0.5,
+      );
+      expect(controls[1], 'controls below the caption').toBeGreaterThanOrEqual(
+        bottomOf(caption) - 0.5,
+      );
+    });
   }
 });
 
@@ -810,4 +1171,37 @@ test.describe('evidence', () => {
       await picture('open');
     });
   }
+
+  test('SHELL-4.3: pictures of the lesson page sideways', async ({ page }, testInfo) => {
+    // The config file is in app/; the change folder is beside app/.
+    const folder = path.resolve(
+      path.dirname(testInfo.config.configFile ?? ''),
+      '../docs/changes/57-lesson-sideways/evidence',
+    );
+    const picture = (name: string) =>
+      page.screenshot({
+        path: path.join(folder, `lesson-sideways-${name}.png`),
+        fullPage: true,
+      });
+    const drawn = async () => {
+      await waitForFigure(page, 'dark');
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+    };
+
+    await page.setViewportSize({ width: 844, height: 390 });
+    await openLesson(page, '/lesson/1');
+    await drawn();
+    await picture('844x390-closed');
+    await openDrawer(page);
+    await expectPanel(page, true);
+    await picture('844x390-open');
+
+    await page.setViewportSize({ width: 568, height: 320 });
+    await page.reload();
+    await firstFrame(page);
+    await drawn();
+    await picture('568x320-closed');
+  });
 });
