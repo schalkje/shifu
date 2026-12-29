@@ -237,8 +237,11 @@ branch; without it the case must fail, and is not loosened.
 
 | Case | Kind | Given | Expected |
 |---|---|---|---|
-| a | normal | `/#/lesson/2` at 390 x 844, controlled clock, no input; after the first frame and every 8 steps of 250 ms (2 s) until `data-state` is `completed` | For a screenshot of `.lesson canvas`, `figureBoundsOf` is not null, `left >= 2`, `top >= 2`, `right <= imageWidth - 3`, `bottom <= imageHeight - 3`, `height >= 0.3 imageHeight`. Collect failures with their `data-time`; the list is `[]`. At least 8 samples have `data-blending` `true` |
-| b | normal | The same at 1440 x 900 | The same |
+| a | normal | `/#/lesson/2` at 390 x 844, controlled clock, no input; after the first frame and every 8 steps of 250 ms (2 s) until `data-state` is `completed` | For a screenshot of the canvas, `figureBoundsOf` is not null, `left >= 2`, `top >= 2`, `right <= imageWidth - 3`, `bottom <= imageHeight - 3`, `height >= 0.3 imageHeight`. Collect failures with their `data-time`; the list is `[]`. At least 8 samples have `data-blending` `true` |
+| b | normal | The same at 1440 x 900, from round 5 on (Next four times), the walk at full speed | The same, with at least 4 samples blending |
+
+In Chromium only: where the figure stands in the picture does not depend on the
+engine, and drawing every frame of the lesson takes about a minute.
 
 ### LESSON-13.4: From Home
 

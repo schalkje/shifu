@@ -107,8 +107,8 @@ test.describe('screens', () => {
     });
   }
 
-  for (const hash of ['#/nope', '#/lesson', '#/lesson/2', '#/lesson/abc', '#/lesson/1/more'].concat(
-    ['#/movement', '#/movement/2', '#/movement/abc', '#/movement/1/more'],
+  for (const hash of ['#/nope', '#/lesson', '#/lesson/3', '#/lesson/abc', '#/lesson/1/more'].concat(
+    ['#/movement', '#/movement/3', '#/movement/abc', '#/movement/1/more'],
   )) {
     test(`SHELL-1.2: the unknown address ${hash} shows Home`, async ({ page }) => {
       const errors = collectPageErrors(page);

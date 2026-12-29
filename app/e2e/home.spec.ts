@@ -64,6 +64,7 @@ const NAMES = [
   'Closing form',
 ];
 const LESSON_1 = '1. Commencing form';
+const LESSON_2 = "2. Part the wild horse's mane";
 const STUDY = 'Study the movement';
 
 const SIZES = [
@@ -408,7 +409,7 @@ async function expectProgressInMemory(page: Page): Promise<void> {
   await openSessionAt(page, 2.25);
   await pressNext(page, 4);
   await goHome(page);
-  await expect(linkOf(page, 'Practise lesson 1 again')).toBeVisible();
+  await expect(linkOf(page, 'Start lesson 2')).toBeVisible();
   await expect(textOf(page, 'Less than a minute practised')).toBeVisible();
   await expect(textOf(page, '1 day in a row')).toBeVisible();
   await expectLesson1Completed(page);
@@ -520,18 +521,22 @@ test.describe('the path', () => {
     }
   });
 
-  test('SHELL-9.1: only lesson 1 is a link, and the others are coming soon', async ({ page }) => {
+  test('SHELL-9.1: only lessons 1 and 2 are links, and the others are coming soon', async ({
+    page,
+  }) => {
     await openHome(page);
     const inList = page.locator('main ol').getByRole('link');
-    await expect(inList).toHaveCount(1);
-    await expect(inList).toHaveAccessibleName(LESSON_1);
-    await expect(inList).toHaveAttribute('href', '#/lesson/1');
-    await expect(textOf(page, 'Coming soon')).toHaveCount(23);
-    await expect(itemsOf(page).nth(0).getByText('Coming soon', { exact: true })).toHaveCount(0);
-    for (let i = 1; i < 24; i++) {
+    await expect(inList).toHaveCount(2);
+    for (const [i, name] of [LESSON_1, LESSON_2].entries()) {
+      await expect(inList.nth(i)).toHaveAccessibleName(name);
+      await expect(inList.nth(i)).toHaveAttribute('href', `#/lesson/${i + 1}`);
+      await expect(itemsOf(page).nth(i).getByText('Coming soon', { exact: true })).toHaveCount(0);
+    }
+    await expect(textOf(page, 'Coming soon')).toHaveCount(22);
+    for (let i = 2; i < 24; i++) {
       await expect(itemsOf(page).nth(i).getByText('Coming soon', { exact: true })).toBeVisible();
     }
-    await expect(page.getByRole('link')).toHaveCount(2);
+    await expect(page.getByRole('link')).toHaveCount(3);
     await expect(page.getByRole('button')).toHaveCount(0);
   });
 
@@ -547,7 +552,7 @@ test.describe('the path', () => {
         clientWidth: document.documentElement.clientWidth,
       }));
       expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
-      await expect(page.getByRole('link')).toHaveCount(3);
+      await expect(page.getByRole('link')).toHaveCount(4);
       for (const link of await page.getByRole('link').all()) await expectReachable(link);
       const last = textOf(page, '24. Closing form');
       await last.scrollIntoViewIfNeeded();
@@ -558,12 +563,12 @@ test.describe('the path', () => {
   test('SHELL-9.1: a completed lesson without content says so and stays no link', async ({
     page,
   }) => {
-    await seed(page, P({ '2': M }, {}));
+    await seed(page, P({ '3': M }, {}));
     await openHome(page);
-    const second = itemsOf(page).nth(1);
-    await expect(second.getByText('Completed', { exact: true })).toBeVisible();
-    await expect(second.getByText('Coming soon', { exact: true })).toBeVisible();
-    await expect(second.getByRole('link')).toHaveCount(0);
+    const third = itemsOf(page).nth(2);
+    await expect(third.getByText('Completed', { exact: true })).toBeVisible();
+    await expect(third.getByText('Coming soon', { exact: true })).toBeVisible();
+    await expect(third.getByRole('link')).toHaveCount(0);
   });
 });
 
@@ -579,7 +584,7 @@ test.describe('the next step', () => {
   test('SHELL-9.2: with every open lesson completed it offers to practise lesson 1 again', async ({
     page,
   }) => {
-    await seed(page, P({ '1': M }, {}));
+    await seed(page, P({ '1': M, '2': M }, {}));
     await openHome(page);
     await expect(linkOf(page, 'Practise lesson 1 again')).toBeVisible();
     await expect(linkOf(page, 'Start lesson 1')).toHaveCount(0);
@@ -598,7 +603,7 @@ test.describe('the next step', () => {
   test('SHELL-9.2: a completed lesson without content leaves lesson 1 to start', async ({
     page,
   }) => {
-    await seed(page, P({ '2': M }, {}));
+    await seed(page, P({ '3': M }, {}));
     await openHome(page);
     await expect(textOf(page, 'Completed')).toBeVisible();
     await expect(linkOf(page, 'Start lesson 1')).toBeVisible();
@@ -705,7 +710,7 @@ test.describe('progress', () => {
     await expect(textOf(page, '10 minutes practised')).toBeVisible();
     await expect(textOf(page, '1 day in a row')).toBeVisible();
     await expectLesson1Completed(page);
-    await expect(linkOf(page, 'Practise lesson 1 again')).toBeVisible();
+    await expect(linkOf(page, 'Start lesson 2')).toBeVisible();
     await expect(linkOf(page, STUDY)).toBeVisible();
     expect(await page.evaluate(() => (window as unknown as { __mark?: number }).__mark)).toBe(1);
   });
@@ -767,9 +772,9 @@ test.describe('study the movement', () => {
   });
 
   test('SHELL-9.4: a completed lesson without a movement has no link', async ({ page }) => {
-    await seed(page, P({ '2': M }, {}));
+    await seed(page, P({ '3': M }, {}));
     await openHome(page);
-    await expect(itemsOf(page).nth(1).getByText('Completed', { exact: true })).toBeVisible();
+    await expect(itemsOf(page).nth(2).getByText('Completed', { exact: true })).toBeVisible();
     await expect(linkOf(page, STUDY)).toHaveCount(0);
   });
 });
