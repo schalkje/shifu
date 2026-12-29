@@ -33,7 +33,7 @@ Write the cases with exact values, and the sizes of the canvas and the controls 
 - **Complexity:** low
 - **Owns:** `docs/specs/app-shell/spec.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply the delta to the app shell spec, with its **Verified by** line, and describe
 the sideways layout in the app's README.
