@@ -33,7 +33,7 @@ name which present cases change.
 - **Complexity:** low
 - **Owns:** `docs/specs/figure-animation/spec.md`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply the delta to the figure animation spec, with **Verified by** lines, and
 update the documents "Where it lands" names.
