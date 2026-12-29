@@ -59,7 +59,7 @@ Decisions 1 to 3. Look at pictures from the front, the side and the rear.
 - **Complexity:** medium
 - **Owns:** `app/src/movements/part-mane.test.ts`
 - **Covers:** FIGURE-21.1, FIGURE-21.2, FIGURE-21.3, FIGURE-21.4
-- **Status:** todo
+- **Status:** done
 
 Implement the cases of the test design.
 
