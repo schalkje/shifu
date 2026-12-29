@@ -1,7 +1,7 @@
 // @vitest-environment node
 /**
- * The end-to-end commands under Testing in `CLAUDE.md`, which CI runs on a
- * machine each (`test-commands.test.ts`), are together the whole suite: every
+ * The end-to-end commands under Testing in `CLAUDE.md`, which CI spreads over
+ * machines (`test-commands.test.ts`), are together the whole suite: every
  * test of `npm run test:e2e` is in exactly one of them (#85). Playwright only
  * lists the tests here, which needs no browser and no server.
  */

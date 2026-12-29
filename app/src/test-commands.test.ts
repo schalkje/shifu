@@ -48,7 +48,8 @@ describe('the test commands in CLAUDE.md and app-ci.yml', () => {
       'npm --prefix app run test:e2e:chromium-1',
       'npm --prefix app run test:e2e:chromium-2',
       'npm --prefix app run test:e2e:webkit',
-      'npm --prefix app run test:e2e:real-time',
+      'npm --prefix app run test:e2e:webkit-real-time',
+      'npm --prefix app run test:e2e:chromium-real-time',
     ]);
     expect(problems(CLAUDE_MD, APP_CI)).toEqual([]);
   });
