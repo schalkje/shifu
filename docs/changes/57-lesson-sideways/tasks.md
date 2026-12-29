@@ -83,7 +83,7 @@ Reads the whole change against the spec and the design.
 - **Complexity:** low
 - **Owns:** `docs/changes/57-lesson-sideways/evidence/`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Save pictures of lesson 1 at 844 × 390, with the panel behind More closed and
 open, and at 568 × 320, on the code with the review's fixes.
