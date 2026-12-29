@@ -13,7 +13,7 @@ None.
 #### Scenario LESSON-9.3: More
 
 - **WHEN** the user presses "More" on the lesson page
-- **THEN** a panel over the canvas, or on a phone held sideways over the progress bar and the caption ([SHELL-4.3](../../../../specs/app-shell/spec.md#scenario-shell-43-the-lesson-page-sideways)), shows Rotation, Follow me, Front, Side, Rear, Mirror and the choice of voice, and the lesson keeps playing
+- **THEN** a panel over the canvas, or on a phone held sideways over the progress bar ([SHELL-4.3](../../../../specs/app-shell/spec.md#scenario-shell-43-the-lesson-page-sideways)), shows Rotation, Follow me, Front, Side, Rear, Mirror and the choice of voice, and the lesson keeps playing
 - **AND** pressing "More" again or Escape closes it
 - **AND** the canvas keeps its size, whether the panel is open or closed
 

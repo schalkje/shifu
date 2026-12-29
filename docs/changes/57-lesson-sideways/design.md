@@ -43,11 +43,15 @@ leave. The caption had room above and below at all of them, 14 px at the least.
 5. **Six buttons in two rows of three,** all of one width: Play or Pause, Back
    and Next above, Exit, Mute and More below. Without Mute (VOICE-4.1) the last
    place stays empty.
-6. **More opens over the progress bar and the caption,** as wide as the column,
-   and leaves the figure and the six buttons free. First it opened over the
-   figure, but the canvas is narrower here than on a laptop, so it hid the body
-   that its controls turn (found in the AI review). The voice still speaks the
-   cues. Below about 350 px of height the panel scrolls.
+6. **More opens in the column, and covers the progress bar alone.** With the
+   panel open, the figure, the caption, the six buttons and every control of the
+   panel stay in view or reach, because its controls turn the figure and a user
+   without sound reads the cues. The canvas is too narrow for the panel beside
+   the figure, so the panel takes the place of the progress bar and the caption,
+   and the caption moves to the lower edge of the canvas until it closes. The
+   panel ends where the buttons begin, however high larger text makes them. Below
+   about 350 px of height it scrolls. (Restated as a whole after two rounds of the
+   AI review.)
 
 ## Where it lands
 

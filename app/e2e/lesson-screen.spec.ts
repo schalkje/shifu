@@ -636,7 +636,7 @@ test.describe('sideways', () => {
         const box = panel.getBoundingClientRect();
         return [box.left, box.top, box.width, box.height];
       });
-      const { progress, caption, controls } = await layoutOf(page);
+      const { progress, controls } = await layoutOf(page);
       expectNear(left, width - column, 'left of the panel, at the column');
       expectNear(left + panelWidth, width, 'right of the panel');
       expect(left, 'the panel leaves the canvas free').toBeGreaterThanOrEqual(
@@ -644,7 +644,6 @@ test.describe('sideways', () => {
       );
       expect(top, 'top of the panel').toBeGreaterThanOrEqual(-1);
       expect(top, 'the panel covers the progress bar').toBeLessThanOrEqual(progress[1]);
-      expect(top + panelHeight, 'and the caption').toBeGreaterThanOrEqual(bottomOf(caption) - 8);
       expect(top + panelHeight, 'but no button').toBeLessThanOrEqual(controls[1] + 0.5);
 
       // Case j.
@@ -659,6 +658,37 @@ test.describe('sideways', () => {
       await expectPanel(page, false);
       expect(await canvasSize(page), 'canvas with the panel closed again').toEqual(closed);
     });
+
+    // Case v, also with the browser's text larger.
+    for (const text of [16, 20, 24]) {
+      test(`SHELL-4.3: at ${size} with text of ${text} px the caption stays in view with the panel open`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height });
+        await openLessonAt(page, 1);
+        await page.evaluate((px) => {
+          document.documentElement.style.fontSize = `${px}px`;
+        }, text);
+        const closed = await layoutOf(page);
+        await openDrawer(page);
+        await expectPanel(page, true);
+
+        await expect(captionOf(page)).toBeVisible();
+        await expect(captionOf(page)).not.toHaveText('');
+        const { canvas, caption, controls } = await layoutOf(page);
+        expect(canvas, 'canvas').toEqual(closed.canvas);
+        expect(controls, 'controls').toEqual(closed.controls);
+        expectNear(rightOf(caption), rightOf(canvas), 'right of the caption');
+        expectNear(bottomOf(caption), height, 'bottom of the caption');
+        expect(caption[1], 'top of the caption, below the head').toBeGreaterThan(height / 3);
+        const panelBottom = await panelOf(page).evaluate((el) => el.getBoundingClientRect().bottom);
+        expect(panelBottom, 'the panel covers no button').toBeLessThanOrEqual(controls[1] + 0.5);
+
+        await closeDrawer(page);
+        await expectPanel(page, false);
+        expect((await layoutOf(page)).caption, 'closed again').toEqual(closed.caption);
+      });
+    }
 
     test(`SHELL-4.3: at ${size} without audio the last place of the second row is empty`, async ({
       page,

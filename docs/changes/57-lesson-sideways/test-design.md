@@ -83,10 +83,11 @@ Panel closed, first frame of lesson 1.
 | Case | Kind | Given | Expected |
 |---|---|---|---|
 | k | normal | Both sizes: canvas closed, open, closed again | All three unchanged |
-| l | edge | Both sizes, open | Panel left = canvas right = column left, panel right = `W`. Panel top >= 0 and at most that of the progress bar; its bottom below the caption's, less 8 px of gap, and above the buttons (changed after the AI review) |
+| l | edge | Both sizes, open | Panel left = canvas right = column left, panel right = `W`. Panel top >= 0 and at most that of the progress bar; its bottom above the buttons (changed after the AI review) |
+| v | edge | Both sizes, root font 16, 20 and 24 px, a cue on screen, panel open | The caption is visible, right = canvas right, bottom = `H`, top below `H` / 3; canvas and controls as with the panel closed; the panel's bottom above the buttons; closed again, the caption is back (added after the AI review) |
 
-While the panel slides it is clipped at the column's edge (decision 6). No test
-looks at that, nor at the scrolling inside the panel.
+No test looks at the slide of the panel. That its contents can be scrolled into
+view is part of case j.
 
 #### The canvas keeps its size
 
