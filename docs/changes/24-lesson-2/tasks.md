@@ -108,7 +108,7 @@ Implement the cases of the test design.
 - **Complexity:** medium
 - **Owns:** `app/e2e/`, `app/playwright.config.ts`
 - **Covers:** LESSON-13.3, LESSON-13.4
-- **Status:** todo
+- **Status:** done
 
 Implement the cases of the test design, after `main` has the camera of #53.
 
