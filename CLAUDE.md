@@ -106,7 +106,7 @@ workflow `CI` (`.github/workflows/ci.yml`) runs Gimli's `trace.sh` on
 - `scripts/claude.ps1`: starts Claude Code in the checkout it is in.
 - `scripts/tests/`: empty on purpose; Gimli's `CI` workflow traces the specs
   only when this folder exists (`docs/gimli-adoption.md`).
-- `.claude/settings.json`: the Gimli pin: the marketplace at `v0.4.0` and the
+- `.claude/settings.json`: the Gimli pin: the marketplace at `v0.4.1` and the
   enabled plugin `gimli@gimli`.
 - `.github/`: the work item and pull request templates and the workflows
   `claude.yml`, `claude-code-review.yml` and `ci.yml`, all written by Gimli's
@@ -133,16 +133,16 @@ as a lesson (below).
   implements.
 - Documentation is the specification. When behaviour and `docs/` disagree,
   fix one of them in the same change, following the documentation rule in
-  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/lifecycle.md#documentation-rule).
+  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/lifecycle.md#documentation-rule).
   Where a new document goes is in
-  [Gimli's documentation model](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/documentation-model.md).
+  [Gimli's documentation model](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/documentation-model.md).
 
 ### Working style
 
 - One change is one issue and one pull request. A large change gets a change
   folder at Plan instead of being split; work that is really several changes
   becomes children of a parent issue (Parent issues in
-  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/lifecycle.md)).
+  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/lifecycle.md)).
 - When a stage cannot be completed as specified, say so explicitly in the issue
   or pull request rather than silently adapting the process.
 - Fix small review findings in the current change. Dismiss a nit with a
@@ -174,7 +174,7 @@ worktree, so no session switches branches under another.
   are enough; the worktree command above already branches from `origin/main`.
   Update local `main` only with `git pull --ff-only` in the main checkout
   itself, never from another worktree, as
-  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/lifecycle.md#parallel-sessions-and-worktrees)
+  [Gimli's lifecycle](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/lifecycle.md#parallel-sessions-and-worktrees)
   says, and only when that checkout's working tree is clean and no other
   session works in it: the pull updates that checkout's files.
   `git fetch origin main:main` does not work here: git refuses it while any
