@@ -2,7 +2,7 @@
 
 Part of the [Shifu documentation](../../README.md#documentation), in the
 spec layer of the
-[documentation model](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/documentation-model.md).
+[documentation model](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/documentation-model.md).
 
 A capability spec says what one capability of Shifu does, as requirements
 with scenarios. It is the lasting answer to "what should this do?": tests and
@@ -13,11 +13,11 @@ evidence can point at its scenarios, and the reasons behind it are in the
 
 The format, the scenario IDs and the rules for keeping them stable are
 Gimli's: see
-[Gimli's specs README](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/specs/README.md).
+[Gimli's specs README](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/specs/README.md).
 Start a new spec from its template,
-[`_template/spec.md`](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/specs/_template/spec.md),
+[`_template/spec.md`](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/specs/_template/spec.md),
 in a folder `docs/specs/<capability>/`. A change with a change folder states
-what it does to a spec in a [spec delta](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/changes/README.md#spec-deltas).
+what it does to a spec in a [spec delta](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/changes/README.md#spec-deltas).
 
 Shifu's capability prefixes must not be Gimli's `STAGE`, `ROUTE` or `TRACE`,
 or any other prefix in Gimli's specs.
@@ -26,7 +26,7 @@ or any other prefix in Gimli's specs.
 
 Gimli's `trace.sh` checks that every scenario is tested, evidenced or marked
 not yet, as Gimli's
-[traceability spec](https://github.com/schalkje/Gimli/blob/v0.4.0/docs/specs/traceability/spec.md)
+[traceability spec](https://github.com/schalkje/Gimli/blob/v0.4.1/docs/specs/traceability/spec.md)
 says. In Shifu, `ci.yml` runs it from the pinned Gimli on every pull request and
 fails on a scenario that is none of these. A Shifu scenario is evidenced by a
 **Verified by** link to its test, or marked not yet. The trace checks that the
