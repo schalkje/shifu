@@ -531,3 +531,14 @@ button[aria-pressed="true"] {
     padding: 0;
   }
 }
+
+/*
+ * On a lower page that caption would hide the figure's feet, so the picture moves up
+ * inside the canvas, which keeps its size and place. `cover` draws at the same scale.
+ */
+@media (orientation: landscape) and (max-height: 22rem) and (min-width: 35rem) {
+  .session-screen:has(.more-panel[data-open="true"]) canvas {
+    object-fit: cover;
+    object-position: 0 -12dvh;
+  }
+}

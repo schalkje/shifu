@@ -31,6 +31,7 @@ import {
   circularDistance,
   closeDrawer,
   dragCanvas,
+  figureBoundsOf,
   imageDiffOf,
   installClock,
   linkOf,
@@ -38,6 +39,7 @@ import {
   rotationOf,
   setRange,
   shot,
+  shotAsIs,
   waitForFigure,
 } from './helpers';
 
@@ -689,6 +691,40 @@ test.describe('sideways', () => {
         expect((await layoutOf(page)).caption, 'closed again').toEqual(closed.caption);
       });
     }
+
+    // Issue #78: the caption is below the feet of the figure as it stands at the start.
+    test(`SHELL-4.3: at ${size} no caption hides the feet with the panel open`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await openLesson(page, '/lesson/1');
+      await waitForFigure(page, 'dark');
+      /** The lowest pixel of the figure, from the top of the page. */
+      const feet = async (): Promise<number> => {
+        // Without the caption, which stands in front of the canvas. Transparent keeps its role.
+        await captionOf(page).evaluate((el) => el.style.setProperty('opacity', '0'));
+        const bounds = await figureBoundsOf(page, await shotAsIs(page));
+        await captionOf(page).evaluate((el) => el.style.removeProperty('opacity'));
+        if (bounds === null) throw new Error('No figure on the canvas');
+        return (bounds.bottom / bounds.imageHeight) * height;
+      };
+      const closed = await feet();
+      await openDrawer(page);
+      await expectPanel(page, true);
+      const open = await feet();
+      expect(open, 'the picture never moves down').toBeLessThanOrEqual(closed + 1);
+
+      const texts = LESSON_PATH.flatMap(({ name, address }) =>
+        address === null ? [] : captionsOf(name),
+      );
+      const longest = texts.reduce((a, b) => (b.length > a.length ? b : a));
+      const top = await captionOf(page).evaluate((caption, text) => {
+        caption.textContent = text;
+        return caption.getBoundingClientRect().top;
+      }, longest);
+      expect(open, `the feet end at ${open} px, the caption starts at ${top} px`).toBeLessThan(top);
+    });
 
     test(`SHELL-4.3: at ${size} without audio the last place of the second row is empty`, async ({
       page,
