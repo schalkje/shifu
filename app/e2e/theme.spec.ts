@@ -207,8 +207,3 @@ test.describe('font', () => {
     expect(foreign(urls, baseURL)).toEqual([]);
   });
 });
-
-test('temporary: fails on purpose, for AC5 of #85', async ({ page }) => {
-  await page.goto('/');
-  expect(await page.title()).toBe('fails on purpose');
-});
