@@ -514,7 +514,17 @@ button[aria-pressed="true"] {
     flex: 1 0 auto;
   }
 
-  /* So the caption moves to the lower edge of the canvas meanwhile. */
+  /*
+   * So the caption moves to the lower edge of the canvas meanwhile. To keep the feet
+   * in view above it, its text is at most a share of the page's height, whatever the
+   * browser's text size, and the picture moves up inside the canvas, which keeps its
+   * own size and place. `cover` draws the picture at the same scale.
+   */
+  .session-screen:has(.more-panel[data-open="true"]) canvas {
+    object-fit: cover;
+    object-position: 0 -12dvh;
+  }
+
   .lesson:has(.more-panel[data-open="true"]) .caption {
     position: absolute;
     right: 100%;
@@ -523,22 +533,11 @@ button[aria-pressed="true"] {
     width: calc(100vw - 100%);
     padding: var(--space-1) var(--space-3);
     background: var(--color-bg);
-    font-size: min(var(--text-body), 7dvh);
+    font-size: min(var(--text-body), max(16px, 5.5dvh));
     pointer-events: none;
   }
 
   .lesson:has(.more-panel[data-open="true"]) .caption:empty {
     padding: 0;
-  }
-}
-
-/*
- * On a lower page that caption would hide the figure's feet, so the picture moves up
- * inside the canvas, which keeps its size and place. `cover` draws at the same scale.
- */
-@media (orientation: landscape) and (max-height: 22rem) and (min-width: 35rem) {
-  .session-screen:has(.more-panel[data-open="true"]) canvas {
-    object-fit: cover;
-    object-position: 0 -12dvh;
   }
 }
