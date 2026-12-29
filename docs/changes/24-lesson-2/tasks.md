@@ -21,7 +21,7 @@ it. The format is in
 - **Complexity:** medium
 - **Owns:** `docs/changes/24-lesson-2/test-design.md`
 - **Covers:** FIGURE-21.1, FIGURE-21.2, FIGURE-21.3, FIGURE-21.4, LESSON-13.1, LESSON-13.2, LESSON-13.3, LESSON-13.4
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values, the names the code exports, the length of the
 session, and which present cases change.
