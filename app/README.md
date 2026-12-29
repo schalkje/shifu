@@ -243,9 +243,9 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   `src/animation/unchanged.test.ts` compares with and which are never written
   again.
 - Unit tests sit next to their sources (`*.test.ts`). `src/layers.test.ts`
-  checks the dependency rule between the layers, and
-  `src/test-commands.test.ts` that every test command in `CLAUDE.md` is a step
-  of `app-ci.yml`.
+  checks the dependency rule between the layers and that no shipped file imports
+  a test movement (`src/movements/test-*.ts`), and `src/test-commands.test.ts`
+  that every test command in `CLAUDE.md` is a step of `app-ci.yml`.
 - `e2e/`: the Playwright tests: `home.spec.ts`, `shell.spec.ts`, `theme.spec.ts`,
   `bar.spec.ts`, `lesson.spec.ts`, `lesson-1.spec.ts`, `lesson-screen.spec.ts`,
   `voice.spec.ts`, `stickplus.spec.ts`, `playback.spec.ts`, `camera.spec.ts`,
