@@ -20,7 +20,7 @@ it. The format is in
 - **Complexity:** medium
 - **Owns:** `docs/changes/53-follow-camera/test-design.md`
 - **Covers:** FIGURE-20.1, FIGURE-20.2, FIGURE-20.3, FIGURE-20.4, FIGURE-20.5
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values for the unit tests with the view's stubs, and
 name which present cases change.
