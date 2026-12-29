@@ -120,7 +120,7 @@ Implement the cases of the test design, after `main` has the camera of #53.
 - **Complexity:** high
 - **Owns:** none
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Reads the whole change against the specs, the design and the references.
 
