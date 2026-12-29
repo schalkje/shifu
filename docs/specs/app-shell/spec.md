@@ -102,6 +102,7 @@ The screens SHALL work equally on a phone, upright or sideways, and a laptop.
 - **AND** the progress bar, the caption and the buttons stand beside the canvas and overlap neither it nor each other, with every caption of every lesson in the path that has content
 - **AND** the page does not scroll, and every control can be reached and is at least 44 × 44 CSS px, also with the panel behind "More" open
 - **AND** that panel covers neither the canvas nor the buttons, and the caption stays in view meanwhile, at the lower edge of the canvas
+- **AND** the standing figure is then drawn smaller, between the title and the caption
 - **AND** the canvas keeps its size while the cues change
 
 **Verified by:** [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
