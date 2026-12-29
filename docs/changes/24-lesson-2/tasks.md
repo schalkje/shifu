@@ -47,7 +47,7 @@ it lands" names.
 - **Complexity:** high
 - **Owns:** `app/src/movements/part-mane.ts`
 - **Covers:** FIGURE-21.1, FIGURE-21.2, FIGURE-21.3, FIGURE-21.4
-- **Status:** todo
+- **Status:** done
 
 Decisions 1 to 3. Look at pictures from the front, the side and the rear.
 
