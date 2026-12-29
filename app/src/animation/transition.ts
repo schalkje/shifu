@@ -7,8 +7,9 @@
  * `planTransition` works in four parts, in the order of this file. It reads the
  * feet from the two poses, chooses the steps, and sets them out in time as
  * phases: before each step the pelvis shifts over the standing foot, then the
- * other foot swings, and a last shift takes the pelvis to its end place. All of
- * that happens once. `poseAt` only looks up the phase and solves the legs.
+ * other foot swings, and a last shift takes the pelvis to its end place. From a
+ * long stance the pelvis leans towards the stepping foot, so it does not squat.
+ * All of that happens once. `poseAt` only looks up the phase and solves the legs.
  *
  * Units follow `skeleton/types.ts`: metres and degrees, y up, the ground at
  * y = 0; time in seconds. Like `steps.ts`, it works for any skeleton with two
@@ -45,6 +46,17 @@ const LIFT_M = 0.05;
 
 /** The pelvis lowers until no ankle is further than this from its hip, in metres. */
 const REACH_M = 0.82;
+
+/**
+ * Where that would take the pelvis lower than this below its rest height, in
+ * metres, it leans towards the foot that steps instead of squatting, at most this
+ * far from its place above the standing ankle (FIGURE-19.4).
+ */
+const DEEPEST_M = 0.15;
+const MAX_LEAN_M = 0.2;
+
+/** How finely the lean is chosen, in metres. */
+const LEAN_STEP_M = 0.01;
 
 /** For a step longer than this, in metres, the heel lifts to this pitch first, in degrees. */
 const LONG_STEP_M = 0.3;
@@ -453,22 +465,23 @@ function standStill<J extends string>(
   return [{ start: 0, end: BLEND_S, fromRoot, toRoot, feet }];
 }
 
+/** An ankle, and the hip that has to reach it. */
+interface Leg<J extends string> {
+  readonly hip: J;
+  readonly ankle: Vec3;
+}
+
 /**
- * The root for a step: the pelvis straight above the ankle that stands, and as
- * high as the legs allow, with every ankle in `legs` within reach of its hip.
- * `bodies` are the turns of the pelvis to count with, the root at rest. Without a
- * standing ankle the root keeps its place `root`.
+ * The root at `x` and `z`, as high as the legs allow: with every ankle in `legs`
+ * within reach of its hip. `bodies` are the turns of the pelvis to count with, the
+ * root at rest.
  */
-function rootOver<J extends string>(
-  skeleton: Skeleton<J>,
-  root: Vec3,
-  standing: Vec3 | undefined,
-  legs: readonly { readonly hip: J; readonly ankle: Vec3 }[],
+function highestRoot<J extends string>(
+  x: number,
+  z: number,
+  legs: readonly Leg<J>[],
   bodies: readonly WorldTransforms<J>[],
 ): Vec3 {
-  const rest = skeleton.joints[0].offset;
-  const x = standing === undefined ? root.x : standing.x - rest.x;
-  const z = standing === undefined ? root.z : standing.z - rest.z;
   const heights = bodies.flatMap((body) =>
     legs.map(({ hip, ankle }) => {
       const { position } = body[hip];
@@ -477,6 +490,29 @@ function rootOver<J extends string>(
     }),
   );
   return { x, y: Math.min(...heights), z };
+}
+
+/**
+ * The root with the pelvis leaning from `over`, its place above the ankle of
+ * `standing`, towards the ankle of `stepping`: no further than it takes to stay
+ * above `DEEPEST_M`.
+ */
+function leanTo<J extends string>(
+  over: Vec3,
+  standing: Leg<J>,
+  stepping: Leg<J>,
+  body: WorldTransforms<J>,
+): Vec3 {
+  const apart = groundDistance(standing.ankle, stepping.ankle);
+  const furthest = Math.min(MAX_LEAN_M, apart);
+  let root = highestRoot(over.x, over.z, [standing, stepping], [body]);
+  for (let lean = LEAN_STEP_M; lean <= furthest && root.y < -DEEPEST_M; lean += LEAN_STEP_M) {
+    const w = lean / apart;
+    const x = over.x + (stepping.ankle.x - standing.ankle.x) * w;
+    const z = over.z + (stepping.ankle.z - standing.ankle.z) * w;
+    root = highestRoot(x, z, [standing, stepping], [body]);
+  }
+  return root;
 }
 
 /**
@@ -493,6 +529,7 @@ function takeSteps<J extends string>(
   bodyAt: (t: number) => WorldTransforms<J>,
 ): readonly Phase[] {
   const phases: Phase[] = [];
+  const rest = skeleton.joints[0].offset;
   // From step to step: the flat feet where they stand, their pitch, and the root.
   const flat = ways.map((way) => flatFoot(way.from.place, way.sole));
   let pitches = ways.map((way) => way.from.foot.pitch);
@@ -512,19 +549,33 @@ function takeSteps<J extends string>(
     const landing = i === strides.length - 1 && to.inAir ? to.foot : landed;
 
     const other = 1 - foot;
-    const standing = other < ways.length ? flat[other].ankle : undefined;
-    const legs = [before.ankle, landing.ankle].map((ankle) => ({ hip: chain.start, ankle }));
-    if (standing !== undefined) {
-      legs.push({ hip: ways[other].chain.start, ankle: standing });
+    const bodies = [bodyAt(leaves), bodyAt(lands)];
+    const [leaving, arriving] = [before, landing].map(({ ankle }) => ({ hip: chain.start, ankle }));
+    // The root as the foot leaves and as it lands. Without a foot that stands it
+    // keeps its place; otherwise the pelvis is straight above that ankle, at one
+    // height, unless it would squat.
+    let up: Vec3;
+    let down: Vec3;
+    if (other >= ways.length) {
+      up = down = highestRoot(root.x, root.z, [leaving, arriving], bodies);
+    } else {
+      const standing = { hip: ways[other].chain.start, ankle: flat[other].ankle };
+      const x = standing.ankle.x - rest.x;
+      const z = standing.ankle.z - rest.z;
+      up = down = highestRoot(x, z, [leaving, arriving, standing], bodies);
+      if (up.y < -DEEPEST_M) {
+        const over = up;
+        up = leanTo(over, standing, leaving, bodies[0]);
+        down = leanTo(over, standing, arriving, bodies[1]);
+      }
     }
-    const over = rootOver(skeleton, root, standing, legs, [bodyAt(leaves), bodyAt(lands)]);
 
     const ready = inAir ? hanging(from.foot) : onGround(flat[foot], pitches[foot], pitch);
     phases.push({
       start,
       end: leaves,
       fromRoot: root,
-      toRoot: over,
+      toRoot: up,
       // The standing foot is flat, or before the first step rolls flat.
       feet: ways.map((_, j) => (j === foot ? ready : onGround(flat[j], pitches[j], 0))),
     });
@@ -532,14 +583,14 @@ function takeSteps<J extends string>(
     phases.push({
       start: leaves,
       end: lands,
-      fromRoot: over,
-      toRoot: over,
+      fromRoot: up,
+      toRoot: down,
       feet: ways.map((_, j) => (j === foot ? swing : onGround(flat[j], 0, 0))),
     });
 
     flat[foot] = landed;
     pitches = ways.map(() => 0);
-    root = over;
+    root = down;
   }
 
   const start = strides.length * STEP_S;

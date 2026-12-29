@@ -530,6 +530,14 @@ middle of a step or a turned stance an ankle can pass its limit on the way.
 
 **Verified by:** [`transition.test.ts`](../../../app/src/animation/transition.test.ts)
 
+#### Scenario FIGURE-19.4: No squat from a long stance
+
+- **WHEN** the figure goes from a bow stance, its feet 0.6 m apart, to a parallel stance or another bow stance behind it
+- **THEN** the pelvis is never more than 0.16 m below its rest height
+- **AND** while a foot is in the air, the pelvis is within 0.2 m, over the ground, of its place above the standing ankle
+
+**Verified by:** [`transition.test.ts`](../../../app/src/animation/transition.test.ts)
+
 ## Retired scenario IDs
 
 None.
