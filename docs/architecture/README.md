@@ -212,6 +212,15 @@ Changes are reviewed against these. Each links to where it is defined.
   [`workflow-dependencies.md`](../workflow-dependencies.md); the other
   workflows are Gimli's
   ([ADR 0010](../adr/0010-run-the-lifecycle-from-the-gimli-plugin.md)).
+- **Try media in both test browsers before deciding a design.** A design that
+  depends on how a browser plays sound or other media is first tried in
+  Playwright's Chromium and WebKit, and records the result: in the change's
+  `design.md`, or in the `## Plan` comment of a change without a folder. In #58
+  two decisions had to change during Build, because Playwright's WebKit on
+  Windows refuses to play an object URL and never finishes a sound of 100 ms or
+  less ([the findings](https://github.com/schalkje/shifu/issues/58#issuecomment-8154140852)).
+  Playwright's WebKit is not Safari on an iPhone, so this does not replace a
+  check on a real phone.
 
 ## Where the documents in docs/ fit
 
