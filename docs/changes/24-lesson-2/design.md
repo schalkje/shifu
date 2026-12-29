@@ -48,7 +48,8 @@ follows G and E.
 
 1. **The walk.** The figure starts in the last pose of Wuji to Qi Shi, feet at
    x = 0.2 and -0.2, and walks towards +z. The left foot lands at x = 0.05 and the
-   right one stays at x = -0.2, so the feet are 0.25 m apart sideways (E). Each
+   right one at x = -0.2, so the heels are 0.25 m apart sideways (E); a foot that
+   turns out does so on its heel. Each
    foot lands 0.6 to 0.7 m in front of the other, the same length each time, as
    long as the legs and the depth of the stance allow. The back foot is turned
    out 45 degrees; the front foot points to +z.
@@ -135,7 +136,7 @@ No ADR: content on present formats.
 
 - The figure is simple: the palms and the turn of the waist read less clearly than
   on a person. Pictures from three sides go to the owner with the references.
-- Lesson 2 steps back three times, up to about 2 m. T1 gives the session's length
+- Lesson 2 steps back four times, up to about 2 m. T1 gives the session's length
   as the engine reports it; if stepping back takes more than a quarter of the
   lesson, round 6 goes.
 - The camera must follow the walk: the end-to-end test of the figure in view needs

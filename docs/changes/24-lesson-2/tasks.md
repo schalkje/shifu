@@ -94,7 +94,7 @@ lesson, the page and the script.
 - **Depends on:** T6
 - **Kind:** test-unit
 - **Complexity:** medium
-- **Owns:** `app/src/lessons/lesson-2.test.ts`, `app/src/lessons/path.test.ts`
+- **Owns:** `app/src/lessons/lesson-2.test.ts`, `app/src/lessons/path.test.ts`, `app/src/voice/recordings.test.ts`
 - **Covers:** LESSON-13.1, LESSON-13.2
 - **Status:** todo
 
@@ -106,7 +106,7 @@ Implement the cases of the test design.
 - **Depends on:** T7
 - **Kind:** test-e2e
 - **Complexity:** medium
-- **Owns:** `app/e2e/`
+- **Owns:** `app/e2e/`, `app/playwright.config.ts`
 - **Covers:** LESSON-13.3, LESSON-13.4
 - **Status:** todo
 
