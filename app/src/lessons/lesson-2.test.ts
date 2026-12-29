@@ -104,8 +104,6 @@ const SCRIPT: readonly LessonSegment[] = [
   ),
 ];
 
-const TEXTS = SCRIPT.flatMap((segment) => segment.cues.map((c) => c.text));
-
 /** "The session's length": kind, segment, repetition, start, duration. */
 const SPANS: readonly (readonly [PlannedSpan['kind'], number, number, number, number])[] = [
   ['demonstrate', 0, 0, 0, 16],
