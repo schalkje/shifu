@@ -307,6 +307,24 @@ describe('FIGURE-14.1: the pure layers', () => {
   });
 });
 
+/** A test movement is a fixture, named `movements/test-*`. Takes a path relative to `src`. */
+const isTestMovement = (relative: string) => relative.startsWith('movements/test-');
+
+/** The test movements a file imports, as paths relative to `src`. */
+function testMovementsImported(relative: string, source: string): string[] {
+  return scanSource(source)
+    .specifiers.filter((s) => s.startsWith('.'))
+    .map((s) => path.posix.join(path.posix.dirname(relative), s))
+    .filter(isTestMovement);
+}
+
+/*
+ * The one import allowed: the sample lesson is itself a fixture, which only the
+ * tests and the development server play.
+ */
+const SAMPLE_LESSON_FILE = 'lessons/sample-lesson.ts';
+const SAMPLE_LESSON_MOVEMENTS: readonly string[] = ['movements/test-planted'];
+
 describe('FIGURE-13.1: the engine does not know the movements', () => {
   const NON_TEST = LAYER_FILES.filter((f) => !f.isTest);
   const ENGINE = ['skeleton/skeleton.ts', 'skeleton/limits.ts', 'skeleton/ik.ts'];
@@ -324,16 +342,30 @@ describe('FIGURE-13.1: the engine does not know the movements', () => {
     }
   });
 
-  it('FIGURE-13.1: no shipped file imports the test wave', () => {
+  it('FIGURE-13.1: no shipped file imports a test movement', () => {
     const shipped = listFiles(SRC)
       .map(toSourceFile)
-      .filter((f) => !f.isTest && f.folder !== 'movements' && f.folder !== 'testing');
+      .filter((f) => !f.isTest && f.folder !== 'testing' && !isTestMovement(f.relative));
     expect(shipped.length).toBeGreaterThanOrEqual(10);
+    expect(shipped.map((f) => f.relative)).toContain('movements/wuji-qishi.ts');
     for (const file of shipped) {
+      const allowed = file.relative === SAMPLE_LESSON_FILE ? SAMPLE_LESSON_MOVEMENTS : [];
       expect(
-        scanSource(file.source).specifiers.filter((s) => s.includes('test-wave')),
-        `${file.relative} imports the test wave`,
+        testMovementsImported(file.relative, file.source).filter((m) => !allowed.includes(m)),
+        `${file.relative} imports a test movement`,
       ).toEqual([]);
     }
+  });
+
+  it('FIGURE-13.1: the check finds any test movement by its name, and nothing else', () => {
+    const found = (relative: string, specifier: string) =>
+      testMovementsImported(relative, `import { X } from '${specifier}'`);
+    expect(found('ui/App.tsx', '../movements/test-wave')).toEqual(['movements/test-wave']);
+    expect(found('ui/App.tsx', '../movements/test-steps.ts')).toEqual(['movements/test-steps.ts']);
+    expect(found('main.tsx', './movements/test-later')).toEqual(['movements/test-later']);
+    expect(found('movements/wuji-qishi.ts', './test-later')).toEqual(['movements/test-later']);
+    expect(found('ui/App.tsx', '../movements/wuji-qishi')).toEqual([]);
+    expect(found('ui/App.tsx', './test-wave')).toEqual([]);
+    expect(found('ui/App.tsx', 'test-wave')).toEqual([]);
   });
 });
