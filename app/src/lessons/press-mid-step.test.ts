@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * Next and Back pressed in the middle of a round (FIGURE-19.5): from there the figure
  * walks to where the next round starts. The movements of the lessons that ship are the
