@@ -301,6 +301,15 @@ figure's pose or orientation.
 
 **Verified by:** [`camera.spec.ts`](../../../app/e2e/camera.spec.ts), [`view.test.ts`](../../../app/src/render/view.test.ts)
 
+#### Scenario FIGURE-10.4: Something covers the lower edge
+
+- **GIVEN** a part of the canvas at its lower edge is covered, such as by the caption
+- **WHEN** the view is told which share of the height that is
+- **THEN** the figure stands as it would on a canvas without that part
+- **AND** the ground is still drawn down to the lower edge of the canvas
+
+**Verified by:** [`view.test.ts`](../../../app/src/render/view.test.ts)
+
 ### Requirement FIGURE-11: Frame-rate independence
 
 The pose at playback time t SHALL depend only on t, not on the frame steps
