@@ -132,7 +132,7 @@ Reads the whole change against the specs, the design and the references.
 - **Complexity:** low
 - **Owns:** `docs/changes/24-lesson-2/evidence/`
 - **Covers:** FIGURE-21.2, FIGURE-21.3
-- **Status:** todo
+- **Status:** done
 
 Save pictures of holding the ball and of the bow stance, both sides, from the
 front and the side, on the code with the review's fixes.
