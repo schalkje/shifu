@@ -59,7 +59,7 @@ Decisions 1 to 6, with the distances of the fade chosen by looking at the page a
 - **Complexity:** medium
 - **Owns:** `app/src/render/view.test.ts`
 - **Covers:** FIGURE-20.1, FIGURE-20.2, FIGURE-20.3, FIGURE-20.4, FIGURE-20.5
-- **Status:** todo
+- **Status:** done
 
 Implement the cases of the test design, and the trial break.
 
