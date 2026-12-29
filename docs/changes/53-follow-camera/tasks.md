@@ -46,7 +46,7 @@ update the documents "Where it lands" names.
 - **Complexity:** high
 - **Owns:** `app/src/render/view.ts`, `app/src/render/types.ts`
 - **Covers:** FIGURE-20.1, FIGURE-20.2, FIGURE-20.3, FIGURE-20.4, FIGURE-20.5
-- **Status:** todo
+- **Status:** done
 
 Decisions 1 to 6, with the distances of the fade chosen by looking at the page at
 390 × 844 and 1440 × 900, light and dark.
