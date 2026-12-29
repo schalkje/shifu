@@ -110,7 +110,11 @@ describe('every spoken cue is recorded', () => {
   });
 
   // Cases a to d hold for any list, so also for one that misses a lesson.
-  it('VOICE-5.2 e: the lessons recorded are lesson 1 and the sample lesson', () => {
-    expect(SHIPPED_LESSONS.map(({ id }) => id).sort()).toEqual(['lesson-1', 'sample-wuji-qishi']);
+  it('VOICE-5.2 e: the lessons recorded are lesson 1, lesson 2 and the sample lesson', () => {
+    expect(SHIPPED_LESSONS.map(({ id }) => id).sort()).toEqual([
+      'lesson-1',
+      'lesson-2',
+      'sample-wuji-qishi',
+    ]);
   });
 });

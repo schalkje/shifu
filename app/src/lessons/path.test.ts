@@ -31,7 +31,7 @@ const NAMES = [
 ];
 
 describe('the lesson path', () => {
-  it('SHELL-9.1 a: has the 24 movements of Yang 24 in order, only the first with an address', () => {
+  it('SHELL-9.1 a: has the 24 movements of Yang 24 in order, the first two with an address', () => {
     expect(LESSON_PATH).toHaveLength(24);
     expect(LESSON_PATH.map((lesson) => lesson.number)).toEqual(
       Array.from({ length: 24 }, (_, index) => index + 1),
@@ -39,15 +39,18 @@ describe('the lesson path', () => {
     expect(LESSON_PATH.map((lesson) => lesson.name)).toEqual(NAMES);
     expect(LESSON_PATH.map((lesson) => lesson.address)).toEqual([
       '/lesson/1',
-      ...Array<null>(23).fill(null),
+      '/lesson/2',
+      ...Array<null>(22).fill(null),
     ]);
   });
 
-  it('SHELL-9.4 a: only lesson 1 has a movement player, and its lesson address stays', () => {
+  it('SHELL-9.4 a: only lessons 1 and 2 have a movement player, and their lesson addresses stay', () => {
     expect(LESSON_PATH.map((lesson) => lesson.movement)).toEqual([
       '/movement/1',
-      ...Array<null>(23).fill(null),
+      '/movement/2',
+      ...Array<null>(22).fill(null),
     ]);
     expect(LESSON_PATH[0].address).toBe('/lesson/1');
+    expect(LESSON_PATH[1].address).toBe('/lesson/2');
   });
 });

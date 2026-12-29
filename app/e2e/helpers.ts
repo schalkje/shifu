@@ -29,8 +29,12 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export const CANVAS_LABEL = 'Stick+ figure performing Wuji to Qi Shi';
 export const VIEWPORT = { width: 1280, height: 720 } as const;
 
+/**
+ * The figure's canvas on any screen: its label ends in the name of the movement
+ * shown. `CANVAS_LABEL` is the whole label of movement 1.
+ */
 export const canvasOf = (page: Page): Locator =>
-  page.getByRole('img', { name: CANVAS_LABEL, exact: true });
+  page.getByRole('img', { name: /^Stick\+ figure performing / });
 export const timelineOf = (page: Page): Locator =>
   page.getByRole('slider', { name: 'Timeline', exact: true });
 export const rotationOf = (page: Page): Locator =>
@@ -210,6 +214,35 @@ export async function installClock(page: Page): Promise<void> {
 export async function advance(page: Page, ms: number): Promise<void> {
   await page.clock.fastForward(ms);
   await page.waitForTimeout(50);
+}
+
+// ---------------------------------------------------------------------------
+// The lesson page on the controlled clock
+// ---------------------------------------------------------------------------
+
+/** One step of the controlled clock: the most time one frame of the view takes. */
+export const STEP_MS = 250;
+
+export const lessonOf = (page: Page): Locator => page.locator('.lesson');
+
+/** One frame of `STEP_MS` per step. */
+export async function stepFrames(page: Page, count = 1): Promise<void> {
+  for (let i = 0; i < count; i++) await page.clock.fastForward(STEP_MS);
+}
+
+/** Waits for a lesson, which plays at once, and draws its first frame, of 0 ms. */
+export async function drawFirstFrame(page: Page): Promise<void> {
+  await expect(lessonOf(page)).toHaveAttribute('data-state', 'playing');
+  await expect(canvasOf(page)).toBeVisible();
+  await stepFrames(page);
+  await expect(lessonOf(page)).toHaveAttribute('data-time', '0.00');
+}
+
+/** Lesson `number` on the controlled clock, paused before the page loads, at 0 s. */
+export async function openLessonOnClock(page: Page, number: number): Promise<void> {
+  await installClock(page);
+  await page.goto(`/#/lesson/${number}`);
+  await drawFirstFrame(page);
 }
 
 // ---------------------------------------------------------------------------

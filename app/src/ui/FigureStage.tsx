@@ -18,6 +18,8 @@ import { onThemeChange, readTheme } from './theme';
 
 /** What a screen plays on the figure. Pass the same object for as long as the screen is open. */
 export interface FigureSource {
+  /** The name of the movement it plays, which the canvas's label ends with. */
+  readonly movementName: string;
   /**
    * Advances the screen's clock by a frame's step and returns the pose to draw.
    * A camera moved here is drawn in the same frame.
@@ -57,7 +59,7 @@ export function useFigure(source: FigureSource): Figure {
     // A new canvas for each view: one whose context was released cannot be used again.
     const canvas = document.createElement('canvas');
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Stick+ figure performing Wuji to Qi Shi');
+    canvas.setAttribute('aria-label', `Stick+ figure performing ${source.movementName}`);
     // Explicit, since a touch that becomes a drag moves no focus by itself.
     canvas.addEventListener('pointerdown', () => stage.focus());
     stage.prepend(canvas);

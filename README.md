@@ -71,6 +71,7 @@ These are Gimli's documents, at the pinned release `v0.4.1`.
 |---|---|
 | [`app/README.md`](app/README.md) | The Shifu web app: prerequisites, commands to run it and its unit and e2e tests, and its layout. |
 | [`app/src/lessons/lesson-1.md`](app/src/lessons/lesson-1.md) | Lesson 1: the published references its movement and cues follow, and how to check them. |
+| [`app/src/lessons/lesson-2.md`](app/src/lessons/lesson-2.md) | Lesson 2: the published references its movement and cues follow. |
 | [`docs/workflow-dependencies.md`](docs/workflow-dependencies.md) | The pinned actions of Shifu's `app-ci.yml`, and how to update them. |
 | [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md) | The pull request body that carries the evidence and the final risk assessment. |
 

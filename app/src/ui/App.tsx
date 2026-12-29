@@ -11,7 +11,10 @@
 import { useLayoutEffect, useRef } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router';
 import { LESSON_1 } from '../lessons/lesson-1';
+import { LESSON_2 } from '../lessons/lesson-2';
 import { SAMPLE_LESSON } from '../lessons/sample-lesson';
+import { PART_MANE } from '../movements/part-mane';
+import { WUJI_QISHI } from '../movements/wuji-qishi';
 import { HomeScreen } from './HomeScreen';
 import { MovementScreen } from './MovementScreen';
 import { SessionScreen } from './SessionScreen';
@@ -31,12 +34,23 @@ function Screens() {
   return (
     <Routes>
       <Route path="/" element={<HomeScreen />} />
-      {/* A key each, so that a move between the two starts the other lesson. */}
+      {/* A key each, so that a move between two starts the other one afresh. */}
       <Route
         path="/lesson/1"
         element={<SessionScreen key="lesson-1" lesson={LESSON_1} number={1} />}
       />
-      <Route path="/movement/1" element={<MovementScreen />} />
+      <Route
+        path="/lesson/2"
+        element={<SessionScreen key="lesson-2" lesson={LESSON_2} number={2} />}
+      />
+      <Route
+        path="/movement/1"
+        element={<MovementScreen key="movement-1" movement={WUJI_QISHI} />}
+      />
+      <Route
+        path="/movement/2"
+        element={<MovementScreen key="movement-2" movement={PART_MANE} />}
+      />
       {import.meta.env.DEV && (
         <Route
           path="/session"

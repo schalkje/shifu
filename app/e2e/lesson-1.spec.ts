@@ -18,45 +18,31 @@ import {
   buttonOf,
   canvasOf,
   circularDistance,
+  drawFirstFrame,
   imageDiffOf,
   installClock,
+  lessonOf,
   linkOf,
   openApp,
   openDrawer,
+  openLessonOnClock,
   pauseAt,
   rotationOf,
+  STEP_MS,
   shot,
   shotAsIs,
   speedOf,
+  stepFrames,
   timelineOf,
 } from './helpers';
 
-const STEP_MS = 250;
 const KEY = 'shifu.progress';
 
-const lessonOf = (page: Page): Locator => page.locator('.lesson');
 /** The caption line: the page's only status region. */
 const captionOf = (page: Page): Locator => page.getByRole('status');
 
-/** One frame of 250 ms per step. */
-async function step(page: Page, count = 1): Promise<void> {
-  for (let i = 0; i < count; i++) await page.clock.fastForward(STEP_MS);
-}
-
-/** Waits for the lesson, which plays at once, and draws its first frame, of 0 ms. */
-async function drawFirstFrame(page: Page): Promise<void> {
-  await expect(lessonOf(page)).toHaveAttribute('data-state', 'playing');
-  await expect(canvasOf(page)).toBeVisible();
-  await step(page);
-  await expect(lessonOf(page)).toHaveAttribute('data-time', '0.00');
-}
-
-/** Lesson 1 on the controlled clock, paused before the page loads, at 0 s. */
-async function openLesson(page: Page): Promise<void> {
-  await installClock(page);
-  await page.goto('/#/lesson/1');
-  await drawFirstFrame(page);
-}
+/** Lesson 1 on the controlled clock, at 0 s. */
+const openLesson = (page: Page): Promise<void> => openLessonOnClock(page, 1);
 
 /** A time in the lesson and what the page shows then; `rotation` where it is read. */
 type Check = readonly [
@@ -147,7 +133,7 @@ test.describe('lesson 1', () => {
 
     let now = 0;
     const playTo = async (t: number) => {
-      await step(page, (t - now) * (1000 / STEP_MS));
+      await stepFrames(page, (t - now) * (1000 / STEP_MS));
       now = t;
       await expect(lessonOf(page)).toHaveAttribute('data-time', t.toFixed(2));
     };
@@ -179,7 +165,7 @@ test.describe('lesson 1', () => {
 
     await playTo(104.75);
     await expect(lessonOf(page)).toHaveAttribute('data-state', 'playing');
-    await step(page);
+    await stepFrames(page);
     await expect(lessonOf(page)).toHaveAttribute('data-state', 'completed');
     await expect(lessonOf(page)).toHaveAttribute('data-time', '104.80');
     await expect(captionOf(page)).toHaveText('');
@@ -272,7 +258,7 @@ test.describe('lesson 1', () => {
 
   test('LESSON-9.1: a reload starts lesson 1 again from the beginning', async ({ page }) => {
     await openLesson(page);
-    await step(page, 20);
+    await stepFrames(page, 20);
     await expect(lessonOf(page)).toHaveAttribute('data-time', '5.00');
     await page.reload();
     await drawFirstFrame(page);
@@ -346,7 +332,7 @@ test.describe('evidence', () => {
       await page.setViewportSize(viewport);
       await openLesson(page);
       // 14 s: in round 1, after its second cue.
-      await step(page, 56);
+      await stepFrames(page, 56);
       await expect(lessonOf(page)).toHaveAttribute('data-time', '14.00');
       await expect(captionOf(page)).toHaveText(KNEES);
       await savePage(page, testInfo, `lesson-${size}.png`);

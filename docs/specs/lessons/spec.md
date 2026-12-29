@@ -355,6 +355,42 @@ published references listed in
 
 **Verified by:** [`lesson-1.test.ts`](../../../app/src/lessons/lesson-1.test.ts)
 
+### Requirement LESSON-13: Lesson 2
+
+The app SHALL include lesson 2, Part the wild horse's mane, which builds the
+movement up from one side to the whole. Every phase of the movement and every cue
+SHALL name the published reference it follows, or say that it has none and why.
+
+#### Scenario LESSON-13.1: The course of the lesson
+
+- **WHEN** lesson 2 plays
+- **THEN** it shows the left side at half speed, then the right side at half speed, then left, right, left at full speed
+- **AND** it says once to stop if anything hurts
+
+**Verified by:** [`lesson-2.test.ts`](../../../app/src/lessons/lesson-2.test.ts)
+
+#### Scenario LESSON-13.2: Breathing
+
+- **WHEN** a cue of lesson 2 names the breath
+- **THEN** the in-breath starts as the hands come to the ball, and the out-breath as they part
+
+**Verified by:** [`lesson-2.test.ts`](../../../app/src/lessons/lesson-2.test.ts)
+
+#### Scenario LESSON-13.3: In view
+
+- **WHEN** lesson 2 plays at 390 × 844 and 1440 × 900 CSS px
+- **THEN** the whole figure is in view all the time, also while it steps back
+
+**Verified by:** [`lesson-2.spec.ts`](../../../app/e2e/lesson-2.spec.ts)
+
+#### Scenario LESSON-13.4: From Home
+
+- **WHEN** the user opens Home
+- **THEN** lesson 2 opens at `#/lesson/2` and its movement at `#/movement/2`
+- **AND** finishing lesson 2 marks it as done
+
+**Verified by:** [`lesson-2.spec.ts`](../../../app/e2e/lesson-2.spec.ts)
+
 ## Retired scenario IDs
 
 None.

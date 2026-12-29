@@ -26,6 +26,7 @@ parts are in the designs of
 [change 21](../changes/21-voice-cues/design.md),
 [change 22](../changes/22-lesson-1/design.md),
 [change 23](../changes/23-home-progress/design.md),
+[change 24](../changes/24-lesson-2/design.md),
 [change 58](../changes/58-recorded-voice/design.md) and
 [change 59](../changes/59-lesson-screen/design.md). The code in
 [`app/src/`](../../app/src/) has eight layers, lowest first:
@@ -39,11 +40,13 @@ parts are in the designs of
   ([ADR 0013](../adr/0013-steps-as-foot-keys.md)), and the playback state
   machine;
 - [`movements/`](../../app/src/movements/): the movement data, Wuji to Qi Shi
-  (`test-planted.ts`, `test-wave.ts` and `test-steps.ts` are test fixtures);
+  and Part the Wild Horse's Mane (`test-planted.ts`, `test-wave.ts` and
+  `test-steps.ts` are test fixtures);
 - [`lessons/`](../../app/src/lessons/): the lesson format
   ([ADR 0011](../adr/0011-lessons-as-data.md)), its validator, the session that
-  plays a lesson, lesson 1 (`lesson-1.ts`, with its references in
-  [`lesson-1.md`](../../app/src/lessons/lesson-1.md)), the sample lesson on
+  plays a lesson, lessons 1 and 2 (`lesson-1.ts` and `lesson-2.ts`, with their
+  references in [`lesson-1.md`](../../app/src/lessons/lesson-1.md) and
+  [`lesson-2.md`](../../app/src/lessons/lesson-2.md)), the sample lesson on
   `test-planted.ts`, which only tests and the development server use, the list of
   the lessons whose cues are recorded (`shipped.ts`) and the lesson path of Yang
   24 as data (`path.ts`). A segment's turns are data, and the session gives the
@@ -87,8 +90,8 @@ app's install and CI never run it, and nothing of it is in the build
 | Address | Screen | Shows |
 |---|---|---|
 | `#/` | [`HomeScreen`](../../app/src/ui/HomeScreen.tsx) | The next step, the user's progress and the lesson path ([SHELL-9](../specs/app-shell/spec.md#requirement-shell-9-home)). |
-| `#/lesson/1` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | Lesson 1, guided ([LESSON-9](../specs/lessons/spec.md#requirement-lesson-9-lesson-page)). |
-| `#/movement/1` | [`MovementScreen`](../../app/src/ui/MovementScreen.tsx) | The Movement screen, the movement player of lesson 1. |
+| `#/lesson/1`, `#/lesson/2` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | Lesson 1 or 2, guided ([LESSON-9](../specs/lessons/spec.md#requirement-lesson-9-lesson-page)). |
+| `#/movement/1`, `#/movement/2` | [`MovementScreen`](../../app/src/ui/MovementScreen.tsx) | The Movement screen, the movement player, given the movement of lesson 1 or 2. |
 | `#/session` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The sample lesson, on the development server only. The route is behind `import.meta.env.DEV`, so the build leaves it, the sample lesson and `test-planted.ts` out, and the address leads to Home there ([change 22](../changes/22-lesson-1/design.md)). |
 
 - **React owns the screens** ([ADR 0008](../adr/0008-ui-framework-react.md));
