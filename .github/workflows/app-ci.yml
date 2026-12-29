@@ -1,17 +1,26 @@
 # CI for the Shifu web app in app/ (issue #4, ADR 0007).
 # Runs on every pull request to main, drafts included, and on every push to
-# main. It installs the dependencies and runs, in order, lint, the formatting
-# check, the type check and build, the unit tests and the end-to-end tests.
+# main. The job app installs the dependencies and runs, in order, lint, the
+# formatting check, the type check and build, and the unit tests. The
+# end-to-end tests run in four jobs, each on a machine of its own, at the same
+# time as app (issue #85): Chromium in two halves, WebKit, and Chromium's tests
+# tagged @real-time, which need a CPU to themselves. WebKit's own @real-time
+# tests run in the WebKit job, after its other tests have finished: WebKit needs
+# 140 MB of system packages, which a slow mirror can take minutes to send, so
+# only one job downloads them.
 # Each check is its own named step, so a failure shows which check failed.
-# When a run fails, the Playwright HTML report, with the trace and screenshot
-# of a failing test, is uploaded as the artifact playwright-report and kept
-# for 14 days (issue #8).
+# When end-to-end tests fail, the job's Playwright HTML report, with the trace
+# and screenshot of a failing test, is uploaded as the artifact
+# playwright-report-<part> and kept for 14 days (issue #8).
 # Every command under Testing in CLAUDE.md is a run line here, with the same
 # text and run from the repository root, so Gimli's Test stage takes this
-# run's result instead of running it again (issue #40). Change both together.
+# run's result instead of running it again (issue #40). That is why the jobs are
+# written out and not a matrix. Change both together;
+# app/src/test-commands.test.ts checks it, and app/src/e2e-parts.test.ts checks
+# that the parts together are the whole suite.
 #
 # This is not a required check: the protect-main ruleset is unchanged (see
-# Gimli's docs/repository-settings.md). The job uses no secrets, and its
+# Gimli's docs/repository-settings.md). The jobs use no secrets, and their
 # GITHUB_TOKEN is read-only. A newer run on the same ref cancels the one it
 # supersedes.
 #
@@ -35,9 +44,9 @@ concurrency:
 
 jobs:
   app:
-    name: Lint, build and test the app
+    name: Lint, build and unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -66,6 +75,112 @@ jobs:
       - name: Unit tests
         run: npm --prefix app test
 
+  e2e-chromium-1:
+    name: End-to-end tests (Chromium, 1 of 2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm --prefix app ci
+
+      # Only CI needs this step: a fresh Linux runner lacks some of the fonts and
+      # libraries Chromium needs. Its own limit stops a download that hangs.
+      - name: Install Chromium's system packages
+        timeout-minutes: 5
+        run: npm --prefix app exec -- playwright install-deps chromium
+
+      - name: Install Chromium for the e2e tests
+        run: npm --prefix app exec -- playwright install chromium
+
+      - name: End-to-end tests
+        run: npm --prefix app run test:e2e:chromium-1
+
+      # A run that failed before the e2e tests has no report, and the step then
+      # uploads nothing.
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-chromium-1
+          path: app/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
+
+  e2e-chromium-2:
+    name: End-to-end tests (Chromium, 2 of 2)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm --prefix app ci
+
+      # Only CI needs this step: a fresh Linux runner lacks some of the fonts and
+      # libraries Chromium needs. Its own limit stops a download that hangs.
+      - name: Install Chromium's system packages
+        timeout-minutes: 5
+        run: npm --prefix app exec -- playwright install-deps chromium
+
+      - name: Install Chromium for the e2e tests
+        run: npm --prefix app exec -- playwright install chromium
+
+      - name: End-to-end tests
+        run: npm --prefix app run test:e2e:chromium-2
+
+      # A run that failed before the e2e tests has no report, and the step then
+      # uploads nothing.
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-chromium-2
+          path: app/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
+
+  e2e-webkit:
+    name: End-to-end tests (WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm --prefix app ci
+
       # Only CI needs this step: a fresh Linux runner lacks the system packages.
       # It takes half a minute; its own limit stops a download that hangs (issue #76).
       - name: Install the browsers' system packages
@@ -76,7 +191,12 @@ jobs:
         run: npm --prefix app exec -- playwright install chromium webkit
 
       - name: End-to-end tests
-        run: npm --prefix app run test:e2e
+        run: npm --prefix app run test:e2e:webkit
+
+      # Only when the tests above have passed, so nothing else uses the CPU and
+      # their report is not overwritten.
+      - name: End-to-end tests that measure real time
+        run: npm --prefix app run test:e2e:webkit-real-time
 
       # A run that failed before the e2e tests has no report, and the step then
       # uploads nothing.
@@ -84,7 +204,50 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-webkit
+          path: app/playwright-report
+          if-no-files-found: ignore
+          retention-days: 14
+
+  e2e-chromium-real-time:
+    name: End-to-end tests (Chromium, real time)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 26
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        run: npm --prefix app ci
+
+      # Only CI needs this step: a fresh Linux runner lacks some of the fonts and
+      # libraries Chromium needs. Its own limit stops a download that hangs.
+      - name: Install Chromium's system packages
+        timeout-minutes: 5
+        run: npm --prefix app exec -- playwright install-deps chromium
+
+      - name: Install Chromium for the e2e tests
+        run: npm --prefix app exec -- playwright install chromium
+
+      - name: End-to-end tests
+        run: npm --prefix app run test:e2e:chromium-real-time
+
+      # A run that failed before the e2e tests has no report, and the step then
+      # uploads nothing.
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-chromium-real-time
           path: app/playwright-report
           if-no-files-found: ignore
           retention-days: 14
