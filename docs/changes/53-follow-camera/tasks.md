@@ -71,7 +71,7 @@ Implement the cases of the test design, and the trial break.
 - **Complexity:** medium
 - **Owns:** none
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Reads the whole change against the spec and the design.
 
