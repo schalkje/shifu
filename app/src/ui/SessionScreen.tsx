@@ -92,7 +92,7 @@ function createSessionPlayer({ lesson, number }: SessionScreenProps) {
 /**
  * The camera controls with the turning: a view the user chooses ends it, Follow
  * me starts it again. They say so themselves, as Front at the front moves
- * nothing. Mirror does not move the camera.
+ * nothing. Mirror does not change the camera's angle.
  */
 function withTurning(camera: CameraControlsProps, turn: CameraTurn): CameraControlsProps {
   return {
