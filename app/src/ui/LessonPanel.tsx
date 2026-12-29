@@ -1,7 +1,8 @@
 /**
  * The panel behind "More" on the lesson page (LESSON-9.3; decision 7 of
  * `docs/changes/59-lesson-screen/design.md`): the choice of voice and the camera
- * controls. It lies over the lower part of the canvas without blocking the rest.
+ * controls. It lies over the canvas, from its lower edge, or on a phone held
+ * sideways over the progress bar, while the caption moves to the canvas.
  * Closed, it stays mounted but is inert and hidden, as the Movement screen's
  * drawer (`MoreDrawer.tsx`).
  */

@@ -61,7 +61,11 @@ press something; the next cue is then heard. The captions carry every word, also
 when a recording cannot be played. In a browser that cannot play audio there are
 no voice controls. A progress bar shows how far the lesson is
 ([LESSON-10](../docs/specs/lessons/spec.md#requirement-lesson-10-progress)).
-The row of controls is below the canvas.
+The row of controls is below the canvas. On a phone held sideways, in landscape
+at most 30rem (480 px) high and at least 35rem (560 px) wide, the progress bar,
+the caption and the buttons stand in a column to the right of the figure
+instead, and the figure has the full height
+([SHELL-4.3](../docs/specs/app-shell/spec.md#scenario-shell-43-the-lesson-page-sideways)).
 
 - **Pause / Play** pauses and resumes the lesson. After the lesson ends or after
   Exit, **Play** starts it from the beginning. The lesson also pauses when you
@@ -73,10 +77,12 @@ The row of controls is below the canvas.
 - **Exit** stops the lesson and returns to its start.
 - **Mute** silences the voice until you press it again.
 - **More** opens a panel over the lower part of the canvas, right above the
-  lesson's text and buttons. It holds the choice of voice: Emma (UK), which is
-  used until you choose, Heart (US) or Michael (US), and the camera controls, as
-  below. The lesson keeps playing while the panel is open. Pressing **More**
-  again or Escape closes it.
+  lesson's text and buttons. Sideways it opens over the progress bar, and
+  the text moves to the lower edge of the canvas, so that the figure and the text
+  stay in view. It holds the choice of voice: Emma (UK), which is used until you
+  choose, Heart (US) or Michael (US), and the camera controls, as below. The
+  lesson keeps playing while the panel is open. Pressing **More** again or
+  Escape closes it.
 
 The app remembers whether the voice is muted and which voice you chose, in
 `localStorage` under the key `shifu.voice`, only in this browser.

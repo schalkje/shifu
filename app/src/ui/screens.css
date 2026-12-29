@@ -297,8 +297,9 @@ button[aria-pressed="true"] {
 
 /*
  * The lesson page: the progress bar, the caption and a wrapping row of buttons
- * below the canvas. The panel behind More lies over the canvas, so it is placed
- * from here.
+ * below the canvas, or beside it on a phone held sideways, for which the rules are
+ * at the end of this file. The panel behind More lies over the canvas, so it is
+ * placed from here.
  */
 
 .lesson {
@@ -426,5 +427,107 @@ button[aria-pressed="true"] {
       transform var(--duration-drawer),
       clip-path var(--duration-drawer),
       visibility var(--duration-drawer);
+  }
+}
+
+/*
+ * A phone held sideways is too low to stack these under the figure, so they stand
+ * in a column beside it. The height keeps laptops out, and the width a page zoomed
+ * to 400 %, which is as low but much narrower.
+ */
+@media (orientation: landscape) and (max-height: 30rem) and (min-width: 35rem) {
+  .session-screen {
+    flex-direction: row;
+  }
+
+  /* Or the canvas's own size would keep the stage wider than what is left. */
+  .session-screen .stage {
+    min-width: 0;
+  }
+
+  /* Its width never follows the caption, so that the canvas keeps its size. */
+  .lesson {
+    display: grid;
+    flex: 0 0 clamp(16rem, 34%, 20rem);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-3);
+  }
+
+  .progress {
+    grid-row: 1;
+    width: 100%;
+    margin: 0;
+  }
+
+  /*
+   * The height that is left, so that the buttons stay at the lower edge. The text is
+   * smaller where a browser's toolbars leave a low page, or the longest does not fit.
+   */
+  .lesson .caption {
+    grid-row: 2;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    font-size: clamp(1rem, 7dvh, var(--text-caption));
+  }
+
+  /* Two rows of three; without Mute the last place stays empty. */
+  .controls {
+    display: grid;
+    grid-row: 3;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+  }
+
+  /* Over `.play`, whose width is more than a third of the narrowest column. */
+  .controls button {
+    min-width: var(--target-size);
+    padding-inline: 0;
+  }
+
+  /*
+   * Open, the panel covers the progress bar alone: the figure, which its controls
+   * turn, the caption and the buttons stay in view. It takes the first two rows of
+   * the grid, out to the edges of the page, however high the buttons are. Where
+   * that is too low for its contents it scrolls.
+   */
+  .more-panel {
+    inset: calc(-1 * var(--space-3)) calc(-1 * var(--space-3)) var(--space-1);
+    display: flex;
+    flex-wrap: wrap;
+    grid-row: 1 / 3;
+    grid-column: 1 / 2;
+    align-content: safe center;
+    width: auto;
+    max-height: none;
+    padding: var(--space-3);
+    border-width: 0 0 1px 1px;
+    border-radius: 0 0 0 var(--radius);
+  }
+
+  .more-panel label {
+    flex: 1 0 100%;
+  }
+
+  .more-panel button {
+    flex: 1 0 auto;
+  }
+
+  /* So the caption moves to the lower edge of the canvas meanwhile. */
+  .lesson:has(.more-panel[data-open="true"]) .caption {
+    position: absolute;
+    right: 100%;
+    bottom: 0;
+    grid-row: auto;
+    width: calc(100vw - 100%);
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-bg);
+    font-size: min(var(--text-body), 7dvh);
+    pointer-events: none;
+  }
+
+  .lesson:has(.more-panel[data-open="true"]) .caption:empty {
+    padding: 0;
   }
 }
