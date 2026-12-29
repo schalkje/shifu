@@ -37,7 +37,7 @@ jobs:
   app:
     name: Lint, build and test the app
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -67,7 +67,9 @@ jobs:
         run: npm --prefix app test
 
       # Only CI needs this step: a fresh Linux runner lacks the system packages.
+      # It takes half a minute; its own limit stops a download that hangs (issue #76).
       - name: Install the browsers' system packages
+        timeout-minutes: 5
         run: npm --prefix app exec -- playwright install-deps chromium webkit
 
       - name: Install the browsers for the e2e tests
