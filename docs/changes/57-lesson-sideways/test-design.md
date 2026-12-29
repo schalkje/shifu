@@ -83,7 +83,7 @@ Panel closed, first frame of lesson 1.
 | Case | Kind | Given | Expected |
 |---|---|---|---|
 | k | normal | Both sizes: canvas closed, open, closed again | All three unchanged |
-| l | edge | Both sizes, open | Panel right = canvas right = column left. Panel left >= 0, width at most 320 and at most the canvas width. **(settled here)** Panel bottom = `H`. Panel top >= 0 |
+| l | edge | Both sizes, open | Panel left = canvas right = column left, panel right = `W`. Panel top >= 0 and at most that of the progress bar; its bottom below the caption's, less 8 px of gap, and above the buttons (changed after the AI review) |
 
 While the panel slides it is clipped at the column's edge (decision 6). No test
 looks at that, nor at the scrolling inside the panel.
@@ -127,7 +127,7 @@ stay as they are.
 
 | Where | Change |
 |---|---|
-| `LESSON-9.3: at <size> the panel lies over the canvas` | At 844 x 390 the panel's height is at most the canvas height + 1, not 0.6 of it (decision 6). The other sizes keep 0.6 |
+| `LESSON-9.3: at <size> the panel leaves the canvas its size and turning by hand` | At 844 x 390 the panel's place is checked by case l instead (decision 6). The other sizes keep theirs |
 | `misfits` | Also measures against the column's left and right edge (case f) |
 
 All other present cases keep their expected results.

@@ -464,6 +464,8 @@ button[aria-pressed="true"] {
     height: auto;
     min-height: 0;
     margin: 0;
+    /* Smaller where a browser's toolbars leave a low page, or the longest does not fit. */
+    font-size: clamp(1rem, 7dvh, var(--text-caption));
   }
 
   /* Two rows of three; without Mute the last place stays empty. */
@@ -480,33 +482,27 @@ button[aria-pressed="true"] {
   }
 
   /*
-   * Over the figure, leftwards from the column, and never wider than the canvas,
-   * which is what the column leaves of the page. It slides to the right; what is
-   * over the column by then is cut off, as on an upright phone.
+   * Over the progress bar and the caption, not the figure, which its controls
+   * turn; the buttons stay free. Where it is too low for its contents it scrolls.
    */
   .more-panel {
-    right: 100%;
-    bottom: 0;
-    max-width: calc(100vw - 100%);
-    max-height: 100%;
-    clip-path: inset(0);
-    transition:
-      transform var(--duration-drawer),
-      clip-path var(--duration-drawer);
+    top: 0;
+    bottom: calc(2 * var(--target-size) + 2 * var(--space-2) + var(--space-3));
+    display: flex;
+    flex-wrap: wrap;
+    align-content: safe center;
+    width: 100%;
+    max-height: none;
+    padding: var(--space-3);
+    border-width: 0 0 1px 1px;
+    border-radius: 0 0 0 var(--radius);
   }
 
-  .more-panel[data-open="false"] {
-    clip-path: inset(0 100% 0 0);
-    transition:
-      transform var(--duration-drawer),
-      clip-path var(--duration-drawer),
-      visibility var(--duration-drawer);
+  .more-panel label {
+    flex: 1 0 100%;
   }
-}
 
-/* What a browser's toolbars leave of a small phone: room for the longest caption. */
-@media (orientation: landscape) and (max-height: 19rem) and (min-width: 35rem) {
-  .lesson .caption {
-    font-size: 1.25rem;
+  .more-panel button {
+    flex: 1 0 auto;
   }
 }

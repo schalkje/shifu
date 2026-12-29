@@ -77,8 +77,8 @@ instead, and the figure has the full height
 - **Exit** stops the lesson and returns to its start.
 - **Mute** silences the voice until you press it again.
 - **More** opens a panel over the lower part of the canvas, right above the
-  lesson's text and buttons. Sideways it opens over the canvas, beside the
-  column. It holds the choice of voice: Emma (UK), which is used until you
+  lesson's text and buttons. Sideways it opens over the progress bar and the
+  text, so that the figure stays in view. It holds the choice of voice: Emma (UK), which is used until you
   choose, Heart (US) or Michael (US), and the camera controls, as below. The
   lesson keeps playing while the panel is open. Pressing **More** again or
   Escape closes it.

@@ -236,7 +236,7 @@ development server also plays the sample lesson, at `#/session`, for the tests.
 #### Scenario LESSON-9.3: More
 
 - **WHEN** the user presses "More" on the lesson page
-- **THEN** a panel over the canvas shows Rotation, Follow me, Front, Side, Rear, Mirror and the choice of voice, and the lesson keeps playing
+- **THEN** a panel over the canvas, or on a phone held sideways over the progress bar and the caption ([SHELL-4.3](../app-shell/spec.md#scenario-shell-43-the-lesson-page-sideways)), shows Rotation, Follow me, Front, Side, Rear, Mirror and the choice of voice, and the lesson keeps playing
 - **AND** pressing "More" again or Escape closes it
 - **AND** the canvas keeps its size, whether the panel is open or closed
 
@@ -247,7 +247,7 @@ development server also plays the sample lesson, at `#/session`, for the tests.
 - **WHEN** the lesson page is shown at 390 × 844 CSS px with the panel closed
 - **THEN** the canvas takes at least 65 % of the viewport height
 - **AND** at 390 × 844, 844 × 390 and 1440 × 900 the page does not scroll, every control can be reached, and every touch target is at least 44 × 44 CSS px
-- **AND** at those sizes, 360 × 800, 320 × 568, 320 × 460 and 800 × 280 every caption of every lesson in the path that has content stays clear of the progress bar and the buttons
+- **AND** at those sizes, 360 × 800, 320 × 568, 320 × 460, 800 × 280 and 568 × 240 every caption of every lesson in the path that has content stays clear of the progress bar and the buttons
 
 **Verified by:** [`lesson-screen.spec.ts`](../../../app/e2e/lesson-screen.spec.ts)
 

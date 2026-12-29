@@ -37,15 +37,17 @@ leave. The caption had room above and below at all of them, 14 px at the least.
    its size while cues change (LESSON-9).
 4. **The caption takes the height that is left** between the progress bar and
    the buttons, and stands in its middle. The buttons stay at the lower edge and
-   never move. On a page at most 19rem (304 px) high, what a browser's toolbars
-   leave of a small phone, its text is 20 px instead of 24, or the longest
-   caption would touch the buttons (found in the final review).
+   never move. Its text is 24 px, but at most 7 % of the page's height and at
+   least 16, so that the longest caption also fits on what a browser's toolbars
+   leave of a small phone, down to about 220 px (found in both reviews).
 5. **Six buttons in two rows of three,** all of one width: Play or Pause, Back
    and Next above, Exit, Mute and More below. Without Mute (VOICE-4.1) the last
    place stays empty.
-6. **More opens over the figure,** from the column's left edge, as high as the
-   page at most and never wider than the canvas. While it slides, the part that
-   would lie over the column is clipped, as it is on an upright phone.
+6. **More opens over the progress bar and the caption,** as wide as the column,
+   and leaves the figure and the six buttons free. First it opened over the
+   figure, but the canvas is narrower here than on a laptop, so it hid the body
+   that its controls turn (found in the AI review). The voice still speaks the
+   cues. Below about 350 px of height the panel scrolls.
 
 ## Where it lands
 

@@ -269,7 +269,7 @@ test.describe('more', () => {
   });
 
   for (const viewport of SIZES) {
-    test(`LESSON-9.3: at ${viewport.width} x ${viewport.height} the panel lies over the canvas, which keeps its size`, async ({
+    test(`LESSON-9.3: at ${viewport.width} x ${viewport.height} the panel leaves the canvas its size and turning by hand`, async ({
       page,
     }) => {
       await page.setViewportSize(viewport);
@@ -283,12 +283,13 @@ test.describe('more', () => {
         const { bottom, height } = el.getBoundingClientRect();
         return { bottom, height };
       });
-      expect(Math.abs(panel.bottom - (closed.y + closed.height))).toBeLessThanOrEqual(1);
-      // On a phone held sideways it may be as high as the page (SHELL-4.3).
-      const share = viewport.width === 844 ? 1 : 0.6;
-      expect(panel.height).toBeLessThanOrEqual(share * closed.height + 1);
+      // On a phone held sideways it lies beside the canvas (SHELL-4.3, case l).
+      if (viewport.width !== 844) {
+        expect(Math.abs(panel.bottom - (closed.y + closed.height))).toBeLessThanOrEqual(1);
+        expect(panel.height).toBeLessThanOrEqual(0.6 * closed.height + 1);
+      }
 
-      // Above the panel the canvas still turns the figure.
+      // Clear of the panel the canvas still turns the figure.
       await expect(rotationValueOf(page)).toHaveValue('0');
       const x = closed.x + closed.width / 2;
       const y = closed.y + 0.2 * closed.height;
@@ -413,8 +414,9 @@ const CAPTION_SIZES = [
   { width: 360, height: 800 },
   { width: 390, height: 844 },
   { width: 844, height: 390 },
-  // The same of a phone of 800 x 360, held sideways.
+  // The same of phones of 800 x 360 and 568 x 320, held sideways.
   { width: 800, height: 280 },
+  { width: 568, height: 240 },
   { width: 1440, height: 900 },
 ] as const;
 
@@ -613,7 +615,7 @@ test.describe('sideways', () => {
       expectNear(more[0], next[0], 'left of More');
     });
 
-    test(`SHELL-4.3: at ${size} nothing scrolls, and the panel opens over the figure`, async ({
+    test(`SHELL-4.3: at ${size} nothing scrolls, and the panel opens beside the figure`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
@@ -634,16 +636,16 @@ test.describe('sideways', () => {
         const box = panel.getBoundingClientRect();
         return [box.left, box.top, box.width, box.height];
       });
-      expectNear(
-        left + panelWidth,
-        closed.x + closed.width,
-        'right of the panel and of the canvas',
+      const { progress, caption, controls } = await layoutOf(page);
+      expectNear(left, width - column, 'left of the panel, at the column');
+      expectNear(left + panelWidth, width, 'right of the panel');
+      expect(left, 'the panel leaves the canvas free').toBeGreaterThanOrEqual(
+        closed.x + closed.width - 0.5,
       );
-      expectNear(left + panelWidth, width - column, 'right of the panel, at the column');
-      expectNear(top + panelHeight, height, 'bottom of the panel');
-      expect(left, 'left of the panel').toBeGreaterThanOrEqual(-1);
       expect(top, 'top of the panel').toBeGreaterThanOrEqual(-1);
-      expect(panelWidth, 'width of the panel').toBeLessThanOrEqual(Math.min(320, closed.width) + 1);
+      expect(top, 'the panel covers the progress bar').toBeLessThanOrEqual(progress[1]);
+      expect(top + panelHeight, 'and the caption').toBeGreaterThanOrEqual(bottomOf(caption) - 8);
+      expect(top + panelHeight, 'but no button').toBeLessThanOrEqual(controls[1] + 0.5);
 
       // Case j.
       await expectNoScroll(page);
