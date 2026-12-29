@@ -34,7 +34,7 @@ session, and which present cases change.
 - **Complexity:** medium
 - **Owns:** `docs/specs/`, `docs/architecture/README.md`, `app/README.md`, `README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Apply the deltas, with **Verified by** lines, and update the documents "Where
 it lands" names.

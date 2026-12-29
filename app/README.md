@@ -3,9 +3,10 @@
 Part of the [Shifu documentation](../README.md#documentation).
 
 The Shifu web app shows Stick+, an articulated 3D figure, performing the Wuji
-to Qi Shi opening. It opens on a Home screen with your progress and the lesson
-path, which leads to lesson 1, a guided lesson of the movement. Once you have
-completed it, you can also study the movement in a player. The stack is
+to Qi Shi opening and Part the Wild Horse's Mane. It opens on a Home screen with
+your progress and the lesson path, which leads to lessons 1 and 2, a guided
+lesson of each movement. Once you have completed a lesson, you can also study
+its movement in a player. The stack is
 decided in [ADR 0006](../docs/adr/0006-web-technology-stack.md), React for the
 UI in [ADR 0008](../docs/adr/0008-ui-framework-react.md) and the routing in
 [ADR 0012](../docs/adr/0012-hash-routes-with-react-router.md). How it is built
@@ -22,13 +23,14 @@ following the system's setting.
 The address `#/`. An unknown address leads here. From top to bottom it has:
 
 - the title and its line;
-- the primary button, **Start lesson 1**, or **Practise lesson 1 again** once
-  lesson 1 is completed; it opens [the lesson](#lesson-1);
+- the primary button, **Start lesson 1** or **Start lesson 2** for the first
+  lesson not yet completed, or **Practise lesson 1 again** once both are; it
+  opens [lesson 1](#lesson-1) or [lesson 2](#lesson-2);
 - your progress: the minutes practised and the days in a row, once there is
   something to show;
-- **Yang 24**, the path of its 24 lessons. Lesson 1 is a link; the others say
-  "Coming soon". Once lesson 1 is completed, it also has a **Study the
-  movement** link, which opens [the Movement screen](#the-movement-screen).
+- **Yang 24**, the path of its 24 lessons. Lessons 1 and 2 are links; the others
+  say "Coming soon". A completed lesson also has a **Study the movement** link,
+  which opens [the Movement screen](#the-movement-screen).
 
 The exact rules are
 [SHELL-9](../docs/specs/app-shell/spec.md#requirement-shell-9-home).
@@ -81,11 +83,19 @@ The row of controls is below the canvas.
 The app remembers whether the voice is muted and which voice you chose, in
 `localStorage` under the key `shifu.voice`, only in this browser.
 
+### Lesson 2
+
+The address `#/lesson/2` plays lesson 2, Part the wild horse's mane, with the
+screen and controls of lesson 1
+([LESSON-13](../docs/specs/lessons/spec.md#requirement-lesson-13-lesson-2)). The
+references its teaching follows are in
+[`lesson-2.md`](src/lessons/lesson-2.md).
+
 ### The Movement screen
 
-The address `#/movement/1` plays the movement of lesson 1 on its own, to study
-it. On Home, the **Study the movement** link opens it once lesson 1 is
-completed. It starts paused. **Home**, at the top left, leads back.
+The addresses `#/movement/1` and `#/movement/2` play the movement of lesson 1 or
+2 on its own, to study it. On Home, the **Study the movement** link opens it once
+its lesson is completed. It starts paused. **Home**, at the top left, leads back.
 
 The bar below the canvas has:
 
@@ -201,12 +211,13 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   (`steps.ts`), evaluating a movement at a time, blending between two poses
   (`blend.ts`), going from one pose to another by a blend or by steps
   (`transition.ts`), and playback.
-- `src/movements/`: the movement data (`wuji-qishi.ts`; `test-planted.ts`,
-  `test-wave.ts` and `test-steps.ts` are test fixtures).
+- `src/movements/`: the movement data (`wuji-qishi.ts` and `part-mane.ts`;
+  `test-planted.ts`, `test-wave.ts` and `test-steps.ts` are test fixtures).
 - `src/lessons/`: the lesson format (`types.ts`), its validator
-  (`validate.ts`), the session that plays a lesson (`session.ts`), lesson 1
-  (`lesson-1.ts`, with its references in `lesson-1.md`), the sample lesson of
-  the tests and the development server (`sample-lesson.ts`), the list of the
+  (`validate.ts`), the session that plays a lesson (`session.ts`), lessons 1
+  and 2 (`lesson-1.ts` and `lesson-2.ts`, with their references in `lesson-1.md`
+  and `lesson-2.md`), the sample lesson of the tests and the development server
+  (`sample-lesson.ts`), the list of the
   lessons whose cues are recorded (`shipped.ts`) and the lesson path of Yang 24
   (`path.ts`).
 - `src/progress/`: what the user has practised:
@@ -247,8 +258,9 @@ When a run fails, the Playwright HTML report is attached to the run as the artif
   a test movement (`src/movements/test-*.ts`), and `src/test-commands.test.ts`
   that every test command in `CLAUDE.md` is a step of `app-ci.yml`.
 - `e2e/`: the Playwright tests: `home.spec.ts`, `shell.spec.ts`, `theme.spec.ts`,
-  `bar.spec.ts`, `lesson.spec.ts`, `lesson-1.spec.ts`, `lesson-screen.spec.ts`,
-  `voice.spec.ts`, `stickplus.spec.ts`, `playback.spec.ts`, `camera.spec.ts`,
+  `bar.spec.ts`, `lesson.spec.ts`, `lesson-1.spec.ts`, `lesson-2.spec.ts`,
+  `lesson-screen.spec.ts`, `voice.spec.ts`, `stickplus.spec.ts`,
+  `playback.spec.ts`, `camera.spec.ts`,
   `density.spec.ts` and `viewpoint.spec.ts`, with `helpers.ts`.
 - `public/voice/`: the recordings, one folder per voice.
 - `tools/voice/`: the script that makes them (`record.mjs`), with its own
