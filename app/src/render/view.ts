@@ -323,7 +323,8 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
   let azimuth = normalizeAzimuth(options.azimuth ?? 0);
   /** True while the view itself updates the controls, whose `change` it then ignores. */
   let syncingControls = false;
-  let applied = { width: 0, height: 0, ratio: 0 };
+  let covered = 0;
+  let applied = { width: 0, height: 0, ratio: 0, covered: 0 };
   let watched: { list: MediaQueryListLike; ratio: number } | null = null;
 
   let renderer: RendererLike | null = null;
@@ -472,16 +473,31 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     const measured = environment.measure(canvas);
     const width = Math.max(1, measured.width);
     const height = Math.max(1, measured.height);
-    if (width === applied.width && height === applied.height && ratio === applied.ratio) {
+    if (
+      width === applied.width &&
+      height === applied.height &&
+      ratio === applied.ratio &&
+      covered === applied.covered
+    ) {
       return false;
     }
-    applied = { width, height, ratio };
+    applied = { width, height, ratio, covered };
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
-    camera.aspect = width / height;
-    camera.fov = fieldOfView(camera.aspect);
+    // The figure is framed in what is not covered; the picture goes on below that.
+    const framed = height * (1 - covered);
+    camera.fov = fieldOfView(width / framed);
+    if (covered === 0) camera.clearViewOffset();
+    camera.aspect = width / framed;
+    if (covered > 0) camera.setViewOffset(width, framed, 0, 0, width, height);
     camera.updateProjectionMatrix();
     return true;
+  };
+
+  const setCovered = (share: number): void => {
+    if (disposed) return;
+    covered = share;
+    if (applySize()) requestFrame();
   };
 
   const unwatchPixelRatio = (): void => {
@@ -571,6 +587,7 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
     setAzimuth,
     getAzimuth: () => azimuth,
     preset: (name) => setAzimuth(CAMERA_PRESETS[name]),
+    setCovered,
     requestFrame,
     setAnimating: (value) => {
       if (disposed) return;

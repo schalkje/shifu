@@ -159,7 +159,12 @@ export function SessionScreen({ lesson, number }: SessionScreenProps) {
     <main className="session-screen" tabIndex={-1}>
       <FigureStage title={lesson.title} figure={figure} />
       {!figure.failed && (
-        <LessonControls session={session} voice={voice} {...withTurning(figure.camera, turn)} />
+        <LessonControls
+          session={session}
+          voice={voice}
+          onLayout={figure.onLayout}
+          {...withTurning(figure.camera, turn)}
+        />
       )}
     </main>
   );

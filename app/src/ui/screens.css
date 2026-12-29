@@ -514,7 +514,16 @@ button[aria-pressed="true"] {
     flex: 1 0 auto;
   }
 
-  /* So the caption moves to the lower edge of the canvas meanwhile. */
+  /*
+   * So the caption moves to the lower edge of the canvas meanwhile. Its text is at
+   * most a share of the page's height, whatever the browser's text size, and the camera
+   * frames the figure above it: `FigureStage` reads the share it covers. That share does
+   * not follow the caption, or the figure would change size with every cue.
+   */
+  .session-screen:has(.more-panel[data-open="true"]) .stage {
+    --stage-covered: 0.2;
+  }
+
   .lesson:has(.more-panel[data-open="true"]) .caption {
     position: absolute;
     right: 100%;
@@ -523,7 +532,7 @@ button[aria-pressed="true"] {
     width: calc(100vw - 100%);
     padding: var(--space-1) var(--space-3);
     background: var(--color-bg);
-    font-size: min(var(--text-body), 7dvh);
+    font-size: min(var(--text-body), max(16px, 5.5dvh));
     pointer-events: none;
   }
 

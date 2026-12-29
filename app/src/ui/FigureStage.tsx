@@ -5,7 +5,7 @@
  * when the screen opens and disposes it when it closes (FIGURE-15.3).
  */
 
-import { type RefObject, useLayoutEffect, useRef, useState } from 'react';
+import { type RefObject, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import type { View } from '../render/types';
 import { createView } from '../render/view';
@@ -34,7 +34,13 @@ export interface Figure {
   /** True when WebGL could not start: there is no canvas and nothing to control. */
   readonly failed: boolean;
   readonly camera: CameraControlsProps;
+  /** Tells the view how much of the stage the page now covers. Call it when that changes. */
+  readonly onLayout: () => void;
 }
+
+/** The share of the stage's height that the page covers, which `screens.css` sets. */
+const coveredShareOf = (stage: Element): number =>
+  Number(getComputedStyle(stage).getPropertyValue('--stage-covered')) || 0;
 
 /** Draws `source` in the stage for as long as the calling screen is open. */
 export function useFigure(source: FigureSource): Figure {
@@ -80,8 +86,11 @@ export function useFigure(source: FigureSource): Figure {
     viewRef.current = view;
     const stopTheme = onThemeChange((theme) => view.setColors(theme.figure));
     const stopSource = source.start(view);
+    const onLayout = () => view.setCovered(coveredShareOf(stage));
+    window.addEventListener('resize', onLayout);
 
     return () => {
+      window.removeEventListener('resize', onLayout);
       stopSource();
       stopTheme();
       viewRef.current = null;
@@ -96,9 +105,14 @@ export function useFigure(source: FigureSource): Figure {
     mirroredStore.set(mirrored);
   };
 
+  const onLayout = useCallback(() => {
+    if (stageRef.current) viewRef.current?.setCovered(coveredShareOf(stageRef.current));
+  }, []);
+
   return {
     stageRef,
     failed,
+    onLayout,
     camera: {
       azimuthStore,
       onRotate: (deg) => viewRef.current?.setAzimuth(deg),

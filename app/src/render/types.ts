@@ -276,6 +276,12 @@ export interface View {
   getAzimuth(): number;
   /** Sets the azimuth of the preset (`CAMERA_PRESETS`). */
   preset(name: CameraPreset): void;
+  /**
+   * The share of the canvas's height, from 0 to below 1, that something covers at its
+   * lower edge; 0 until it is set. The camera frames the figure in the rest, and the
+   * ground is still drawn down to the lower edge (FIGURE-10.4).
+   */
+  setCovered(share: number): void;
   /** Requests one frame, unless one is already pending. */
   requestFrame(): void;
   /**

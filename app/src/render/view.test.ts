@@ -12,13 +12,13 @@ import {
   Fog,
   type LineSegments,
   type Material,
+  Matrix4,
   type Mesh,
   type MeshLambertMaterial,
   type Object3D,
   type PerspectiveCamera,
   Raycaster,
   type Scene,
-  Matrix4,
   Vector3,
 } from 'three';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -45,7 +45,6 @@ import {
   JOINT_COLOR,
   SEGMENT_COLOR,
 } from './colors';
-import { createView } from './view';
 import type {
   CameraPreset,
   ControlsEventType,
@@ -56,6 +55,7 @@ import type {
   View,
   ViewColors,
 } from './types';
+import { createView } from './view';
 
 type Listener = () => void;
 
@@ -917,6 +917,72 @@ describe('FIGURE-10.3: the camera leaves the figure alone', () => {
 // ---------------------------------------------------------------------------
 // FIGURE-12.2
 // ---------------------------------------------------------------------------
+
+describe('FIGURE-10.4: a covered lower edge', () => {
+  /** Where a point stands on the canvas, in CSS px from its left and top edge. */
+  const placeOf = (h: Harness, point: Vector3) => {
+    h.view.camera.updateMatrixWorld();
+    const { x, y } = point.clone().project(h.view.camera);
+    return { x: ((x + 1) / 2) * h.env.size.width, y: ((1 - y) / 2) * h.env.size.height };
+  };
+  const POINTS = [new Vector3(0, 1.7, 0), new Vector3(0, 0, 0), new Vector3(0.4, 0, 0.5)];
+
+  it('FIGURE-10.4 a: the figure stands as on a canvas without the covered part', () => {
+    for (const { width, height } of [
+      { width: 312, height: 320 },
+      { width: 844, height: 390 },
+    ]) {
+      const covered = createIdleHarness();
+      covered.env.size = { width, height };
+      covered.env.observers[0].fire();
+      covered.view.setCovered(0.2);
+      const smaller = createIdleHarness();
+      smaller.env.size = { width, height: height * 0.8 };
+      smaller.env.observers[0].fire();
+      for (const point of POINTS) {
+        const actual = placeOf(covered, point);
+        const expected = placeOf(smaller, point);
+        expect(actual.x).toBeCloseTo(expected.x, 6);
+        expect(actual.y).toBeCloseTo(expected.y, 6);
+      }
+      // The canvas itself keeps its size, so the ground is drawn down to its lower edge.
+      expect(covered.stub.last('setSize')?.args).toEqual([width, height, false]);
+    }
+  });
+
+  it('FIGURE-10.4 b: a change draws one frame, the same share none', () => {
+    const h = createIdleHarness();
+    h.view.setCovered(0);
+    expect(h.sched.pendingCount).toBe(0);
+    h.view.setCovered(0.2);
+    expect(h.sched.pendingCount).toBe(1);
+    h.sched.tick();
+    h.view.setCovered(0.2);
+    expect(h.sched.pendingCount).toBe(0);
+  });
+
+  it('FIGURE-10.4 c: uncovered again, also after a resize, the picture is as it was', () => {
+    const h = createIdleHarness();
+    const before = h.view.camera.projectionMatrix.clone();
+    h.view.setCovered(0.2);
+    expect(h.view.camera.projectionMatrix.equals(before)).toBe(false);
+    const { size } = h.env;
+    h.env.size = { width: 500, height: 300 };
+    h.env.observers[0].fire();
+    h.env.size = size;
+    h.env.observers[0].fire();
+    h.view.setCovered(0);
+    expect(h.view.camera.projectionMatrix.equals(before)).toBe(true);
+    expect(h.view.camera.aspect).toBe(size.width / size.height);
+  });
+
+  it('FIGURE-10.4 d: after dispose it does nothing', () => {
+    const h = createIdleHarness();
+    h.view.dispose();
+    expect(() => h.view.setCovered(0.2)).not.toThrow();
+    expect(h.sched.pendingCount).toBe(0);
+  });
+});
 
 describe('FIGURE-12.2: pixel ratio change without resize', () => {
   it('FIGURE-12.2 a: at creation the buffer is the size times the ratio and one list listens', () => {

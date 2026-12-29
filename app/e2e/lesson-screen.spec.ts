@@ -31,6 +31,7 @@ import {
   circularDistance,
   closeDrawer,
   dragCanvas,
+  figureBoundsOf,
   imageDiffOf,
   installClock,
   linkOf,
@@ -38,6 +39,7 @@ import {
   rotationOf,
   setRange,
   shot,
+  shotAsIs,
   waitForFigure,
 } from './helpers';
 
@@ -560,6 +562,56 @@ const pageControls = (page: Page): Locator[] => [
 ];
 
 test.describe('sideways', () => {
+  // The browser's text size, and pages on which the layout then exists: it needs 35rem.
+  for (const [text, width, height] of [
+    [16, 568, 320],
+    [16, 568, 365],
+    [16, 844, 390],
+    [20, 740, 360],
+    [20, 844, 390],
+    [24, 844, 340],
+    [24, 844, 390],
+  ] as const) {
+    // Issue #78: the figure as it stands at the start, between the title and the caption.
+    test(`SHELL-4.3: at ${width} x ${height} with text of ${text} px the figure stands clear of the title and the caption with the panel open`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await openLesson(page, '/lesson/1');
+      await page.evaluate((px) => {
+        document.documentElement.style.fontSize = `${px}px`;
+      }, text);
+      // The canvas gets its new size with a picture taken, and is drawn at the next step.
+      await shotAsIs(page);
+      await step(page);
+      // This closes the panel, so it comes first.
+      await waitForFigure(page, 'dark');
+      await openDrawer(page);
+      await expectPanel(page, true);
+      await step(page);
+
+      const texts = LESSON_PATH.flatMap(({ name, address }) =>
+        address === null ? [] : captionsOf(name),
+      );
+      const longest = texts.reduce((a, b) => (b.length > a.length ? b : a));
+      const { title, caption } = await captionOf(page).evaluate((el, text) => {
+        el.textContent = text;
+        const heading = document.querySelector('.stage-title');
+        if (!heading) throw new Error('No title');
+        const { top } = el.getBoundingClientRect();
+        // Transparent, so that they hide nothing of the figure; `hidden` would take the role.
+        (el as HTMLElement).style.opacity = '0';
+        (heading as HTMLElement).style.opacity = '0';
+        return { title: heading.getBoundingClientRect().bottom, caption: top };
+      }, longest);
+      const bounds = await figureBoundsOf(page, await shotAsIs(page));
+      if (bounds === null) throw new Error('No figure on the canvas');
+      const scale = height / bounds.imageHeight;
+      expect(bounds.top * scale, 'the head, below the title').toBeGreaterThan(title);
+      expect(bounds.bottom * scale, 'the feet, above the caption').toBeLessThan(caption);
+    });
+  }
+
   for (const viewport of SIDEWAYS) {
     const { width, height, column } = viewport;
     const size = `${width} x ${height}`;

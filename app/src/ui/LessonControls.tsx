@@ -8,7 +8,7 @@
  * whether the panel is open.
  */
 
-import { useRef, useState, useSyncExternalStore } from 'react';
+import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { Session } from '../lessons/types';
 import type { StickPlusJointName } from '../skeleton/types';
 import type { Voice } from '../voice/types';
@@ -21,6 +21,8 @@ export interface LessonControlsProps extends CameraControlsProps {
   readonly session: Session<StickPlusJointName>;
   /** `null` until the screen has made its voice. */
   readonly voice: Voice | null;
+  /** Called when the panel opened or closed, which moves the caption over the canvas or back. */
+  readonly onLayout: () => void;
 }
 
 /** Nothing in a browser that cannot play audio (VOICE-4.1). */
@@ -37,12 +39,14 @@ function MuteButton({ voice }: { readonly voice: Voice }) {
   );
 }
 
-export function LessonControls({ session, voice, ...camera }: LessonControlsProps) {
+export function LessonControls({ session, voice, onLayout, ...camera }: LessonControlsProps) {
   const snapshot = useSyncExternalStore(session.subscribe, session.getSnapshot);
   const playing = snapshot.state === 'playing';
   const [panelOpen, setPanelOpen] = useState(false);
   const moreRef = useRef<HTMLButtonElement>(null);
   useCloseOnEscape(panelOpen, setPanelOpen, moreRef);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the panel's state changes the layout.
+  useLayoutEffect(onLayout, [onLayout, panelOpen]);
 
   return (
     <div
