@@ -99,8 +99,8 @@ reference cell is empty.
 
 ### The session's length
 
-Worked out by hand from `transition.ts` for `s` = 0.65; **to be confirmed by
-running**. A way of `n` steps lasts `1.6 n + 0.6` s. Stepping back happens four
+Worked out by hand from `transition.ts`, and confirmed by LESSON-13.1 c with the
+step of 0.61 m. A way of `n` steps lasts `1.6 n + 0.6` s. Stepping back happens four
 times: 2, 2, 4 and 6 steps. A longer `s` can make the
 last one 7 steps (11.8 s).
 
@@ -214,7 +214,7 @@ Implemented by: T7, in `lesson-2.test.ts`, with the script as literals.
 | d | edge | The same | Sum of blend spans <= 0.25 x `totalDuration` |
 | e | normal | `getTurn()` at lesson time `start + (at - from) / speed`, 0.01 s before and at each turn's `from` and `to`, `start` from the session's spans | 0, angle, angle, 0 for segments 0, 2, 4, 5 |
 | f | edge | All cue texts | 24, all different; exactly one matches `/hurts/`: `The hands part as the weight moves forward. Stop if anything hurts.` |
-| g | edge | `lesson-2.md` | Each cue text is a whole cell of a table row; each of the five phase names starts a row |
+| g | edge | `lesson-2.md` | The rows of the cue table are the 24 cues in order: round, time, text, breath or `-`; each of the five phase names starts a row; no `Follows` cell of either is empty |
 | h | normal | One pass of the whole lesson, `advance(1)` until not `playing`, sampled as LESSON-12.4 (timeout 120 s) | `completed`, `skipped` `[]`; no joint moves more than 0.002 m between samples, blends included |
 | i | edge | The same pass | Bones within 1e-6 m, no joint or heel below -1e-6, every angle within its limit (1e-9), but for the ankles in blends, which FIGURE-19 allows to pass theirs in a step from a turned stance |
 

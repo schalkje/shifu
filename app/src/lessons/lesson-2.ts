@@ -51,7 +51,7 @@ export const LESSON_2: Lesson<StickPlusJointName> = {
       [5.5, 'The hands part as the weight moves forward. Stop if anything hurts.'],
     ]),
     round(1, 9, 0.5, 0, [
-      [1, 'Now with the figure. Breathe in, hold a ball, and draw the left foot in.', 'in'],
+      [1, 'Now with the figure. Breathe in, right toes out, left foot in, and hold a ball.', 'in'],
       [4, 'Step out, left heel first.'],
       [5.5, 'Breathe out. The left hand opens upward, and the right hand sinks to the hip.', 'out'],
     ]),

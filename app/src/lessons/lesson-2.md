@@ -32,14 +32,14 @@ All were read on 2026-12-29. They are web pages, not official texts.
 ## The movement
 
 The figure starts where [lesson 1](lesson-1.md) ends and walks three bow steps,
-left, right and left, in a straight line (G, E).
+left, right and left (G, E), in a straight line (G).
 
 | Phase | What the figure does | Follows |
 |---|---|---|
-| Sit back | The weight goes back, and the front foot turns out 45 degrees on its heel. Before the first step, the weight goes to the left foot while the right foot turns out. | G. It gives no angle: 45 degrees is Shifu's own choice, the angle E gives for the back foot. |
-| Hold the ball | The weight goes over the foot that turned. The other foot is drawn in beside it and touches the ground. The hands hold a ball, one palm down at chest height, the other palm up at the abdomen. | G, W; C (the foot touches before the weight moves) |
+| Sit back | The weight goes back, and the front foot turns out 45 degrees on its heel. Before the first step, the weight goes to the left foot while the right foot turns out. | G for the later steps, and E, which also turns the front foot. Before the first step it is Shifu's own choice: the references go straight to the right foot, but here the figure has not made the quarter turn, so that foot must first turn out without weight. No reference gives an angle for the turn: 45 degrees is Shifu's own choice, the angle E gives for the back foot. |
+| Hold the ball | The weight goes over the foot that turned. The other foot is drawn in beside it and touches the ground. The hands hold a ball, one palm down at chest height, the other palm up at the abdomen. | G, W, E (the ball of the drawn-in foot stays on the floor) |
 | Step | The free foot steps forward and a little to its own side, and lands on its heel. The heels end about 25 cm apart sideways. | W, C (heel first); G (diagonally forward); E (20 to 30 cm) |
-| Part | The foot comes down flat and the weight goes forward. The front hand moves out and up with the palm up, the other presses down beside the hip. The waist turns with the arms. | G, W, E; C (the arms follow the waist) |
+| Part | The foot comes down flat and the weight goes forward. The front hand moves out and up with the palm up, the other presses down beside the hip. The waist turns with the arms. | G, W, E; C (the foot touches before the weight moves, and the arms follow the waist) |
 | Settle | A bow stance: the front knee bent, more weight in front, the back foot at 45 degrees, the body upright, the front hand between chest and shoulder height. The arms and the pelvis finish slowly, without a stop before the next step. | G, E, W. That it does not stop is Shifu's own choice. |
 
 Also Shifu's own choices:
@@ -64,10 +64,10 @@ marker.
 | 1 | 1 | Welcome back. Watch how the hands part the wild horse's mane. | - | None: Shifu's welcome, which says what the session does. |
 | 1 | 4 | The left heel lands first. | - | W, C |
 | 1 | 5.5 | The hands part as the weight moves forward. Stop if anything hurts. | - | G; stopping is Shifu's own caution |
-| 2 | 1 | Now with the figure. Breathe in, hold a ball, and draw the left foot in. | in | G, W, E |
+| 2 | 1 | Now with the figure. Breathe in, right toes out, left foot in, and hold a ball. | in | G, W, E; the right toes first are Shifu's own, see Sit back |
 | 2 | 4 | Step out, left heel first. | - | W, C |
 | 2 | 5.5 | Breathe out. The left hand opens upward, and the right hand sinks to the hip. | out | G, E, W |
-| 3 | 9 | Now the right side. Sit back, turn the left toes out, and hold the ball. | in | G |
+| 3 | 9 | Now the right side. Sit back, turn the left toes out, and hold the ball. | in | G, E |
 | 3 | 12 | Step out, right heel first. | - | W, C |
 | 3 | 13.5 | Breathe out. The right hand opens, and the left hand sinks to the hip. | out | G, E, W |
 | 4 | 9 | Again. Breathe in, the left hand on top of the ball, the right foot in. | in | G, W, E |

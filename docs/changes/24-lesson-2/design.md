@@ -20,7 +20,7 @@ the view do not change; the camera that follows the figure comes from #53.
 
 ## References
 
-W, E, G, C and H are the five of [`lesson-1.md`](../../../app/src/lessons/lesson-1.md).
+W, E, G and C are those of [`lesson-1.md`](../../../app/src/lessons/lesson-1.md).
 What they say of this movement, read on 2026-12-29:
 
 - **G:** left, right, left in a straight line. The ball: the upper hand palm down
@@ -58,7 +58,7 @@ follows G and E.
 
    | Phase | From | What happens |
    |---|---|---|
-   | Sit back | t | The weight goes to the back foot; the front foot turns out 45 degrees on its heel. In the first, the weight goes left while the right foot turns out |
+   | Sit back | t | The weight goes to the back foot; the front foot turns out 45 degrees on its heel. In the first, the weight goes left while the right foot turns out: Shifu's own choice, as no reference has it |
    | Hold the ball | t + 1.5 | The weight goes over the foot that turned; the other is drawn in beside it, its ball touching the ground; the hands come to the ball |
    | Step | t + 3 | The free foot steps out and lands on its heel |
    | Part | t + 4.5 | The foot comes down flat, the weight goes forward, the hands part |
@@ -93,10 +93,10 @@ here, in the lesson and in `lesson-2.md`.
 | 1 | 1 to 9 | 0.5 | 35 | 1 | Welcome back. Watch how the hands part the wild horse's mane. | - | None: welcome |
 | | | | | 4 | The left heel lands first. | - | W, C |
 | | | | | 5.5 | The hands part as the weight moves forward. Stop if anything hurts. | - | G; stopping is Shifu's own caution |
-| 2 | 1 to 9 | 0.5 | 0 | 1 | Now with the figure. Breathe in, hold a ball, and draw the left foot in. | in | G, W, E |
+| 2 | 1 to 9 | 0.5 | 0 | 1 | Now with the figure. Breathe in, right toes out, left foot in, and hold a ball. | in | G, W, E; the right toes first are Shifu's own, see Sit back |
 | | | | | 4 | Step out, left heel first. | - | W, C |
 | | | | | 5.5 | Breathe out. The left hand opens upward, and the right hand sinks to the hip. | out | G, E, W |
-| 3 | 9 to 17 | 0.5 | -35 | 9 | Now the right side. Sit back, turn the left toes out, and hold the ball. | in | G |
+| 3 | 9 to 17 | 0.5 | -35 | 9 | Now the right side. Sit back, turn the left toes out, and hold the ball. | in | G, E |
 | | | | | 12 | Step out, right heel first. | - | W, C |
 | | | | | 13.5 | Breathe out. The right hand opens, and the left hand sinks to the hip. | out | G, E, W |
 | 4 | 9 to 17 | 0.5 | 0 | 9 | Again. Breathe in, the left hand on top of the ball, the right foot in. | in | G, W, E |

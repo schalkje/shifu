@@ -54,7 +54,7 @@ const SCRIPT: readonly LessonSegment[] = [
     ],
   ),
   round(1, 9, 0.5, null, [
-    [1, 'Now with the figure. Breathe in, hold a ball, and draw the left foot in.', 'in'],
+    [1, 'Now with the figure. Breathe in, right toes out, left foot in, and hold a ball.', 'in'],
     [4, 'Step out, left heel first.', 'none'],
     [5.5, 'Breathe out. The left hand opens upward, and the right hand sinks to the hip.', 'out'],
   ]),
@@ -215,13 +215,23 @@ describe('lesson 2: the course', () => {
           .slice(1, -1)
           .map((part) => part.trim()),
       );
-    const cells = new Set(rows.flat());
-    expect(TEXTS).toHaveLength(24);
-    expect(TEXTS.filter((text) => !cells.has(text))).toEqual([]);
-    const first = rows.map((row) => row[0]);
-    expect(first).toEqual(
-      expect.arrayContaining(['Sit back', 'Hold the ball', 'Step', 'Part', 'Settle']),
+    const cueRows = rows.filter(([round]) => /^\d+$/.test(round));
+    expect(cueRows.map((row) => row.slice(0, 4))).toEqual(
+      LESSON_2.segments.flatMap((segment, i) =>
+        segment.cues.map(({ at, text, breath }) => [
+          String(i + 1),
+          String(at),
+          text,
+          breath === 'none' ? '-' : breath,
+        ]),
+      ),
     );
+    expect(cueRows).toHaveLength(24);
+    const phases = ['Sit back', 'Hold the ball', 'Step', 'Part', 'Settle'];
+    const phaseRows = rows.filter(([name]) => phases.includes(name));
+    expect(phaseRows.map(([name]) => name)).toEqual(phases);
+    // Every row names what it follows, or says that it is Shifu's own.
+    expect([...cueRows, ...phaseRows].filter((row) => !row.at(-1))).toEqual([]);
   });
 });
 
