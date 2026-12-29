@@ -23,7 +23,7 @@ function soon(number: number, name: string): PathLesson {
 
 export const LESSON_PATH: readonly PathLesson[] = [
   { number: 1, name: 'Commencing form', address: '/lesson/1', movement: '/movement/1' },
-  soon(2, "Part the wild horse's mane"),
+  { number: 2, name: "Part the wild horse's mane", address: '/lesson/2', movement: '/movement/2' },
   soon(3, 'White crane spreads its wings'),
   soon(4, 'Brush knee and step forward'),
   soon(5, 'Play the lute'),

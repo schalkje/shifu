@@ -34,6 +34,7 @@ function createSessionPlayer({ lesson, number }: SessionScreenProps) {
   const session = createSession(lesson, STICK_PLUS_SKELETON);
   const turn = createCameraTurn();
   const source: FigureSource = {
+    movementName: lesson.movement.name,
     step(dtMs, view) {
       // Before the clock advances, so that the last frame counts too.
       if (session.getSnapshot().state === 'playing') {

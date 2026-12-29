@@ -71,7 +71,7 @@ Implement the cases of the test design.
 - **Complexity:** medium
 - **Owns:** `app/src/lessons/lesson-2.ts`, `app/src/lessons/lesson-2.md`, `app/src/lessons/path.ts`, `app/src/lessons/shipped.ts`, `app/src/ui/App.tsx`, `app/src/ui/MovementScreen.tsx`, `app/src/ui/SessionScreen.tsx`, `app/src/ui/FigureStage.tsx`
 - **Covers:** LESSON-13.1, LESSON-13.2, LESSON-13.3, LESSON-13.4
-- **Status:** todo
+- **Status:** done
 
 Decisions 4, 5 and 7 and the script.
 
