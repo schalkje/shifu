@@ -199,6 +199,8 @@ Changes are reviewed against these. Each links to where it is defined.
 - **Scripts are small, deterministic, and use only `gh` and POSIX shell,** so
   they run on Windows, macOS and Linux
   ([Gimli's `scripts/README.md`](https://github.com/schalkje/Gimli/blob/v0.5.0/scripts/README.md)).
+  Shifu's CI runs them on Linux and Windows only
+  ([Gimli adoption](../gimli-adoption.md#what-setup-wrote)).
 - **Record before acting.** The scripts that change issue or pull request
   labels or state, `stage.sh` and `risk.sh`, post their comment first, so a
   failure part way leaves the change documented
