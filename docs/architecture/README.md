@@ -197,7 +197,7 @@ Changes are reviewed against these. Each links to where it is defined.
 - **Progressive disclosure.** Short layers that link down to detail
   ([ADR 0001](https://github.com/schalkje/Gimli/blob/v0.5.0/docs/adr/0001-progressive-disclosure.md)).
 - **Scripts are small, deterministic, and use only `gh` and POSIX shell,** so
-  they run on Windows, macOS and Linux
+  they run on Windows and Linux; Shifu does not test on macOS
   ([Gimli's `scripts/README.md`](https://github.com/schalkje/Gimli/blob/v0.5.0/scripts/README.md)).
 - **Record before acting.** The scripts that change issue or pull request
   labels or state, `stage.sh` and `risk.sh`, post their comment first, so a

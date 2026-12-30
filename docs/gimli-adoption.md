@@ -43,7 +43,10 @@ setup, and a problem with one is a lesson for Gimli (`CLAUDE.md`, "Lessons for
 Gimli").
 
 - `.github/ISSUE_TEMPLATE/work-item.yml` and `.github/PULL_REQUEST_TEMPLATE.md`
-- `.github/workflows/claude.yml`, `claude-code-review.yml` and `ci.yml`
+- `.github/workflows/claude.yml`, `claude-code-review.yml` and `ci.yml`. The
+  job `trace` of `ci.yml` runs on Linux and Windows, chosen with
+  `/gimli:setup --ci-systems linux,windows` (#88): nobody here uses a Mac, and
+  GitHub often had none free. Later runs of setup keep the choice.
 - the block between the `gimli` markers in `CLAUDE.md`
 - `.claude/settings.json`
 - the `lesson` label
