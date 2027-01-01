@@ -392,6 +392,70 @@
         "af_heart": 0.96,
         "am_michael": 1.056
       }
+    },
+    "Stand quietly, and let your shoulders sink.": {
+      "file": "stand-quietly-and-let-your-shoulders-sin-9c9f41ec",
+      "seconds": {
+        "bf_emma": 2.52,
+        "af_heart": 2.376,
+        "am_michael": 2.736
+      }
+    },
+    "Breathe out.": {
+      "file": "breathe-out-bdeaee52",
+      "seconds": {
+        "bf_emma": 1.104,
+        "af_heart": 0.912,
+        "am_michael": 1.056
+      }
+    },
+    "Step left.": {
+      "file": "step-left-536872b7",
+      "seconds": {
+        "bf_emma": 1.392,
+        "af_heart": 0.96,
+        "am_michael": 1.008
+      }
+    },
+    "Step right.": {
+      "file": "step-right-5d73bff6",
+      "seconds": {
+        "bf_emma": 1.104,
+        "af_heart": 0.96,
+        "am_michael": 1.008
+      }
+    },
+    "Stand quietly again, and let the breath settle.": {
+      "file": "stand-quietly-again-and-let-the-breath-s-b50fb9ab",
+      "seconds": {
+        "bf_emma": 2.64,
+        "af_heart": 2.712,
+        "am_michael": 2.952
+      }
+    },
+    "Well done.": {
+      "file": "well-done-a4e70b52",
+      "seconds": {
+        "bf_emma": 0.984,
+        "af_heart": 0.84,
+        "am_michael": 1.032
+      }
+    },
+    "Breathe out, right hand opens.": {
+      "file": "breathe-out-right-hand-opens-6380bb60",
+      "seconds": {
+        "bf_emma": 2.04,
+        "af_heart": 1.896,
+        "am_michael": 2.112
+      }
+    },
+    "The other side. Breathe in.": {
+      "file": "the-other-side-breathe-in-7f42e73f",
+      "seconds": {
+        "bf_emma": 1.752,
+        "af_heart": 1.776,
+        "am_michael": 1.896
+      }
     }
   }
 }

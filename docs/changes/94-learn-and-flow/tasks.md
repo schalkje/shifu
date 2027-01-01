@@ -67,7 +67,7 @@ A segment's own movement and label in the types, the validator, the session and 
 - **Complexity:** low
 - **Owns:** `app/src/voice/recordings.json`, `app/public/voice/`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Run `npm --prefix app run voice:record`. It downloads the Kokoro model the first time. No existing clip may change.
 
