@@ -28,14 +28,19 @@ parts are in the designs of
 [change 23](../changes/23-home-progress/design.md),
 [change 24](../changes/24-lesson-2/design.md),
 [change 58](../changes/58-recorded-voice/design.md),
-[change 59](../changes/59-lesson-screen/design.md) and
-[change 94](../changes/94-learn-and-flow/design.md). The code in
+[change 59](../changes/59-lesson-screen/design.md),
+[change 94](../changes/94-learn-and-flow/design.md) and
+[change 98](../changes/98-hand-shapes/design.md). The code in
 [`app/src/`](../../app/src/) has eight layers, lowest first:
 
 - [`math/`](../../app/src/math/): vectors and quaternions;
 - [`skeleton/`](../../app/src/skeleton/): the Stick+ figure as joints and
-  bones, pose limits, forward kinematics and inverse kinematics;
-- [`animation/`](../../app/src/animation/): keyframes, interpolation, the steps
+  bones, pose limits, forward kinematics and inverse kinematics. A pose holds
+  the root, the joint angles and, where shapes are set, for each hand the
+  weight of each hand shape ([`hands.ts`](../../app/src/skeleton/hands.ts),
+  [ADR 0016](../adr/0016-hand-shapes-in-poses.md));
+- [`animation/`](../../app/src/animation/): keyframes, which may also name the
+  shape of each hand, interpolation, the steps
   of the feet, evaluating a movement at a time, the transition from one pose to
   another, which blends or steps
   ([ADR 0013](../adr/0013-steps-as-foot-keys.md)), linking parts of movements
@@ -102,6 +107,7 @@ app's install and CI never run it, and nothing of it is in the build
 | `#/flow/1`, `#/flow/2` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The Flow of lesson 1 or 2, with `?times=` for the number of times ([LESSON-14.3](../specs/lessons/spec.md#scenario-lesson-143-the-flow-of-one-lesson)). A Flow records practice time and completes no lesson ([PROGRESS-2](../specs/progress/spec.md#requirement-progress-2-completed-lessons)). |
 | `#/movement/1`, `#/movement/2` | [`MovementScreen`](../../app/src/ui/MovementScreen.tsx) | The Movement screen, the movement player, given the movement of lesson 1 or 2. |
 | `#/session` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The sample lesson, on the development server only. The route is behind `import.meta.env.DEV`, so the build leaves it, the sample lesson and `test-planted.ts` out, and the address leads to Home there ([change 22](../changes/22-lesson-1/design.md)). |
+| `#/hands` | The hand shapes page | The figure in each hand shape, on the development server only; the build leaves it out, as it does `#/session` ([change 98](../changes/98-hand-shapes/design.md)). |
 
 - **React owns the screens** ([ADR 0008](../adr/0008-ui-framework-react.md));
   `useFigure` adds the canvas to them. The Three.js view stays imperative
@@ -129,8 +135,8 @@ app's install and CI never run it, and nothing of it is in the build
   ([VOICE-2.3](../specs/voice/spec.md#scenario-voice-23-putting-the-page-away)).
 
 One frame: the screen's clock takes the elapsed time and gives a pose;
-`forwardKinematics` gives world transforms; the view moves its meshes and
-renders. In the player, playback turns elapsed time into movement time and
+`forwardKinematics` gives world transforms; the view takes them, with the
+pose's hand shapes, moves its meshes and renders. In the player, playback turns elapsed time into movement time and
 `evaluate` gives the pose (interpolation, limit clamping, and plant constraints
 and steps through inverse kinematics). On the lesson page, the session advances
 by the elapsed time and takes the pose from `evaluate` while the figure moves or
@@ -146,8 +152,10 @@ The view is [`render/view.ts`](../../app/src/render/view.ts) with the figure
 meshes in [`render/figure.ts`](../../app/src/render/figure.ts).
 
 - **Meshes, not lines.** Bones are capsules, joints spheres, the head an
-  ellipsoid with a face marker, the hands two-coloured blocks and the feet
-  wedges, lit by a hemisphere light and a directional light that follows the
+  ellipsoid with a face marker and the feet wedges. Each hand is a palm, a
+  thumb of two parts and four fingers of three, light on the palm side and dark
+  on the back. Each hand shape is a set of bend angles, and a pose's weights mix
+  them. All are lit by a hemisphere light and a directional light that follows the
   camera. Thickness is in world units, so it does not depend on the device
   pixel ratio. The walking skeleton's lines were one device pixel thin on
   high-DPI screens, because WebGL ignores `linewidth` above 1. `Line2`, which

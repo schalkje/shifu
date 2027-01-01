@@ -31,7 +31,7 @@ Write the cases with exact values after the trial's answer: the exported names a
 - **Complexity:** medium
 - **Owns:** `docs/specs/figure-animation/spec.md`, `docs/adr/`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write ADR 0016 with status Accepted, apply the delta, and update the documents "Where it lands" names, except the lesson notes (T5).
 
