@@ -79,7 +79,7 @@ Run `npm --prefix app run voice:record`. It downloads the Kokoro model the first
 - **Complexity:** medium
 - **Owns:** `app/src/ui/`, `app/src/progress/`
 - **Covers:** SHELL-9.1, SHELL-9.2, SHELL-9.5, SHELL-9.6, PROGRESS-1.3, PROGRESS-2.3, LESSON-14.3
-- **Status:** todo
+- **Status:** done
 
 Decisions 9 to 11.
 

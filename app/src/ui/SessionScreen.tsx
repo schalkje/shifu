@@ -2,7 +2,9 @@
  * The lesson page, such as `#/lesson/1` (LESSON-9; decisions 7 and 8 of
  * `docs/changes/22-lesson-1/design.md`): plays its lesson from the start. What
  * it plays counts as practice, and reaching its end completes the lesson with
- * its number (PROGRESS-1 and 2). A voice speaks its cues while the screen is
+ * its number (PROGRESS-1 and 2). A Flow, such as `#/flow`, plays here too and
+ * completes none (decision 10 of `docs/changes/94-learn-and-flow/design.md`).
+ * A voice speaks its cues while the screen is
  * open (decision 8 of `docs/changes/21-voice-cues/design.md`), by playing
  * recordings (`docs/changes/58-recorded-voice/design.md`).
  *
@@ -26,8 +28,11 @@ import { LessonControls } from './LessonControls';
 
 export interface SessionScreenProps {
   readonly lesson: Lesson<StickPlusJointName>;
-  /** The lesson's place in the path, under which its completion is recorded. */
-  readonly number: number;
+  /**
+   * The lesson's place in the path, under which its completion is recorded;
+   * `null` for a Flow, which completes nothing.
+   */
+  readonly number: number | null;
 }
 
 function createSessionPlayer({ lesson, number }: SessionScreenProps) {
@@ -74,7 +79,7 @@ function createSessionPlayer({ lesson, number }: SessionScreenProps) {
       });
       const stopEvents = session.onEvent((event) => {
         // Skipped segments do not matter: the user reached the end.
-        if (event.type === 'completed') {
+        if (event.type === 'completed' && number !== null) {
           recorder.completed(number);
         }
       });

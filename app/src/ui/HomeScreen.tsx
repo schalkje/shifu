@@ -3,31 +3,51 @@
  * `docs/changes/23-home-progress/design.md`): the next step, the user's
  * progress and the path of the lessons. A completed lesson also links to its
  * movement's player (SHELL-9.4).
+ *
+ * A lesson with content offers Learn and Flow, and the main Flow stands beside the
+ * next step once lesson 1 is completed (SHELL-9.5 and 9.6; decisions 9 and 11 of
+ * `docs/changes/94-learn-and-flow/design.md`).
  */
 
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { Link } from 'react-router';
 import { LESSON_PATH, type PathLesson } from '../lessons/path';
 import { progressStore, today } from '../progress/app-progress';
-import { practiceMinutes, streak } from '../progress/progress';
+import { learnedInARow, practiceMinutes, streak } from '../progress/progress';
 import type { Progress } from '../progress/types';
 
 type OpenLesson = PathLesson & { readonly address: string };
 
-const OPEN_LESSONS = LESSON_PATH.filter((lesson): lesson is OpenLesson => lesson.address !== null);
+function isOpen(lesson: PathLesson): lesson is OpenLesson {
+  return lesson.address !== null;
+}
+
+const OPEN_LESSONS = LESSON_PATH.filter(isOpen);
 
 function isCompleted(progress: Progress, lesson: PathLesson): boolean {
   return Object.hasOwn(progress.completed, lesson.number);
 }
 
-/** The first open lesson not completed; when all are, the first one, to practise again. */
+/**
+ * Learn of the first open lesson not completed, with the main Flow beside it once
+ * there is one; when all are completed, the main Flow alone.
+ */
 function NextStep({ progress }: { readonly progress: Progress }) {
   const open = OPEN_LESSONS.find((lesson) => !isCompleted(progress, lesson));
-  const lesson = open ?? OPEN_LESSONS[0];
+  const hasFlow = learnedInARow(progress, OPEN_LESSONS.length) > 0;
   return (
-    <Link className="button-primary" to={lesson.address}>
-      {open ? `Start lesson ${lesson.number}` : `Practise lesson ${lesson.number} again`}
-    </Link>
+    <div className="next-step">
+      {open && (
+        <Link className="button-primary" to={open.address}>
+          {`Start lesson ${open.number}`}
+        </Link>
+      )}
+      {hasFlow && (
+        <Link className={open ? 'button-secondary' : 'button-primary'} to="/flow">
+          Flow
+        </Link>
+      )}
+    </div>
   );
 }
 
@@ -53,12 +73,52 @@ function ProgressLine({ progress }: { readonly progress: Progress }) {
   );
 }
 
+/**
+ * Learn and Flow of one lesson, and how many times the Flow goes, which is not
+ * stored. The names say which lesson, so that a screen reader tells them apart.
+ */
+function LessonModes({ lesson }: { readonly lesson: OpenLesson }) {
+  const [times, setTimes] = useState('3');
+  return (
+    <span className="path-modes">
+      <Link to={lesson.address} aria-label={`Learn lesson ${lesson.number}`}>
+        Learn
+      </Link>
+      <Link
+        to={`/flow/${lesson.number}?times=${times}`}
+        aria-label={`Flow of lesson ${lesson.number}`}
+      >
+        Flow
+      </Link>
+      <select
+        aria-label={`Times for the Flow of lesson ${lesson.number}`}
+        value={times}
+        onChange={(event) => setTimes(event.target.value)}
+      >
+        <option value="1">1 time</option>
+        <option value="2">2 times</option>
+        <option value="3">3 times</option>
+      </select>
+    </span>
+  );
+}
+
 function PathItem({ lesson, completed }: { lesson: PathLesson; completed: boolean }) {
   const label = `${lesson.number}. ${lesson.name}`;
   return (
     <li>
-      {lesson.address === null ? <span>{label}</span> : <Link to={lesson.address}>{label}</Link>}
-      {lesson.address === null && <span className="path-status">Coming soon</span>}
+      {isOpen(lesson) ? (
+        <>
+          {/* Learn until the lesson is completed, then its Flow. */}
+          <Link to={completed ? `/flow/${lesson.number}` : lesson.address}>{label}</Link>
+          <LessonModes lesson={lesson} />
+        </>
+      ) : (
+        <>
+          <span>{label}</span>
+          <span className="path-status">Coming soon</span>
+        </>
+      )}
       {completed && (
         <span className="path-status path-completed">
           <span aria-hidden="true">✓</span>
