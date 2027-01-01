@@ -19,7 +19,7 @@ the design. The format is in
 - **Complexity:** high
 - **Owns:** `docs/changes/94-learn-and-flow/test-design.md`
 - **Covers:** LESSON-1.4, LESSON-10.3, LESSON-14.1, LESSON-14.2, LESSON-14.3, LESSON-14.4, LESSON-14.5, LESSON-14.6, LESSON-15.1, LESSON-15.2, LESSON-15.3, SHELL-9.1, SHELL-9.2, SHELL-9.5, SHELL-9.6, PROGRESS-1.3, PROGRESS-2.3
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values, the exported names and types, the words and times of the Flow's cues after the trial's answer, and which present cases change (Home's links, the count of shipped lessons).
 
