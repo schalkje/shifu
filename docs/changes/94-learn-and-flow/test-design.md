@@ -275,7 +275,7 @@ Spans with one pair, as start and duration; `b` is a blend, `h` a hold, `d` a ro
 ### Trial breaks
 
 T7 makes each, sees the named case fail, and reverts it: in `link.ts` no `flat`
-key at a join (15.1 d and e); in `mirror.ts` the plane at `x = 0` (15.2 a); in
+key at a join (15.1 d and f); in `mirror.ts` the plane at `x = 0` (15.2 a); in
 lesson 1's `flow` no `mirroredText` (14.5 a).
 
 ## Cases
