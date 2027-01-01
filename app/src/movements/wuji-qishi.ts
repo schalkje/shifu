@@ -11,7 +11,8 @@
  * 3. Rising (6 to 10 s): both arms rise forward to shoulder height, the elbows
  *    slightly bent, the wrists soft, the palms turning down.
  * 4. Lowering (10 to 14 s): the arms lower to the front of the abdomen, palms
- *    down, while the pelvis drops and the knees bend.
+ *    down, while the pelvis drops and the knees bend. The wrists seat and the
+ *    palms settle (FIGURE-8.3).
  * 5. Settling (14 to 16 s): a still hold of the lowered pose.
  *
  * The feet step as foot keys (ADR 0013), so there are no plant constraints: a
@@ -19,13 +20,16 @@
  * carry the weight shift, and the pelvis stays a little below its rest height,
  * which keeps the knees soft.
  *
+ * The palms are relaxed while the arms hang and rise, and settled, with the
+ * wrist bent up, once they have pressed down.
+ *
  * Right-side angles mirror the left ones: x is equal, y and z are negated.
  * Every keyed angle and the curves between keys stay inside the Stick+ limits.
  */
 
 import type { FootSteps, Keyframe, Movement } from '../animation/types';
 import { STICK_PLUS_SOLE } from '../skeleton/stickplus';
-import type { StickPlusJointName } from '../skeleton/types';
+import type { HandShape, StickPlusJointName } from '../skeleton/types';
 
 /**
  * The phase boundaries in seconds: the start of the step, its end, the arms at
@@ -40,11 +44,13 @@ export const WUJI_QISHI_PHASES = {
   end: 16,
 } as const;
 
-/** The arms' angles at one moment, left side; the right side mirrors them. */
+/** The arms' angles and hands at one moment, left side; the right side mirrors them. */
 interface ArmPose {
   readonly shoulder: { readonly x: number; readonly y: number; readonly z: number };
   readonly elbow: { readonly x: number; readonly y: number };
   readonly wrist: { readonly x: number; readonly z: number };
+  /** The shape of both hands. */
+  readonly hand: HandShape;
 }
 
 /** The pelvis from its rest place, metres: x to the figure's left, y up. */
@@ -54,7 +60,7 @@ interface Pelvis {
 }
 
 function key(time: number, root: Pelvis, arm: ArmPose): Keyframe<StickPlusJointName> {
-  const { shoulder, elbow, wrist } = arm;
+  const { shoulder, elbow, wrist, hand } = arm;
   return {
     time,
     root,
@@ -66,6 +72,7 @@ function key(time: number, root: Pelvis, arm: ArmPose): Keyframe<StickPlusJointN
       leftWrist: { x: wrist.x, z: wrist.z },
       rightWrist: { x: wrist.x, z: -wrist.z },
     },
+    hands: { left: hand, right: hand },
   };
 }
 
@@ -73,18 +80,22 @@ const HANGING: ArmPose = {
   shoulder: { x: 0, y: 0, z: 8 },
   elbow: { x: -8, y: 0 },
   wrist: { x: 0, z: 0 },
+  hand: 'relaxed',
 };
 
 const RAISED: ArmPose = {
   shoulder: { x: -80, y: -40, z: 6 },
   elbow: { x: -10, y: -40 },
   wrist: { x: 8, z: 0 },
+  hand: 'relaxed',
 };
 
+/** Pressed down: a positive wrist z on the left lifts the fingers, which seats the wrist. */
 const LOWERED: ArmPose = {
   shoulder: { x: -20, y: -30, z: 10 },
   elbow: { x: -60, y: -70 },
-  wrist: { x: 5, z: 0 },
+  wrist: { x: 5, z: 50 },
+  hand: 'settled',
 };
 
 /** Standing with soft knees: over both feet together, then in the middle of the wide stance. */

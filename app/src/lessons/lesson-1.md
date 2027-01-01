@@ -4,20 +4,21 @@ Part of the [Shifu documentation](../../../README.md#documentation). It
 describes [`lesson-1.ts`](lesson-1.ts), which teaches the movement in
 [`wuji-qishi.ts`](../movements/wuji-qishi.ts).
 
-This page says which published reference each phase of the movement and each
-cue of lesson 1 follows
+This page says which published reference each phase of the movement, each palm
+and each cue of lesson 1 follows
 ([LESSON-12](../../../docs/specs/lessons/spec.md#requirement-lesson-12-lesson-1)).
 
 To check the lesson, go through the tables below, row by row. Open the
-reference and see that it says what the row says. Where the row says "None",
-judge the reason. Then play the lesson, and the
+reference and see that it says what the row says. Where the row says "None" or
+"Shifu's own", judge the reason. Then play the lesson, and the
 [Movement screen](../../README.md#the-movement-screen), and see that the figure
 does what the phase table says. A changed cue is changed here too: a test
 compares the texts with the lesson.
 
 ## References
 
-All were read on 2026-12-28. They are web pages, not official texts.
+Y was read on 2027-01-01, the others on 2026-12-28. They are web pages, not
+official texts.
 
 - **W:** Tai Chi Wuji,
   [24-step form](https://www.taichiwuji.com/forms/24-step-tai-chi/).
@@ -29,6 +30,9 @@ All were read on 2026-12-28. They are web pages, not official texts.
   [Tai Chi Chuan handout](https://www.cuhk.edu.hk/peu/Intranet/subjectmaterials/handouts/2025/NTC_e.pdf).
 - **H:** Harvard Health,
   [The health benefits of tai chi](https://www.harvardhealth.org/staying-healthy/the-health-benefits-of-tai-chi).
+- **Y:** Yang Zhenduo,
+  [Palm Methods](https://2009.yangfamilytaichi.com/articles/palm-methods/),
+  translated by Louis Swaim.
 
 ## The movement
 
@@ -38,7 +42,14 @@ All were read on 2026-12-28. They are web pages, not official texts.
 | Step | It moves its weight to the right foot, then steps left to shoulder width. | G, W |
 | Rise | The arms rise to shoulder height, palms down. | W, E, G |
 | Lowering | The arms lower to the front of the abdomen while the knees bend. | W, G, E |
-| Finish | The knees stay slightly bent. | None: none of the five says so. It is Shifu's choice, because the next movement starts from there. |
+| Finish | The knees stay slightly bent. | None: none of W, E, G, C and H says so. It is Shifu's choice, because the next movement starts from there. |
+
+## The palms
+
+| Moment | Palm | Follows |
+|---|---|---|
+| Arms hanging, and rising | relaxed | Y, which names both as palms without a seated wrist |
+| Arms pressing down, and the lowered pose | settled, with the wrist bent | Shifu's own choice, from Y's downward palm |
 
 ## The cues
 

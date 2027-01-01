@@ -444,12 +444,13 @@ describe('Wuji to Qi Shi: the phases', () => {
     const world = worldAt(14);
     for (const side of SIDES) {
       const hand = world[`${side}HandTip`].position;
+      const wrist = world[`${side}Wrist`].position;
       const shoulder = world[`${side}Shoulder`].position;
-      expect(hand.y, side).toBeGreaterThanOrEqual(0.9);
-      expect(hand.y, side).toBeLessThanOrEqual(1.05);
+      expect(wrist.y, side).toBeGreaterThanOrEqual(0.9);
+      expect(wrist.y, side).toBeLessThanOrEqual(1.05);
       expect(hand.z - world.pelvis.position.z, side).toBeGreaterThanOrEqual(0.15);
       expect(Math.abs(hand.x - shoulder.x), side).toBeLessThanOrEqual(0.15);
-      expect(palmY(14, side), side).toBeLessThanOrEqual(-0.9);
+      expect(palmY(14, side), side).toBeLessThanOrEqual(-0.7);
     }
   });
 
@@ -463,7 +464,8 @@ describe('Wuji to Qi Shi: the phases', () => {
     for (const side of SIDES) {
       const y = (t: number) => posAt(t, `${side}HandTip`).y;
       expect(y(10) - y(0), side).toBeGreaterThanOrEqual(0.3);
-      expect(y(10) - y(14), side).toBeGreaterThanOrEqual(0.25);
+      const wristY = (t: number) => posAt(t, `${side}Wrist`).y;
+      expect(wristY(10) - wristY(14), side).toBeGreaterThanOrEqual(0.25);
       expect(flexion(10, side) - flexion(0, side), side).toBeLessThanOrEqual(5);
     }
   });

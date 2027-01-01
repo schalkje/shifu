@@ -67,7 +67,7 @@ Decisions 4, 6 and 8, from what the trial settled. `dispose` still releases ever
 - **Complexity:** medium
 - **Owns:** `app/src/movements/`, `app/src/lessons/lesson-1.md`, `app/src/lessons/lesson-2.md`
 - **Covers:** FIGURE-8.3, FIGURE-21.5
-- **Status:** todo
+- **Status:** done
 
 The shapes and the settled palm's wrist angles (decision 7), within the joint limits, and the notes of both lessons with the reference each palm follows.
 
