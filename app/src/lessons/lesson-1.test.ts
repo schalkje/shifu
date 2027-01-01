@@ -107,6 +107,11 @@ describe('lesson 1: the course', () => {
     expect(LESSON_1.segments).toEqual(SCRIPT);
   });
 
+  it('LESSON-12.1 b: no segment has a movement or a label of its own, and no span a label', () => {
+    expect(LESSON_1.segments.filter((s) => 'movement' in s || 'label' in s)).toEqual([]);
+    expect(newSession().spans.filter((span) => 'label' in span)).toEqual([]);
+  });
+
   it('LESSON-12.1 c: the plan takes 104.8 s, between 1:30 and 2:00', () => {
     const { spans, totalDuration } = newSession();
     expect(spans.map((s) => [s.kind, s.segment, s.repetition])).toEqual(

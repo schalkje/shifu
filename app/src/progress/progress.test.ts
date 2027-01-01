@@ -5,6 +5,7 @@ import {
   completeLesson,
   dayOf,
   emptyProgress,
+  learnedInARow,
   parseProgress,
   practiceMinutes,
   streak,
@@ -229,4 +230,18 @@ describe('a stored text', () => {
       expect(parseProgress(text)).toEqual({ kind: 'newer' });
     },
   );
+});
+
+describe('the lessons learned', () => {
+  it.each([
+    [[], 0],
+    [[1], 1],
+    [[1, 2], 2],
+    [[2], 0],
+    [[1, 3], 1],
+    [[1, 2, 3], 2],
+  ])('LESSON-14.2 a: with %j completed and 2 open it counts %i', (completed, learned) => {
+    const progress = P(Object.fromEntries(completed.map((lesson) => [String(lesson), T])), {});
+    expect(learnedInARow(progress, 2)).toBe(learned);
+  });
 });

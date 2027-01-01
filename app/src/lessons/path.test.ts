@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { LESSON_PATH } from './path';
+import { LESSON_PATH, PATH_LESSONS } from './path';
 
 /** "The path" of the test design, in order. */
 const NAMES = [
@@ -52,5 +52,15 @@ describe('the lesson path', () => {
     ]);
     expect(LESSON_PATH[0].address).toBe('/lesson/1');
     expect(LESSON_PATH[1].address).toBe('/lesson/2');
+  });
+});
+
+describe('the lessons a Flow leads through', () => {
+  it('LESSON-14.2 d: are the first lessons of the path, those with an address, each with a part', () => {
+    const open = LESSON_PATH.filter((lesson) => lesson.address !== null);
+    expect(PATH_LESSONS).toHaveLength(open.length);
+    expect(open.map((lesson) => lesson.number)).toEqual(open.map((_, index) => index + 1));
+    expect(PATH_LESSONS.map((lesson) => lesson.title)).toEqual(open.map((lesson) => lesson.name));
+    expect(PATH_LESSONS.filter((lesson) => lesson.flow === undefined)).toEqual([]);
   });
 });

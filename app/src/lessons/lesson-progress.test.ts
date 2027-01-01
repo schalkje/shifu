@@ -5,6 +5,9 @@ import { WUJI_QISHI } from '../movements/wuji-qishi';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { StickPlusJointName } from '../skeleton/types';
 import { deepFreeze } from '../testing/helpers';
+import { lessonFlow } from './flow';
+import { LESSON_1 } from './lesson-1';
+import { LESSON_2 } from './lesson-2';
 import { type LessonProgress, lessonProgress } from './lesson-progress';
 import { SAMPLE_LESSON } from './sample-lesson';
 import { createSession } from './session';
@@ -163,5 +166,56 @@ describe('the progress of a lesson', () => {
     }
     expect(session.getSnapshot().state).toBe('completed');
     expect(percent).toBe(100);
+  });
+});
+
+describe('named parts', () => {
+  const F1 = lessonFlow('1', '1') as StickLesson;
+  const F2 = lessonFlow('2', '1') as StickLesson;
+
+  const stateAt = (lesson: StickLesson, t: number) => {
+    const session = newSession(lesson);
+    session.play();
+    session.advance(t * 1000);
+    const { label, percent } = progressOf(session);
+    return [label, percent];
+  };
+
+  it('LESSON-10.3 a: the Flow of lesson 1 names the part it is in', () => {
+    const { label, percent } = progressOf(newSession(F1));
+    expect([label, percent]).toEqual(['Settle', 0]);
+    expect([18, 25, 39, 50.4, 60.4].map((t) => stateAt(F1, t))).toEqual([
+      ['Round 1 of 2', 32],
+      ['Round 2 of 2', 42],
+      ['Close', 64],
+      ['Close', 82],
+      ['Completed', 100],
+    ]);
+  });
+
+  it('LESSON-10.3 b: the return and the rest belong to the round they lead into', () => {
+    expect([40, 50, 60].map((t) => stateAt(F2, t))).toEqual([
+      ['Round 2 of 2', 40],
+      ['Round 2 of 2', 45],
+      ['Round 2 of 2', 56],
+    ]);
+  });
+
+  it('LESSON-10.3 c: with three pairs each round after the first has a rest of the same name', () => {
+    const flow = lessonFlow('2', '3') as StickLesson;
+    const labels = newSession(flow)
+      .spans.filter((span) => span.kind !== 'blend')
+      .map((span) => stateAt(flow, span.start + 0.5)[0]);
+    expect(labels).toEqual([
+      'Settle',
+      'Round 1 of 6',
+      ...[2, 3, 4, 5, 6].flatMap((n) => [`Round ${n} of 6`, `Round ${n} of 6`]),
+      'Close',
+    ]);
+  });
+
+  it('LESSON-10.3 d: a lesson counts its rounds as before', () => {
+    expect(stateAt(LESSON_1, 1)[0]).toBe('Round 1 of 5');
+    expect(stateAt(LESSON_2, 1)[0]).toBe('Round 1 of 6');
   });
 });

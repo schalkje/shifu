@@ -91,7 +91,7 @@ Decisions 9 to 11.
 - **Complexity:** high
 - **Owns:** `app/src/animation/`, `app/src/lessons/`, `app/src/progress/`, `app/src/voice/`
 - **Covers:** LESSON-1.4, LESSON-10.3, LESSON-14.1, LESSON-14.2, LESSON-14.3, LESSON-14.4, LESSON-14.5, LESSON-14.6, LESSON-15.1, LESSON-15.2, LESSON-15.3, PROGRESS-1.3, PROGRESS-2.3
-- **Status:** todo
+- **Status:** done
 
 The unit cases of the test design, and a test that Learn of lessons 1 and 2 is unchanged. Each file finishes within about a minute.
 
