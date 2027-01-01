@@ -10,9 +10,9 @@ const VIEWPORT = { width: 1280, height: 720 };
 // another test, slows the app down and makes them fail.
 const REAL_TIME = /@real-time/;
 // The app shell (#37), the recorded voice (#58), the lesson screen (#59), the
-// Flows (#94) and lessons 1 (#22) and 2 (#24), tested in WebKit too, the engine of
-// the iPhone's browser.
-const APP_SHELL = /(shell|theme|bar|voice|flow|lesson-screen|lesson-1|lesson-2)\.spec\.ts/;
+// Flows (#94), lessons 1 (#22) and 2 (#24) and the hand shapes (#98, the page
+// `hands`), tested in WebKit too, the engine of the iPhone's browser.
+const APP_SHELL = /(shell|theme|bar|voice|flow|lesson-screen|lesson-1|lesson-2|hands)\.spec\.ts/;
 
 export default defineConfig({
   testDir: 'e2e',

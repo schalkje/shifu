@@ -91,7 +91,7 @@ The unit cases of the test design. Present tests change only where the test desi
 - **Complexity:** medium
 - **Owns:** `app/e2e/`, `app/playwright.config.ts`
 - **Covers:** FIGURE-22.1, FIGURE-22.3
-- **Status:** todo
+- **Status:** done
 
 The development page `#/hands` shows every shape in both themes, with pictures on request, and the present end-to-end tests pass with the new hands. In Chromium and WebKit.
 

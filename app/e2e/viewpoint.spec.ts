@@ -54,10 +54,10 @@ interface Faces {
   ccw: number;
 }
 
-/** A frame is 40 draws: the figure's 38 meshes, the ground and the grid. */
+/** A frame is 96 draws: the figure's 94 meshes, 30 of them in each hand, the ground and the grid. */
 const FRAMES = {
-  mirrored: { cw: 38, ccw: 2 },
-  plain: { cw: 0, ccw: 40 },
+  mirrored: { cw: 94, ccw: 2 },
+  plain: { cw: 0, ccw: 96 },
 } as const;
 
 type FrameKind = keyof typeof FRAMES;
@@ -100,9 +100,9 @@ async function expectOpensMirrored(page: Page): Promise<void> {
       await step(page);
       return (await facesOf(page)).cw;
     })
-    .toBeGreaterThanOrEqual(38);
+    .toBeGreaterThanOrEqual(94);
   const { cw, ccw } = await facesOf(page);
-  expect(cw, `${cw} clockwise and ${ccw} counter-clockwise draws`).toBe(19 * ccw);
+  expect(cw, `${cw} clockwise and ${ccw} counter-clockwise draws`).toBe(47 * ccw);
 }
 
 /** `action` draws exactly one frame of this kind. */

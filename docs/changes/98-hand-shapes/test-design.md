@@ -170,12 +170,13 @@ straight wrist, positive for a seated one.
 
 ### Present tests that change
 
-Only these two, both in `movements/wuji-qishi.test.ts`:
+Two in `movements/wuji-qishi.test.ts`, and the draw counts of one end-to-end file:
 
 | Test | Change |
 |---|---|
 | `FIGURE-8.1: at 14 s the hands are in front of the abdomen, palms down` | The height 0.9 to 1.05 is that of `<side>Wrist` instead of `<side>HandTip` († .995; the lifted tip is at 1.108). `palmY` is at most -0.7 instead of -0.9 († -.777), the bound of FIGURE-21.3 e. The other lines stay on the tip |
 | `FIGURE-8.1: the hands rise by 10 s and fall by 14 s, ...` | The fall of at least 0.25 is that of `<side>Wrist` († .349; the tip falls .236). The rise stays on the tip |
+| `e2e/viewpoint.spec.ts`, the winding-order probe | It counts one draw per mesh. The figure had 38 meshes, 4 of them hands; a hand now has 30, so 94. With the ground and the grid a frame is 96 draws instead of 40. Found by T7: this design first missed it |
 
 All others pass unchanged. Those that come closest to this change:
 
