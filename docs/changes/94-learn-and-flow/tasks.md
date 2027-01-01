@@ -127,6 +127,6 @@ Reads the whole change against the specs, the design and the issue. Build commit
 - **Complexity:** low
 - **Owns:** `docs/changes/94-learn-and-flow/evidence/`
 - **Covers:** SHELL-9.1, SHELL-9.2, SHELL-9.5, SHELL-9.6
-- **Status:** todo
+- **Status:** done
 
 Pictures of Home with no, one and both lessons completed, and of the lesson page in Flow, on a phone and a laptop, from the reviewed code.
