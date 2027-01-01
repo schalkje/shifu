@@ -8,7 +8,7 @@ This page says which published reference each phase of the movement and each
 cue of lesson 2 follows
 ([LESSON-13](../../../docs/specs/lessons/spec.md#requirement-lesson-13-lesson-2)).
 
-To check the lesson, go through the two tables below, row by row. Open the
+To check the lesson, go through the tables below, row by row. Open the
 reference and see that it says what the row says. Where the row says "None" or
 "Shifu's own", judge the reason. Then play the lesson, and the
 [Movement screen](../../README.md#the-movement-screen) at `#/movement/2`, and
@@ -85,3 +85,33 @@ marker.
 | 6 | 13.5 | Out, right hand opens. | out | G, E |
 | 6 | 17 | And in. | in | G, E |
 | 6 | 21.5 | And out. Well done. | out | G, E |
+
+## In Flow
+
+What a [Flow](../../../docs/specs/lessons/spec.md#requirement-lesson-14-flow) uses
+of this lesson: the movement from 1 to 25 s at full speed, with these cues. "At" is
+movement time in seconds. "Mirrored" is what the cue says in a mirrored round, where
+left and right are swapped, and follows the same references. "-" there means the
+same text. When a round ends with this form, the figure stands still for 8 s before
+the next one, which is Shifu's own choice.
+
+| Kind | At | Text | Mirrored | Breath | Follows |
+|---|---|---|---|---|---|
+| Flow | 1 | Breathe in, and hold the ball. | - | in | G, E |
+| Flow | 5.5 | Breathe out, left hand opens. | Breathe out, right hand opens. | out | G, E |
+| Flow | 9 | In, and hold the ball. | - | in | G, E |
+| Flow | 13.5 | Breathe out, right hand opens. | Breathe out, left hand opens. | out | G, E |
+| Flow | 17 | In, and hold the ball. | - | in | G, E |
+| Flow | 21.5 | Breathe out, left hand opens. | Breathe out, right hand opens. | out | G, E |
+
+The camera turns to show each step, and back. "From" and "To" are movement time in
+seconds, "Angle" is in degrees; a negative angle turns to the other side. In a
+mirrored round it turns the other way, so the same side of the movement is seen. When
+and how far is Shifu's own choice: the angles are those of rounds 1 and 3, which show
+the two sides.
+
+| Kind | From | To | Angle | Shows |
+|---|---|---|---|---|
+| Turn | 2 | 8 | 35 | The left hand opening over the left step. |
+| Turn | 10 | 16 | -35 | The right hand opening over the right step. |
+| Turn | 18 | 24 | 35 | The left hand opening over the left step again. |

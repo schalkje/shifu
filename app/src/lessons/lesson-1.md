@@ -8,7 +8,7 @@ This page says which published reference each phase of the movement and each
 cue of lesson 1 follows
 ([LESSON-12](../../../docs/specs/lessons/spec.md#requirement-lesson-12-lesson-1)).
 
-To check the lesson, go through the two tables below, row by row. Open the
+To check the lesson, go through the tables below, row by row. Open the
 reference and see that it says what the row says. Where the row says "None",
 judge the reason. Then play the lesson, and the
 [Movement screen](../../README.md#the-movement-screen), and see that the figure
@@ -64,3 +64,26 @@ marker.
 | 5 | 10 | Breathe out. Well done. | out | G, C |
 
 No cue says that the breath stays natural, though the references (W, C) do.
+
+## In Flow
+
+What a [Flow](../../../docs/specs/lessons/spec.md#requirement-lesson-14-flow) uses
+of this lesson: the movement from 2 to 14 s at full speed, with these cues. "At" is
+movement time in seconds. "Mirrored" is what the cue says in a mirrored round, where
+left and right are swapped, and follows the same references. "-" there means the
+same text, and under "Breath" no breath marker.
+
+| Kind | At | Text | Mirrored | Breath | Follows |
+|---|---|---|---|---|---|
+| Flow | 2 | Step left. | Step right. | - | W, E, G |
+| Flow | 6 | Breathe in, arms float up. | - | in | G, C (breath); E |
+| Flow | 10 | Breathe out, and sink down. | - | out | G, C (breath); W, E, G |
+
+The camera turns to show the movement, and back. "From" and "To" are movement time
+in seconds, "Angle" is in degrees. In a mirrored round it turns the other way, so the
+same side of the movement is seen. When and how far is Shifu's own choice: the
+angle is that of round 1, which shows the movement.
+
+| Kind | From | To | Angle | Shows |
+|---|---|---|---|---|
+| Turn | 5 | 12 | 45 | The arms rising and sinking, from the side. |

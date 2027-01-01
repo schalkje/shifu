@@ -30,13 +30,22 @@ session, as practice on the current day of the device's calendar.
 
 **Verified by:** [`recorder.test.ts`](../../../app/src/progress/recorder.test.ts), [`home.spec.ts`](../../../app/e2e/home.spec.ts)
 
+#### Scenario PROGRESS-1.3: A Flow counts
+
+- **WHEN** a Flow plays
+- **THEN** the time it plays is added to today's practice
+- **AND** the shortest full Flow is at least 60 s, so that the day counts in the streak
+
+**Verified by:** [`flow.test.ts`](../../../app/src/lessons/flow.test.ts), [`flow.spec.ts`](../../../app/e2e/flow.spec.ts)
+
 ### Requirement PROGRESS-2: Completed lessons
 
-The app SHALL record a lesson as completed when its session plays to its end.
+The app SHALL record a lesson as completed when its session in Learn plays to its
+end.
 
 #### Scenario PROGRESS-2.1: To the end
 
-- **WHEN** a session emits `completed`, with or without skipped segments
+- **WHEN** a session in Learn emits `completed`, with or without skipped segments
 - **THEN** its lesson is recorded as completed, with the day of the first time
 
 **Verified by:** [`progress.test.ts`](../../../app/src/progress/progress.test.ts), [`home.spec.ts`](../../../app/e2e/home.spec.ts)
@@ -47,6 +56,13 @@ The app SHALL record a lesson as completed when its session plays to its end.
 - **THEN** no lesson is recorded as completed
 
 **Verified by:** [`home.spec.ts`](../../../app/e2e/home.spec.ts)
+
+#### Scenario PROGRESS-2.3: A Flow completes nothing
+
+- **WHEN** a Flow plays to its end
+- **THEN** no lesson is recorded as completed
+
+**Verified by:** [`flow.spec.ts`](../../../app/e2e/flow.spec.ts)
 
 ### Requirement PROGRESS-3: Streak
 

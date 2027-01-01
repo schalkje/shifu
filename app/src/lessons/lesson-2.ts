@@ -5,6 +5,10 @@
  * whole movement twice at full speed. It turns once in every other round, so
  * that a round seen from the side is followed by one seen from the front.
  *
+ * `flow` is the form in a Flow (LESSON-14; decisions 2, 7 and 8 of
+ * `docs/changes/94-learn-and-flow/design.md`): the three bow steps, with words for
+ * both sides and a turn for each step. Why it turns is in `lesson-2.md` too.
+ *
  * The references each cue follows are in `lesson-2.md`, beside this file. A cue
  * changed here is changed there too.
  */
@@ -82,4 +86,37 @@ export const LESSON_2: Lesson<StickPlusJointName> = {
       [21.5, 'And out. Well done.', 'out'],
     ]),
   ],
+  flow: {
+    from: 1,
+    to: 25,
+    rest: 8,
+    cues: [
+      { at: 1, text: 'Breathe in, and hold the ball.', breath: 'in' },
+      {
+        at: 5.5,
+        text: 'Breathe out, left hand opens.',
+        mirroredText: 'Breathe out, right hand opens.',
+        breath: 'out',
+      },
+      { at: 9, text: 'In, and hold the ball.', breath: 'in' },
+      {
+        at: 13.5,
+        text: 'Breathe out, right hand opens.',
+        mirroredText: 'Breathe out, left hand opens.',
+        breath: 'out',
+      },
+      { at: 17, text: 'In, and hold the ball.', breath: 'in' },
+      {
+        at: 21.5,
+        text: 'Breathe out, left hand opens.',
+        mirroredText: 'Breathe out, right hand opens.',
+        breath: 'out',
+      },
+    ],
+    turns: [
+      { from: 2, to: 8, angle: 35 },
+      { from: 10, to: 16, angle: -35 },
+      { from: 18, to: 24, angle: 35 },
+    ],
+  },
 };

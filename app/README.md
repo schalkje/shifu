@@ -5,7 +5,8 @@ Part of the [Shifu documentation](../README.md#documentation).
 The Shifu web app shows Stick+, an articulated 3D figure, performing the Wuji
 to Qi Shi opening and Part the Wild Horse's Mane. It opens on a Home screen with
 your progress and the lesson path, which leads to lessons 1 and 2, a guided
-lesson of each movement. Once you have completed a lesson, you can also study
+lesson of each movement (Learn), and to a Flow, which leads you through the forms
+without teaching them again. Once you have completed a lesson, you can also study
 its movement in a player. The stack is
 decided in [ADR 0006](../docs/adr/0006-web-technology-stack.md), React for the
 UI in [ADR 0008](../docs/adr/0008-ui-framework-react.md) and the routing in
@@ -24,13 +25,19 @@ The address `#/`. An unknown address leads here. From top to bottom it has:
 
 - the title and its line;
 - the primary button, **Start lesson 1** or **Start lesson 2** for the first
-  lesson not yet completed, or **Practise lesson 1 again** once both are; it
-  opens [lesson 1](#lesson-1) or [lesson 2](#lesson-2);
+  lesson not yet completed, which opens [lesson 1](#lesson-1) or
+  [lesson 2](#lesson-2), or **Flow** once both are, which starts the main
+  [Flow](#flow);
+- a second button, **Flow**, beside it once lesson 1 is completed and lesson 2 is
+  not;
 - your progress: the minutes practised and the days in a row, once there is
   something to show;
-- **Yang 24**, the path of its 24 lessons. Lessons 1 and 2 are links; the others
-  say "Coming soon". A completed lesson also has a **Study the movement** link,
-  which opens [the Movement screen](#the-movement-screen).
+- **Yang 24**, the path of its 24 lessons. Lessons 1 and 2 each have their name as
+  a link, **Learn**, **Flow** and a list to choose 1, 2 or 3 times for that Flow;
+  the others say "Coming soon". The name opens Learn until the lesson is
+  completed, and after that its Flow, as many times as chosen. A completed lesson also has a
+  **Study the movement** link, which opens
+  [the Movement screen](#the-movement-screen).
 
 The exact rules are
 [SHELL-9](../docs/specs/app-shell/spec.md#requirement-shell-9-home).
@@ -48,7 +55,7 @@ developer tools. Then reload the page.
 
 ### Lesson 1
 
-The address `#/lesson/1` plays lesson 1, a guided lesson of under 2 minutes, as
+The address `#/lesson/1` plays lesson 1 (Learn), a guided lesson of under 2 minutes, as
 soon as it opens ([lessons spec](../docs/specs/lessons/spec.md)). It has five
 rounds of the movement, the first three at half speed
 ([LESSON-12](../docs/specs/lessons/spec.md#requirement-lesson-12-lesson-1)). The
@@ -97,6 +104,23 @@ screen and controls of lesson 1
 references its teaching follows are in
 [`lesson-2.md`](src/lessons/lesson-2.md).
 
+### Flow
+
+A Flow is for doing forms you know. You stand still, do the form at full speed in
+pairs of rounds, one as taught and one mirrored, and stand still again. Cues name
+the breath, and the side you are on. It has the screen and controls of lesson 1.
+How it runs is in
+[LESSON-14](../docs/specs/lessons/spec.md#requirement-lesson-14-flow).
+
+- **The main Flow**, at `#/flow`, links the lessons you have completed, from
+  lesson 1 on, in three pairs. Start it with the **Flow** button on Home.
+- **The Flow of one lesson**, at `#/flow/1` or `#/flow/2`, plays that lesson's
+  form alone, completed or not. On Home, choose the number of times in the list
+  beside the lesson and press its **Flow** link. One time is one pair.
+
+The time a Flow plays counts as practice, but a Flow does not complete a lesson:
+only Learn does ([progress spec](../docs/specs/progress/spec.md)).
+
 ### The Movement screen
 
 The addresses `#/movement/1` and `#/movement/2` play the movement of lesson 1 or
@@ -143,6 +167,8 @@ The Movement screen's drawer and the lesson page's **More** panel have them.
 - On the lesson page the camera also turns by itself, towards the angle the
   lesson asks for at each moment, and back to the front
   ([LESSON-11](../docs/specs/lessons/spec.md#requirement-lesson-11-gentle-turning)).
+  A Flow has turns of its own
+  ([LESSON-14.6](../docs/specs/lessons/spec.md#scenario-lesson-146-the-camera-turns-in-a-flow)).
   Once you move the camera by a drag, Rotation, Front, Side or Rear, it stays
   where you put it, until **Follow me** starts the turning again. **Mirror** does
   not stop it. The camera does not turn by itself when your device asks for
@@ -170,7 +196,7 @@ Run all commands from `app/`.
 | `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js and React ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences), [ADR 0008](../docs/adr/0008-ui-framework-react.md#consequences)). |
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium webkit` | One-time download of the browsers the e2e tests use. On Linux, add `--with-deps`. |
-| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the tests of the app shell, the voice and the lesson screen (`shell`, `theme`, `bar`, `voice`, `lesson-screen`, `lesson-1` and `lesson-2.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The tests make no sound: headless Chromium is muted, and `e2e/fixtures.ts` sets every real audio element to volume 0, so a spec imports `test` and `expect` from `./fixtures`, not from `@playwright/test`; the lint checks that. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to the `evidence/` folders of the changes in `docs/changes/` whose tests take them. |
+| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the tests of the app shell, the voice and the lesson screen (`shell`, `theme`, `bar`, `voice`, `flow`, `lesson-screen`, `lesson-1` and `lesson-2.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The tests make no sound: headless Chromium is muted, and `e2e/fixtures.ts` sets every real audio element to volume 0, so a spec imports `test` and `expect` from `./fixtures`, not from `@playwright/test`; the lint checks that. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to the `evidence/` folders of the changes in `docs/changes/` whose tests take them. |
 | `npm run test:e2e:chromium-1`, `:chromium-2`, `:webkit`, `:webkit-real-time`, `:chromium-real-time` | The same suite in five parts, for CI: the projects `chromium` and `chromium-dpr2` in two halves, and `webkit` and the two `@real-time` projects whole. Together they run every test once. On one machine, run them one after the other. |
 | `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
@@ -190,7 +216,7 @@ npm --prefix app run voice:record
 ```
 
 It installs the tools of `tools/voice/`, then makes the clips that are missing
-for the lessons in `src/lessons/shipped.ts`, in every voice, into
+for the lessons and Flows in `src/lessons/shipped.ts`, in every voice, into
 `public/voice/`. It writes their list, `src/voice/recordings.json`, and removes
 the clips no lesson uses. The first time, it downloads a model of about 90 MB.
 
@@ -219,16 +245,18 @@ When e2e tests fail, the Playwright HTML report of each job they fail in is atta
 - `src/animation/`: keyframes, interpolation, the steps of the feet
   (`steps.ts`), evaluating a movement at a time, blending between two poses
   (`blend.ts`), going from one pose to another by a blend or by steps
-  (`transition.ts`), and playback.
+  (`transition.ts`), linking parts of movements (`link.ts`), mirroring a
+  movement (`mirror.ts`), and playback.
 - `src/movements/`: the movement data (`wuji-qishi.ts` and `part-mane.ts`;
   `test-planted.ts`, `test-wave.ts` and `test-steps.ts` are test fixtures).
 - `src/lessons/`: the lesson format (`types.ts`), its validator
   (`validate.ts`), the session that plays a lesson (`session.ts`), lessons 1
   and 2 (`lesson-1.ts` and `lesson-2.ts`, with their references in `lesson-1.md`
   and `lesson-2.md`), the sample lesson of the tests and the development server
-  (`sample-lesson.ts`), the list of the
-  lessons whose cues are recorded (`shipped.ts`) and the lesson path of Yang 24
-  (`path.ts`).
+  (`sample-lesson.ts`), the function that makes a Flow from lessons
+  (`flow.ts`), the list of the lessons and Flows whose cues are recorded
+  (`shipped.ts`) and the lesson path of Yang 24, with the lessons that have
+  content (`path.ts`).
 - `src/progress/`: what the user has practised:
   - the types (`types.ts`), the pure rules (`progress.ts`), the store
     (`store.ts`) and the recorder that the playing screens feed
@@ -269,7 +297,7 @@ When e2e tests fail, the Playwright HTML report of each job they fail in is atta
   `src/e2e-parts.test.ts` checks that the e2e commands there are together the
   whole suite.
 - `e2e/`: the Playwright tests: `home.spec.ts`, `shell.spec.ts`, `theme.spec.ts`,
-  `bar.spec.ts`, `lesson.spec.ts`, `lesson-1.spec.ts`, `lesson-2.spec.ts`,
+  `bar.spec.ts`, `flow.spec.ts`, `lesson.spec.ts`, `lesson-1.spec.ts`, `lesson-2.spec.ts`,
   `lesson-screen.spec.ts`, `voice.spec.ts`, `stickplus.spec.ts`,
   `playback.spec.ts`, `camera.spec.ts`,
   `density.spec.ts` and `viewpoint.spec.ts`, with `helpers.ts`.

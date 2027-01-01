@@ -8,6 +8,7 @@ import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { Pose, StickPlusJointName, WorldTransforms } from '../skeleton/types';
 import { deepFreeze, distance, maxPoseDifference, restPositions } from '../testing/helpers';
+import { lessonFlow } from './flow';
 import { SAMPLE_LESSON } from './sample-lesson';
 import { createSession } from './session';
 import type {
@@ -1134,5 +1135,55 @@ describe('the angle asked for', () => {
     expect(session.getTurn(), 'after next').toBe(0);
     session.exit();
     expect(session.getTurn(), 'after exit').toBe(0);
+  });
+});
+
+describe('a segment with its own movement', () => {
+  const F1 = lessonFlow('1', '1') as StickLesson;
+  const [taught, mirrored] = F1.segments
+    .filter((segment) => segment.kind === 'demonstrate')
+    .map((segment) => segment.movement as Movement<StickPlusJointName>);
+  const same = (actual: StickPose, expected: StickPose, tolerance = 1e-6) =>
+    expect(maxPoseDifference(actual, expected)).toBeLessThanOrEqual(tolerance);
+
+  it('LESSON-1.4 d: plays it for as long as it lasts, and the other segments the lesson movement', () => {
+    const lesson: StickLesson = deepFreeze({
+      id: 'own',
+      title: 'Own',
+      movement: TEST_PLANTED,
+      segments: [
+        { kind: 'hold', time: 0, duration: 2, cues: [] },
+        { kind: 'practise', movement: TEST_WAVE, repeat: 1, cues: [] },
+      ],
+    });
+    const practise = newSession(lesson).spans.find((span) => span.kind === 'practise');
+    if (practise === undefined) {
+      throw new Error('no practise span');
+    }
+
+    expect(practise.duration).toBe(4);
+    same(at(practise.start + 1, lesson).getPose(), P(1, TEST_WAVE), 1e-9);
+    same(at(1, lesson).getPose(), P(0), 1e-9);
+  });
+
+  it('LESSON-1.4 e: a mirrored round plays the mirrored movement, and Back blends to the taught one', () => {
+    same(at(27.2, F1).getPose(), P(1, mirrored), 1e-9);
+
+    const session = at(25, F1);
+    expect(snap(session).blending).toBe(true);
+    session.back();
+    expect(snap(session)).toMatchObject({ segment: 1, blending: true });
+    for (let ms = 0; ms < 20_000 && snap(session).blending; ms += 1) {
+      session.advance(1);
+    }
+    expect(snap(session)).toMatchObject({ segment: 1, blending: false });
+    // At most 1 ms into the round, which starts at rest.
+    same(session.getPose(), P(0, taught), 1e-4);
+  });
+
+  it('LESSON-1.4 f: a span of a lesson without labels has no label key', () => {
+    const { spans } = newSession();
+    expect(spans.length).toBeGreaterThan(0);
+    expect(spans.filter((span) => 'label' in span)).toEqual([]);
   });
 });

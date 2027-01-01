@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
+import { TEST_PLANTED } from '../movements/test-planted';
 import { TEST_WAVE } from '../movements/test-wave';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { StickPlusJointName } from '../skeleton/types';
@@ -307,5 +308,33 @@ describe('turns', () => {
     }
     expect(thrown).toBeInstanceOf(RangeError);
     expect((thrown as RangeError).message).toContain(EMPTY_TURN_PROBLEM);
+  });
+});
+
+describe('a segment with its own movement', () => {
+  /** `TEST_WAVE` lasts 4 s, the sample's movement 12 s. */
+  const onWave = (index: number) => sampleWith(segment(index, { movement: TEST_WAVE }));
+  const outside = (path: string) => `${path}: must be a time within 0 to 4 s, got 6`;
+
+  it('LESSON-1.4 a: a time its movement has, beyond the lesson movement, is valid', () => {
+    const segments = WAVE_LESSON.segments.map((s, i) =>
+      i === 3 ? ({ ...s, movement: TEST_PLANTED, time: 10 } as LessonSegment) : s,
+    );
+    expect(validateLesson(deepFreeze({ ...WAVE_LESSON, segments }))).toEqual([]);
+  });
+
+  it('LESSON-1.4 b: a time beyond its movement is refused', () => {
+    expect(validateLesson(onWave(2))).toEqual([outside('segments[2].time')]);
+    expect(validateLesson(onWave(1))).toEqual([outside('segments[1].to')]);
+  });
+
+  it('LESSON-1.4 c: cues and turns are checked against its movement', () => {
+    const cueOutside = (j: number, got: number) =>
+      `segments[3].cues[${j}].at: must be at least 0 and before 4 s, got ${got}`;
+    expect(validateLesson(onWave(3))).toEqual([
+      cueOutside(2, 6),
+      cueOutside(3, 10),
+      'segments[3].turns[0].to: must be at most 4 s, got 8',
+    ]);
   });
 });

@@ -1,8 +1,9 @@
 /**
  * Home, the lesson path and progress: PROGRESS-1, 2 and 4, and SHELL-9. Cases
- * and expected values from `docs/changes/23-home-progress/test-design.md`; the
- * lessons' names and the texts are written here as literals, not imported from
- * the app, so a wrong name in the app fails the tests.
+ * and expected values from `docs/changes/23-home-progress/test-design.md`, and for
+ * Learn and Flow from `docs/changes/94-learn-and-flow/test-design.md`; the lessons'
+ * names and the texts are written here as literals, not imported from the app, so a
+ * wrong name in the app fails the tests. SHELL-9.5 and 9.6 are in `flow.spec.ts`.
  *
  * Every case runs on Playwright's controlled clock, which also fixes the day:
  * paused before the page loads, so the movement plays only as far as a test
@@ -20,19 +21,31 @@ import {
   buttonOf,
   canvasOf,
   clickBar,
+  expectNoSidewaysScroll,
+  expectReachable,
+  expectStored,
+  goHome,
+  installClock,
+  itemsOf,
+  PROGRESS_KEY as KEY,
   linkOf,
+  TODAY as M,
+  NOW,
+  openHome,
   outputOf,
+  progressOf as P,
+  type Progress,
+  pressNext,
+  seed,
   setSpeed,
+  stored,
+  storedText,
   THEMES,
+  textOf,
 } from './helpers';
 
 test.use({ timezoneId: 'Europe/Amsterdam' });
 
-const NOW = Date.parse('2028-03-01T12:00:00+01:00');
-/** The day of `NOW`. */
-const M = '2028-03-01';
-
-const KEY = 'shifu.progress';
 const STEP_MS = 250;
 /** Twice the steps of the whole session (49 s), so a stopped clock fails instead of looping. */
 const MAX_STEPS = 400;
@@ -73,54 +86,12 @@ const SIZES = [
   { width: 1440, height: 900 },
 ];
 
-interface Progress {
-  readonly version: 1;
-  readonly completed: Record<string, string>;
-  readonly secondsByDay: Record<string, number>;
-}
-
-const P = (completed: Record<string, string>, secondsByDay: Record<string, number>): Progress => ({
-  version: 1,
-  completed,
-  secondsByDay,
-});
-
 /** The seed of SHELL-9.3 case a. */
 const SEED_A = P({ '1': '2028-02-28' }, { '2028-02-28': 600, '2028-02-29': 90, [M]: 60 });
 
 test.beforeEach(async ({ page }) => {
-  await page.clock.install({ time: NOW });
-  await page.clock.pauseAt(NOW + 1000);
+  await installClock(page, NOW);
 });
-
-// ---------------------------------------------------------------------------
-// The storage
-// ---------------------------------------------------------------------------
-
-/** Sets the stored text before the first load only, so that a reload keeps what the app wrote. */
-async function seed(page: Page, progress: Progress | string): Promise<void> {
-  const text = typeof progress === 'string' ? progress : JSON.stringify(progress);
-  await page.addInitScript(
-    ([key, value]) => {
-      if (sessionStorage.getItem('seeded')) return;
-      sessionStorage.setItem('seeded', '1');
-      localStorage.setItem(key, value);
-    },
-    [KEY, text] as const,
-  );
-}
-
-const storedText = (page: Page): Promise<string | null> =>
-  page.evaluate((key) => localStorage.getItem(key), KEY);
-
-async function stored(page: Page): Promise<Progress | null> {
-  const text = await storedText(page);
-  return text === null ? null : (JSON.parse(text) as Progress);
-}
-
-async function expectStored(page: Page, progress: Progress): Promise<void> {
-  await expect.poll(() => stored(page)).toEqual(progress);
-}
 
 /** Something is stored, and no lesson is completed in it. */
 async function expectNothingCompleted(page: Page): Promise<void> {
@@ -131,17 +102,9 @@ async function expectNothingCompleted(page: Page): Promise<void> {
 // The screens
 // ---------------------------------------------------------------------------
 
-const itemsOf = (page: Page): Locator => page.locator('main ol > li');
-const textOf = (page: Page, text: string): Locator => page.getByText(text, { exact: true });
-
 /** One frame of 250 ms per step. */
 async function step(page: Page, count = 1): Promise<void> {
   for (let i = 0; i < count; i++) await page.clock.fastForward(STEP_MS);
-}
-
-async function openHome(page: Page): Promise<void> {
-  await page.goto('/#/');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shifu');
 }
 
 /** Waits for the Movement screen and draws its first frames. */
@@ -188,16 +151,6 @@ async function completeSession(page: Page): Promise<void> {
   await expect(sessionOf(page)).toHaveAttribute('data-state', 'completed');
 }
 
-async function pressNext(page: Page, times: number): Promise<void> {
-  for (let i = 0; i < times; i++) await buttonOf(page, 'Next').click();
-}
-
-/** The Home link of the Movement screen and the lesson page. */
-async function goHome(page: Page): Promise<void> {
-  await linkOf(page, 'Home').click();
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shifu');
-}
-
 function collectPageErrors(page: Page): string[] {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -217,27 +170,6 @@ const expectNoStreak = (page: Page): Promise<void> =>
 async function expectLesson1Completed(page: Page): Promise<void> {
   await expect(textOf(page, 'Completed')).toHaveCount(1);
   await expect(itemsOf(page).nth(0).getByText('Completed', { exact: true })).toBeVisible();
-}
-
-/** The control can be pressed at its centre, and is at least 44 by 44. */
-async function expectReachable(control: Locator): Promise<void> {
-  // To the middle: a scroll by whole pixels can leave a part of a pixel past the edge.
-  await control.evaluate((el) => el.scrollIntoView({ block: 'center' }));
-  const found = await control.evaluate((el) => {
-    const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
-    const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
-    return {
-      inside: left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight,
-      onTop: el.contains(hit),
-      width,
-      height,
-    };
-  });
-  const what = control.toString();
-  expect(found.inside, `${what} is inside the viewport`).toBe(true);
-  expect(found.onTop, `${what} is not covered`).toBe(true);
-  expect(found.width, `width of ${what}`).toBeGreaterThanOrEqual(44 - 0.01);
-  expect(found.height, `height of ${what}`).toBeGreaterThanOrEqual(44 - 0.01);
 }
 
 // ---------------------------------------------------------------------------
@@ -521,39 +453,44 @@ test.describe('the path', () => {
     }
   });
 
-  test('SHELL-9.1: only lessons 1 and 2 are links, and the others are coming soon', async ({
+  test('SHELL-9.1: only lessons 1 and 2 have links, and the others are coming soon', async ({
     page,
   }) => {
     await openHome(page);
-    const inList = page.locator('main ol').getByRole('link');
-    await expect(inList).toHaveCount(2);
+    const list = page.locator('main ol');
+    await expect(list.getByRole('link')).toHaveCount(6);
     for (const [i, name] of [LESSON_1, LESSON_2].entries()) {
-      await expect(inList.nth(i)).toHaveAccessibleName(name);
-      await expect(inList.nth(i)).toHaveAttribute('href', `#/lesson/${i + 1}`);
+      const links = itemsOf(page).nth(i).getByRole('link');
+      await expect(links).toHaveCount(3);
+      await expect(links.nth(0)).toHaveAccessibleName(name);
+      await expect(links.nth(0)).toHaveAttribute('href', `#/lesson/${i + 1}`);
+      await expect(links.nth(1)).toHaveAccessibleName(`Learn lesson ${i + 1}`);
+      await expect(links.nth(2)).toHaveAccessibleName(`Flow of lesson ${i + 1}`);
       await expect(itemsOf(page).nth(i).getByText('Coming soon', { exact: true })).toHaveCount(0);
     }
     await expect(textOf(page, 'Coming soon')).toHaveCount(22);
     for (let i = 2; i < 24; i++) {
       await expect(itemsOf(page).nth(i).getByText('Coming soon', { exact: true })).toBeVisible();
     }
-    await expect(page.getByRole('link')).toHaveCount(3);
+    await expect(page.getByRole('link')).toHaveCount(7);
+    await expect(page.getByRole('combobox')).toHaveCount(2);
     await expect(page.getByRole('button')).toHaveCount(0);
   });
 
   for (const viewport of SIZES) {
     const size = `${viewport.width} x ${viewport.height}`;
-    test(`SHELL-9.1: at ${size} the path fits and its links can be pressed`, async ({ page }) => {
+    test(`SHELL-9.1: at ${size} the path fits and its links and lists can be pressed`, async ({
+      page,
+    }) => {
       await page.setViewportSize(viewport);
       await seed(page, SEED_A);
       await openHome(page);
       await expect(textOf(page, '12 minutes practised')).toBeVisible();
-      const { scrollWidth, clientWidth } = await page.evaluate(() => ({
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-      }));
-      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
-      await expect(page.getByRole('link')).toHaveCount(4);
+      await expectNoSidewaysScroll(page);
+      await expect(page.getByRole('link')).toHaveCount(9);
       for (const link of await page.getByRole('link').all()) await expectReachable(link);
+      await expect(page.getByRole('combobox')).toHaveCount(2);
+      for (const list of await page.getByRole('combobox').all()) await expectReachable(list);
       const last = textOf(page, '24. Closing form');
       await last.scrollIntoViewIfNeeded();
       await expect(last).toBeInViewport();
@@ -581,16 +518,34 @@ test.describe('the next step', () => {
     await expect(primary).toHaveAttribute('href', '#/lesson/1');
   });
 
-  test('SHELL-9.2: with every open lesson completed it offers to practise lesson 1 again', async ({
-    page,
-  }) => {
+  test('SHELL-9.2: with lesson 1 completed it offers to start lesson 2', async ({ page }) => {
+    await seed(page, P({ '1': M }, {}));
+    await openHome(page);
+    const primary = page.locator('.button-primary');
+    await expect(primary).toHaveCount(1);
+    await expect(primary).toHaveText('Start lesson 2');
+    await expect(primary).toHaveAttribute('href', '#/lesson/2');
+  });
+
+  test('SHELL-9.2: with every open lesson completed it starts the main Flow', async ({ page }) => {
     await seed(page, P({ '1': M, '2': M }, {}));
     await openHome(page);
-    await expect(linkOf(page, 'Practise lesson 1 again')).toBeVisible();
-    await expect(linkOf(page, 'Start lesson 1')).toHaveCount(0);
-    await linkOf(page, 'Practise lesson 1 again').click();
-    await expect(canvasOf(page)).toBeVisible();
-    expect(new URL(page.url()).hash).toBe('#/lesson/1');
+    const primary = page.locator('.button-primary');
+    await expect(primary).toHaveCount(1);
+    await expect(primary).toHaveText('Flow');
+    await expect(primary).toHaveAttribute('href', '#/flow');
+    await expect(page.locator('.button-secondary')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: /^Start lesson/ })).toHaveCount(0);
+    await primary.click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Flow');
+    await expect(page.locator('.progress-part')).toHaveCount(13);
+    expect(new URL(page.url()).hash).toBe('#/flow');
+  });
+
+  test('SHELL-9.2: with only lesson 2 completed it still offers lesson 1', async ({ page }) => {
+    await seed(page, P({ '2': M }, {}));
+    await openHome(page);
+    await expect(page.locator('.button-primary')).toHaveText('Start lesson 1');
   });
 
   test('SHELL-9.2: practice alone leaves lesson 1 to start', async ({ page }) => {
@@ -746,10 +701,12 @@ test.describe('study the movement', () => {
     await expect(sessionOf(page)).toHaveAttribute('data-state', 'completed');
     await goHome(page);
     const links = itemsOf(page).nth(0).getByRole('link');
-    await expect(links).toHaveCount(2);
+    await expect(links).toHaveCount(4);
     await expect(links.nth(0)).toHaveAccessibleName(LESSON_1);
-    await expect(links.nth(1)).toHaveAccessibleName(STUDY);
-    await expect(links.nth(1)).toHaveAttribute('href', '#/movement/1');
+    await expect(links.nth(1)).toHaveAccessibleName('Learn lesson 1');
+    await expect(links.nth(2)).toHaveAccessibleName('Flow of lesson 1');
+    await expect(links.nth(3)).toHaveAccessibleName(STUDY);
+    await expect(links.nth(3)).toHaveAttribute('href', '#/movement/1');
     await linkOf(page, STUDY).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Wuji to Qi Shi');
     await drawLesson(page);

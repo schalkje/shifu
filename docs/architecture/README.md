@@ -27,8 +27,9 @@ parts are in the designs of
 [change 22](../changes/22-lesson-1/design.md),
 [change 23](../changes/23-home-progress/design.md),
 [change 24](../changes/24-lesson-2/design.md),
-[change 58](../changes/58-recorded-voice/design.md) and
-[change 59](../changes/59-lesson-screen/design.md). The code in
+[change 58](../changes/58-recorded-voice/design.md),
+[change 59](../changes/59-lesson-screen/design.md) and
+[change 94](../changes/94-learn-and-flow/design.md). The code in
 [`app/src/`](../../app/src/) has eight layers, lowest first:
 
 - [`math/`](../../app/src/math/): vectors and quaternions;
@@ -37,7 +38,9 @@ parts are in the designs of
 - [`animation/`](../../app/src/animation/): keyframes, interpolation, the steps
   of the feet, evaluating a movement at a time, the transition from one pose to
   another, which blends or steps
-  ([ADR 0013](../adr/0013-steps-as-foot-keys.md)), and the playback state
+  ([ADR 0013](../adr/0013-steps-as-foot-keys.md)), linking parts of movements
+  into one and mirroring one
+  ([ADR 0015](../adr/0015-flow-built-from-lessons.md)), and the playback state
   machine;
 - [`movements/`](../../app/src/movements/): the movement data, Wuji to Qi Shi
   and Part the Wild Horse's Mane (`test-planted.ts`, `test-wave.ts` and
@@ -47,12 +50,16 @@ parts are in the designs of
   plays a lesson, lessons 1 and 2 (`lesson-1.ts` and `lesson-2.ts`, with their
   references in [`lesson-1.md`](../../app/src/lessons/lesson-1.md) and
   [`lesson-2.md`](../../app/src/lessons/lesson-2.md)), the sample lesson on
-  `test-planted.ts`, which only tests and the development server use, the list of
-  the lessons whose cues are recorded (`shipped.ts`) and the lesson path of Yang
-  24 as data (`path.ts`). A segment's turns are data, and the session gives the
-  camera angle they ask for at a moment; the session knows no camera;
+  `test-planted.ts`, which only tests and the development server use, the
+  function that makes a Flow from lessons, as a lesson (`flow.ts`,
+  [ADR 0015](../adr/0015-flow-built-from-lessons.md)), the list of the lessons
+  and Flows whose cues are recorded (`shipped.ts`) and the lesson path of Yang 24
+  as data, with the lessons that have content (`path.ts`). A segment's turns are
+  data, and the session gives the camera angle they ask for at a moment; the
+  session knows no camera;
 - [`progress/`](../../app/src/progress/): what the user has practised. It holds
-  pure rules, a store and the recorder that the playing screens feed.
+  pure rules, among them how many lessons are learned in a row from lesson 1, a
+  store and the recorder that the playing screens feed.
   `app-progress.ts` makes the app's one store, and is the only file of the layer
   that touches `localStorage`, the clock and `pagehide`;
 - [`voice/`](../../app/src/voice/): speaks a session's cues by playing
@@ -77,7 +84,7 @@ later 2D view can reuse them.
 
 The recordings are files in [`app/public/voice/`](../../app/public/), served
 with the app. A developer's script in [`app/tools/voice/`](../../app/tools/)
-makes them beforehand for the lessons in `lessons/shipped.ts` and writes their
+makes them beforehand for the lessons and Flows in `lessons/shipped.ts` and writes their
 list, `voice/recordings.json`. It has its own `package.json` and lockfile; the
 app's install and CI never run it, and nothing of it is in the build
 ([how to record](../../app/README.md#recording-a-lesson)).
@@ -91,6 +98,8 @@ app's install and CI never run it, and nothing of it is in the build
 |---|---|---|
 | `#/` | [`HomeScreen`](../../app/src/ui/HomeScreen.tsx) | The next step, the user's progress and the lesson path ([SHELL-9](../specs/app-shell/spec.md#requirement-shell-9-home)). |
 | `#/lesson/1`, `#/lesson/2` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | Lesson 1 or 2, guided ([LESSON-9](../specs/lessons/spec.md#requirement-lesson-9-lesson-page)). |
+| `#/flow` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The main Flow ([LESSON-14](../specs/lessons/spec.md#requirement-lesson-14-flow)). With lesson 1 not completed it leads to Home. |
+| `#/flow/1`, `#/flow/2` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The Flow of lesson 1 or 2, with `?times=` for the number of times ([LESSON-14.3](../specs/lessons/spec.md#scenario-lesson-143-the-flow-of-one-lesson)). A Flow records practice time and completes no lesson ([PROGRESS-2](../specs/progress/spec.md#requirement-progress-2-completed-lessons)). |
 | `#/movement/1`, `#/movement/2` | [`MovementScreen`](../../app/src/ui/MovementScreen.tsx) | The Movement screen, the movement player, given the movement of lesson 1 or 2. |
 | `#/session` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The sample lesson, on the development server only. The route is behind `import.meta.env.DEV`, so the build leaves it, the sample lesson and `test-planted.ts` out, and the address leads to Home there ([change 22](../changes/22-lesson-1/design.md)). |
 

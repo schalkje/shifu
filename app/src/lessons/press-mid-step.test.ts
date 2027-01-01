@@ -11,8 +11,10 @@ import { planTransition } from '../animation/transition';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { StickPlusJointName } from '../skeleton/types';
+import { flowLesson } from './flow';
 import { LESSON_1 } from './lesson-1';
 import { LESSON_2 } from './lesson-2';
+import { PATH_LESSONS } from './path';
 import { createSession } from './session';
 import type { Lesson } from './types';
 
@@ -26,13 +28,14 @@ function depthAfter(
   lesson: Lesson<StickPlusJointName>,
   time: number,
   press: 'next' | 'back',
+  watch = WATCH_S,
 ): number {
   const session = createSession(lesson, STICK_PLUS_SKELETON);
   session.play();
   session.advance(time * 1000);
   session[press]();
   let depth = 0;
-  for (let t = 0; t < WATCH_S; t += SAMPLE_S) {
+  for (let t = 0; t < watch; t += SAMPLE_S) {
     depth = Math.max(depth, -session.getPose().root.y);
     session.advance(SAMPLE_S * 1000);
   }
@@ -101,4 +104,27 @@ describe('FIGURE-19.5: pressed in the middle of a step', () => {
       expect(way.poseAt(way.duration)).toEqual(pose(to));
     },
   );
+});
+
+describe('LESSON-15.3: pressed in the middle of a Flow', () => {
+  it('LESSON-15.3 c: Next and Back at every 5 % of both rounds of the main Flow make no squat', () => {
+    const flow = flowLesson('fm', 'Flow', PATH_LESSONS, 1);
+    const rounds = createSession(flow, STICK_PLUS_SKELETON).spans.filter(
+      (span) => span.kind === 'demonstrate',
+    );
+    expect(rounds).toHaveLength(2);
+    const squats: string[] = [];
+    for (const [round, { start, duration }] of rounds.entries()) {
+      for (let percent = 0; percent < 100; percent += 5) {
+        for (const press of ['next', 'back'] as const) {
+          // The way back from the end of a round takes 10.2 s, so watch longer.
+          const depth = depthAfter(flow, start + (duration * percent) / 100, press, 12);
+          if (!(depth <= DEEPEST_M)) {
+            squats.push(`${press} at ${percent} % of round ${round + 1}: ${depth.toFixed(3)} m`);
+          }
+        }
+      }
+    }
+    expect(squats).toEqual([]);
+  }, 60_000);
 });

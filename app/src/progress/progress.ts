@@ -1,7 +1,8 @@
 /**
  * The rules of the progress (decisions 2 to 4 of
  * `docs/changes/23-home-progress/design.md`, PROGRESS-2, 3, 4.2 and 4.3; the
- * details are in "Rules" of its `test-design.md`).
+ * details are in "Rules" of its `test-design.md`), and what of it counts as
+ * learned for a Flow (`docs/changes/94-learn-and-flow/design.md`).
  *
  * The functions change no input and never read the clock: the day is passed in.
  * `Date.UTC` serves calendar arithmetic only, so that summer time plays no part.
@@ -34,6 +35,15 @@ export function completeLesson(p: Progress, lesson: number, day: string): Progre
     return p;
   }
   return { ...p, completed: { ...p.completed, [lesson]: day } };
+}
+
+/** How many of the first `open` lessons are completed in a row from lesson 1. */
+export function learnedInARow(p: Progress, open: number): number {
+  let learned = 0;
+  while (learned < open && Object.hasOwn(p.completed, learned + 1)) {
+    learned += 1;
+  }
+  return learned;
 }
 
 /** The whole minutes of all practice, rounded down. */
