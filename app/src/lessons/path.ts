@@ -1,8 +1,14 @@
 /**
  * The lesson path: the forms of Yang 24 in their order (decision 1 of
  * `docs/changes/23-home-progress/design.md`, SHELL-9.1; the names are fixed in
- * "The path" of its `test-design.md`). Data only, in a pure layer (FIGURE-14).
+ * "The path" of its `test-design.md`), and the lessons of it that have content.
+ * Data only, in a pure layer (FIGURE-14).
  */
+
+import type { StickPlusJointName } from '../skeleton/types';
+import { LESSON_1 } from './lesson-1';
+import { LESSON_2 } from './lesson-2';
+import type { Lesson } from './types';
 
 /** One lesson of the path. */
 export interface PathLesson {
@@ -48,3 +54,9 @@ export const LESSON_PATH: readonly PathLesson[] = [
   soon(23, 'Cross hands'),
   soon(24, 'Closing form'),
 ];
+
+/**
+ * The lessons of the path that have content, which a Flow can lead through: the
+ * first ones, without a gap, so lesson n is at index n - 1.
+ */
+export const PATH_LESSONS: readonly Lesson<StickPlusJointName>[] = [LESSON_1, LESSON_2];

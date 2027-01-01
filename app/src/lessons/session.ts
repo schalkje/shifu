@@ -15,6 +15,10 @@
  * places, otherwise as long as the figure takes to step there. It is planned
  * once, those of the plan with the session, and each has its own duration.
  *
+ * A segment plays its own movement where it names one, otherwise the lesson's
+ * (LESSON-1.4; decision 1 of `docs/changes/94-learn-and-flow/design.md`). A blend
+ * uses the movement of the round it leads into.
+ *
  * Times are in seconds; only `advance` takes milliseconds of real time. The
  * session keeps no clock and schedules nothing: the view's render loop calls
  * `advance`. It works for any movement and any skeleton.
@@ -99,10 +103,19 @@ function timingOf(segment: LessonSegment, movementDuration: number): Timing {
   }
 }
 
+/**
+ * The movement `segment` plays. Segment types have no joint names of their own, but
+ * a segment's movement is for the same skeleton as the lesson's, hence the cast.
+ */
+function movementOf<J extends string>(lesson: Lesson<J>, segment: LessonSegment): Movement<J> {
+  return (segment.movement as Movement<J> | undefined) ?? lesson.movement;
+}
+
 /** One repetition of a segment. */
 interface Round<J extends string> {
   readonly segment: number;
   readonly repetition: number;
+  readonly movement: Movement<J>;
   readonly timing: Timing;
   readonly cues: readonly Cue[];
   readonly startPose: Pose<J>;
@@ -125,10 +138,10 @@ function blendBetween<J extends string>(
 
 /** Every repetition of every segment, in order, with the blends the plan needs. */
 function layOut<J extends string>(lesson: Lesson<J>, skeleton: Skeleton<J>): readonly Round<J>[] {
-  const { movement, segments } = lesson;
   const rounds: Round<J>[] = [];
   let previousEnd: Pose<J> | null = null;
-  segments.forEach((segment, index) => {
+  lesson.segments.forEach((segment, index) => {
+    const movement = movementOf(lesson, segment);
     const timing = timingOf(segment, movement.duration);
     const startPose = evaluate(movement, skeleton, timing.from);
     const endPose = timing.speed === 0 ? startPose : evaluate(movement, skeleton, timing.to);
@@ -145,6 +158,7 @@ function layOut<J extends string>(lesson: Lesson<J>, skeleton: Skeleton<J>): rea
       rounds.push({
         segment: index,
         repetition,
+        movement,
         timing,
         cues: segment.cues,
         startPose,
@@ -167,7 +181,9 @@ function planSpans<J extends string>(
   let start = 0;
   const add = (kind: PlannedSpan['kind'], round: Round<J>, duration: number): void => {
     const { segment, repetition } = round;
-    spans.push(Object.freeze({ kind, segment, repetition, start, duration }));
+    const { label } = lesson.segments[segment];
+    const own = label !== undefined && { label };
+    spans.push(Object.freeze({ kind, segment, repetition, ...own, start, duration }));
     start += duration;
   };
   for (const round of rounds) {
@@ -300,7 +316,8 @@ export function createSession<J extends string>(
   /** Goes to the start of a segment, through a blend if the pose on screen differs. */
   function goToSegment(segment: number): void {
     const round = rounds.findIndex((candidate) => candidate.segment === segment);
-    const blend = blendBetween(lesson.movement, skeleton, getPose(), rounds[round].startPose);
+    const { movement, startPose } = rounds[round];
+    const blend = blendBetween(movement, skeleton, getPose(), startPose);
     enter(round, blend, position.began + position.elapsed);
     startCues();
   }
@@ -323,13 +340,13 @@ export function createSession<J extends string>(
   function getPose(): Pose<J> {
     if (posedAt !== position) {
       const { round, blend, elapsed } = position;
-      const { startPose, timing } = rounds[round];
+      const { movement, startPose, timing } = rounds[round];
       if (blend !== null) {
         pose = blend.poseAt(elapsed);
       } else if (timing.speed === 0) {
         pose = startPose;
       } else {
-        pose = evaluate(lesson.movement, skeleton, timing.from + elapsed * timing.speed);
+        pose = evaluate(movement, skeleton, timing.from + elapsed * timing.speed);
       }
       posedAt = position;
     }

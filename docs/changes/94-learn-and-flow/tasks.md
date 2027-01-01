@@ -55,7 +55,7 @@ Write ADR 0015 with status Accepted, apply the three deltas, and update the docu
 - **Complexity:** high
 - **Owns:** `app/src/lessons/`
 - **Covers:** LESSON-1.4, LESSON-10.3, LESSON-14.1, LESSON-14.2, LESSON-14.3, LESSON-14.4, LESSON-14.5, LESSON-14.6, LESSON-15.1, LESSON-15.2, LESSON-15.3
-- **Status:** todo
+- **Status:** done
 
 A segment's own movement and label in the types, the validator, the session and the progress; the `flow` part of lessons 1 and 2; `flowLesson` (decisions 1, 2, 5 to 8); the Flows in `shipped.ts`.
 

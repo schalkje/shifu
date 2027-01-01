@@ -2,7 +2,8 @@
  * How far a session is in its lesson, for the progress bar (LESSON-10.1;
  * decision 6 of `docs/changes/59-lesson-screen/design.md`, the rules in
  * "lessons/lesson-progress.ts" of its `test-design.md`). One part for each
- * segment, computed from the session's plan and a snapshot of it.
+ * segment, computed from the session's plan and a snapshot of it. A segment's own
+ * label is decision 6 of `docs/changes/94-learn-and-flow/design.md` (LESSON-10.3).
  */
 
 import type { PlannedSpan, SessionSnapshot } from './types';
@@ -19,7 +20,7 @@ export interface LessonProgress {
   readonly parts: readonly ProgressPart[];
   /** Whole, 0 to 100. */
   readonly percent: number;
-  /** `Round <n> of <m>` or `Completed`. */
+  /** `Completed`, else the current segment's own label, else `Round <n> of <m>`. */
   readonly label: string;
 }
 
@@ -64,5 +65,6 @@ export function lessonProgress(
   }
   // Rounded down, so that 100 means completed; the term absorbs rounding errors.
   const percent = Math.floor((100 * done) / total + 1e-9);
-  return { parts, percent, label: `Round ${segment + 1} of ${parts.length}` };
+  const own = spans.find((span) => span.segment === segment)?.label;
+  return { parts, percent, label: own ?? `Round ${segment + 1} of ${parts.length}` };
 }

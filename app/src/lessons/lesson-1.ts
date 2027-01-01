@@ -5,6 +5,10 @@
  * once in each while the arms move. The teacher speaks while it moves, with
  * fewer words in the last rounds.
  *
+ * `flow` is the form in a Flow (LESSON-14; decisions 2, 7 and 8 of
+ * `docs/changes/94-learn-and-flow/design.md`): the same part of the movement, with
+ * words for both sides. Why it turns is in `lesson-1.md` too.
+ *
  * The references each cue follows are in `lesson-1.md`, beside this file. A cue
  * changed here is changed there too.
  */
@@ -74,4 +78,15 @@ export const LESSON_1: Lesson<StickPlusJointName> = {
     ),
     round(1, 20, 'Once more.', 'Breathe in.', 'Breathe out. Well done.'),
   ],
+  flow: {
+    from: 2,
+    to: 14,
+    rest: 0,
+    cues: [
+      { at: 2, text: 'Step left.', mirroredText: 'Step right.', breath: 'none' },
+      { at: 6, text: 'Breathe in, arms float up.', breath: 'in' },
+      { at: 10, text: 'Breathe out, and sink down.', breath: 'out' },
+    ],
+    turns: [{ from: 5, to: 12, angle: 45 }],
+  },
 };

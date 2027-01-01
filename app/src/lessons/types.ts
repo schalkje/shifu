@@ -4,7 +4,9 @@
  * a lesson (LESSON-2 to 8). Decisions 2 and 5 to 10 of
  * `docs/changes/20-guided-session/design.md`; the names are fixed in
  * `test-design.md` of the same folder. The turns are decisions 1 and 2 of
- * `docs/changes/59-lesson-screen/design.md`.
+ * `docs/changes/59-lesson-screen/design.md`. A segment's own movement and label,
+ * and the part of a lesson in a Flow, are decisions 1, 2 and 6 to 8 of
+ * `docs/changes/94-learn-and-flow/design.md`.
  *
  * This layer is pure (FIGURE-14): it imports no rendering library, no browser
  * API and no UI framework, only math, skeleton, animation and movements.
@@ -48,6 +50,10 @@ export interface Turn {
 /** The figure stands still while the teacher explains. */
 export interface ExplainSegment {
   readonly kind: 'explain';
+  /** Shown beside the progress bar instead of the count of segments. */
+  readonly label?: string;
+  /** The movement it plays. Omitted: the lesson's. */
+  readonly movement?: Movement;
   /** The pose shown: movement time in seconds. */
   readonly time: number;
   /** Seconds of real time. */
@@ -59,6 +65,10 @@ export interface ExplainSegment {
 /** The figure stands still in a position the student holds. */
 export interface HoldSegment {
   readonly kind: 'hold';
+  /** Shown beside the progress bar instead of the count of segments. */
+  readonly label?: string;
+  /** The movement it plays. Omitted: the lesson's. */
+  readonly movement?: Movement;
   /** The pose held: movement time in seconds. */
   readonly time: number;
   /** Seconds of real time. */
@@ -70,6 +80,10 @@ export interface HoldSegment {
 /** A range of the movement, shown at a chosen speed. */
 export interface DemonstrateSegment {
   readonly kind: 'demonstrate';
+  /** Shown beside the progress bar instead of the count of segments. */
+  readonly label?: string;
+  /** The movement it plays. Omitted: the lesson's. */
+  readonly movement?: Movement;
   /** Start of the range: movement time in seconds. */
   readonly from: number;
   /** End of the range: movement time in seconds, after `from`. */
@@ -87,6 +101,10 @@ export interface DemonstrateSegment {
 /** The whole movement at speed 1, for the student to move along with. */
 export interface PractiseSegment {
   readonly kind: 'practise';
+  /** Shown beside the progress bar instead of the count of segments. */
+  readonly label?: string;
+  /** The movement it plays. Omitted: the lesson's. */
+  readonly movement?: Movement;
   /** How many times the movement plays, a whole number of at least 1. */
   readonly repeat: number;
   /** In increasing order of `at`, within `[0, movement.duration)`. */
@@ -97,6 +115,40 @@ export interface PractiseSegment {
 
 export type LessonSegment = ExplainSegment | DemonstrateSegment | HoldSegment | PractiseSegment;
 
+/** A spoken cue of a lesson's form in a Flow. */
+export interface FlowCue {
+  /** When it starts: movement time of the lesson, seconds. */
+  readonly at: number;
+  readonly text: string;
+  /** Said in a mirrored round instead of `text`; only where `text` names a side. */
+  readonly mirroredText?: string;
+  readonly breath: Breath;
+}
+
+/**
+ * What a lesson brings to a Flow (LESSON-14): the part of its movement that is
+ * its form, with the words and the turns that go with it. `flow.ts` uses it. All
+ * times but `rest` are movement time of the lesson, seconds.
+ */
+export interface FlowPart {
+  /** Start of the form, the time of a keyframe. */
+  readonly from: number;
+  /** End of the form, the time of a later keyframe. */
+  readonly to: number;
+  /**
+   * How long the figure stands still before the next round when a round ends with
+   * this form, seconds of real time; 0 for none.
+   */
+  readonly rest: number;
+  /** In increasing order of `at`, within `[from, to)`. */
+  readonly cues: readonly FlowCue[];
+  /**
+   * As the round as taught shows them, in order without overlap, within
+   * `[from, to]`. A mirrored round turns the other way.
+   */
+  readonly turns: readonly Turn[];
+}
+
 /** A lesson: data the session plays. `validateLesson` says whether it is valid. */
 export interface Lesson<J extends string = string> {
   readonly id: string;
@@ -105,6 +157,8 @@ export interface Lesson<J extends string = string> {
   readonly movement: Movement<J>;
   /** Played in this order; at least one. */
   readonly segments: readonly LessonSegment[];
+  /** How the lesson is done in a Flow. Omitted: it cannot be in one. */
+  readonly flow?: FlowPart;
 }
 
 /**
@@ -123,6 +177,8 @@ export interface PlannedSpan {
   /** For a blend: the segment and repetition it leads into. */
   readonly segment: number;
   readonly repetition: number;
+  /** The label of that segment; no key when it has none. */
+  readonly label?: string;
   /** Seconds from the start of the session. */
   readonly start: number;
   /** Seconds of real time. */

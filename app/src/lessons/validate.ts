@@ -9,8 +9,9 @@
  * message per path. They come in the order of the segments, then of the fields
  * in `types.ts`, then of the cues, then of the turns ("Validator messages" in
  * `docs/changes/59-lesson-screen/test-design.md`). A check that needs another
- * field is made only when that field is valid. `id`, `title`, cue texts and the
- * movement itself are not checked.
+ * field is made only when that field is valid. Times are checked against the
+ * segment's own movement where it names one (LESSON-1.4). `id`, `title`, labels,
+ * cue texts, `flow` and the movements themselves are not checked.
  */
 
 import { PLAYBACK_SPEEDS } from '../animation/types';
@@ -185,7 +186,8 @@ export function validateLesson<J extends string>(lesson: Lesson<J>): readonly st
   }
   lesson.segments.forEach((segment, i) => {
     const path = `segments[${i}]`;
-    const range = checkFields(segment, lesson.movement.duration, path, report);
+    const { duration } = segment.movement ?? lesson.movement;
+    const range = checkFields(segment, duration, path, report);
     checkCues(segment.cues, range, path, report);
     if (segment.kind === 'demonstrate' || segment.kind === 'practise') {
       checkTurns(segment.turns ?? [], range, path, report);
