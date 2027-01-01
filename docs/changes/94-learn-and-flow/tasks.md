@@ -2,7 +2,8 @@
 
 Part of the [change folder for #94](design.md).
 
-Build makes the trial of the `## Plan` comment before T1. The format is in
+The trial came before T1; its answer is in the `## Build: trial` comment on #94 and in
+the design. The format is in
 [Gimli's change folders README](https://github.com/schalkje/Gimli/blob/v0.5.0/docs/changes/README.md#tasksmd).
 
 | Stream | Tasks | Concern |

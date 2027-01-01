@@ -26,8 +26,8 @@ and standing still again. It SHALL play hands-free, as a lesson does.
 #### Scenario LESSON-14.1: The course of a Flow
 
 - **WHEN** a Flow of one, two or three pairs plays with no input
-- **THEN** the figure stands still for 30 s, does two rounds for each pair, as taught and mirrored in turn, and stands still for 20 s
-- **AND** before every round but the first it returns to the start and stands still for 8 s
+- **THEN** the figure stands still for 12 s, does two rounds for each pair, as taught and mirrored in turn, and stands still for 20 s
+- **AND** before every round but the first it returns to where the Flow began, and stands still there for 8 s when the round before ended with lesson 2, and not at all when it ended with lesson 1
 - **AND** the form plays at speed 1
 
 #### Scenario LESSON-14.2: The main Flow
@@ -73,7 +73,8 @@ The form in a Flow SHALL be made from the movements of its lessons.
 #### Scenario LESSON-15.2: The exact mirror image
 
 - **WHEN** a mirrored round is compared with the round as taught at the same moment
-- **THEN** every joint is at the mirrored place within 1e-6 m, left and right swapped
+- **THEN** every joint is at the mirrored place within 1e-6 m, left and right swapped, in the upright plane halfway between the feet at the start
+- **AND** both rounds start with the feet in the same places
 
 #### Scenario LESSON-15.3: The figure never jumps
 

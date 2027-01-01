@@ -30,12 +30,15 @@ progress, which does not change.
 |---|---|
 | Last pose of Commencing form (14 s) and first of Part the wild horse's mane (1 s) | The same |
 | Mirrored round against the round, every 0.05 s, all 22 joints | No difference |
+| Fastest joint in the trial's Flows, every 4 ms | 1.4 mm in 1 ms; the limit is 2 |
 | Return after a round of lesson 1 | 2.2 s, 1 step |
 | Return after a round of lesson 2 alone | 10.2 s, 6 steps |
 | Return after a round of both | 8.6 s, 5 steps |
 
-With three pairs that gives about 3 minutes for lesson 1, 5 for lesson 2 alone
-and 6 for the main Flow. The issue's estimates did not count the return.
+The trial was tried by the owner on 2027-01-01 and settled the times below (the
+`## Build: trial` comment on #94). Measured in the trial, one pair and three pairs take
+60.4 and 117.2 s for lesson 1, 108.4 and 277.2 s for lesson 2 alone, and 132.4 and
+349.2 s for the main Flow with both.
 
 ## Decisions
 
@@ -44,9 +47,11 @@ and 6 for the main Flow. The issue's estimates did not count the return.
    [ADR 0015](../../adr/0015-flow-built-from-lessons.md) records decisions 1 to 4,
    because every later movement has to fit them.
 2. **Each lesson says which part of its movement the form uses**, with its cues:
-   `flow: { from, to, cues, turns }` on `Lesson`. Lesson 1 gives 2 to 14 s, lesson 2
+   `flow: { from, to, rest, cues, turns }` on `Lesson`. Lesson 1 gives 2 to 14 s, lesson 2
    1 to 25 s, so the stillness at the ends is left out. `from` and `to` are times
-   of keyframes.
+   of keyframes. `rest` is how long the figure stands still before the next round when a
+   round ends with this form: none after lesson 1, 8 s after lesson 2 (the owner's
+   answer to the trial).
 3. **Linking.** The next part is shifted in time, and moved over the ground to
    where the last one ended. The pose at the join has to be the same, or
    `linkMovements` throws a `RangeError`; a channel only one part keys is 0 at the
@@ -55,10 +60,13 @@ and 6 for the main Flow. The issue's estimates did not count the return.
    at most 6.3 degrees, measured.
 4. **Mirroring is derived, never written by hand.** Joint names swap sides, root
    x and the y and z angles change sign, and so do the x and heading of the foot
-   keys. The mirror plane is x = 0.
-5. **The segments.** `hold` 30 s; then each round as a `demonstrate` at speed 1,
-   with a `hold` of 8 s in the start pose of the next round before every round but
-   the first; then a `hold` of 20 s in the first start pose. The session adds the
+   keys. The mirror plane goes halfway between the feet at the start, so a
+   mirrored round starts on the same spot as the round as taught. After lesson 1 the foot
+   that stepped out comes back, instead of the other one following it (the owner's answer
+   to the trial).
+5. **The segments.** `hold` 12 s, one slow breath; then each round as a `demonstrate` at
+   speed 1, with a `hold` of the last form's `rest` in the start pose before every round
+   but the first, left out when `rest` is 0; then a `hold` of 20 s in the start pose. The session adds the
    return by itself.
 6. **A segment may have a `label`** for the progress bar: "Settle", "Round 2 of 6",
    "Close". The breath before a round has that round's label. Without labels the
@@ -79,7 +87,7 @@ and 6 for the main Flow. The issue's estimates did not count the return.
 
    In a mirrored round the code turns the other way, so the same side of the movement
    is seen. The user's own view still goes first, and reduced motion stops the turning
-   (LESSON-11). The trial settles the angles and times. Learn keeps its own turns.
+   (LESSON-11). The owner kept these turns after the trial. Learn keeps its own turns.
 8. **The words name left and right** (asked by the owner). A cue that names a side
    has a second text for the mirrored round, written out beside it. Swapping the
    words by code would also change a "right" that means something else. Both texts
@@ -113,15 +121,15 @@ and 6 for the main Flow. The issue's estimates did not count the return.
 
 ## Risks
 
-- **The join looks wrong.** The trial shows it first; the tests check joints,
+- **The join looks wrong.** The owner found it right in the trial; the tests check joints,
   limits and feet through it.
 - **Learn changes by accident.** The lessons' segments stay as they are, and a test
   compares them with their present values.
 - **A later lesson does not fit.** `linkMovements` refuses it, and a test links all
   shipped lessons. A form that turns to face another way needs a rotation too;
   the ADR names that as later work.
-- **The return of 9 to 10 s feels long.** The trial asks about it.
-- **The turning gets restless**, with a turn in every step. The trial asks about it.
+- **The shortest Flow falls under 60 s.** One pair of lesson 1 takes 60.4 s, so a later
+  change of a time there can cost the day in the streak; a test guards it (PROGRESS-1.3).
 - **A side is named wrongly or without sound.** A test checks that every cue that
   names a side has a mirrored text with the sides swapped, and that both are recorded.
 - **The tests get slow.** A whole Flow is sampled every 10 ms, and every 1 ms only
