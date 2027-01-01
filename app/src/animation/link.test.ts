@@ -9,8 +9,10 @@ import { describe, expect, it } from 'vitest';
 import { PART_MANE } from '../movements/part-mane';
 import { TEST_PLANTED } from '../movements/test-planted';
 import { WUJI_QISHI } from '../movements/wuji-qishi';
-import { STICK_PLUS_SOLE } from '../skeleton/stickplus';
-import { deepFreeze, sampleTimes } from '../testing/helpers';
+import { STICK_PLUS_SKELETON, STICK_PLUS_SOLE } from '../skeleton/stickplus';
+import type { StickPlusJointName } from '../skeleton/types';
+import { deepFreeze, maxHandDifference, sampleTimes } from '../testing/helpers';
+import { evaluate } from './evaluate';
 import { interpolateChannel } from './interpolate';
 import { linkMovements, type MovementPart } from './link';
 import { footAt } from './steps';
@@ -249,5 +251,84 @@ describe('LESSON-15.1: parts of movements as one', () => {
       () => linkMovements('L', [part(PART_MANE, 1, 25), part(WUJI_QISHI, 2, 14)]),
       /^L part 1: /,
     );
+  });
+});
+
+type HandKeys = Keyframe<StickPlusJointName>['hands'];
+
+/** A part of 2 s with an arm that holds, and these hands at 0, 2 and, if given, 1 s. */
+function handPart(
+  name: string,
+  start?: HandKeys,
+  end?: HandKeys,
+  middle?: HandKeys,
+): Movement<StickPlusJointName> {
+  const handKey = (time: number, hands: HandKeys): Keyframe<StickPlusJointName> => ({
+    time,
+    rotations: { leftShoulder: { x: -30 } },
+    ...(hands && { hands }),
+  });
+  return deepFreeze({
+    name,
+    duration: 2,
+    keyframes: [handKey(0, start), ...(middle ? [handKey(1, middle)] : []), handKey(2, end)],
+  });
+}
+
+const AT_JOIN = { left: 'settled', right: 'relaxed' } as const;
+const RELAXED_BOTH = { left: 'relaxed', right: 'relaxed' } as const;
+const HANDS_A = handPart('A', { left: 'hook', right: 'fist' }, AT_JOIN);
+const HANDS_B = handPart('B', AT_JOIN, { left: 'fist', right: 'hook' });
+
+const linkHands = (a: Movement<StickPlusJointName>, b: Movement<StickPlusJointName>) =>
+  linkMovements('L', [part(a, 0, 2), part(b, 0, 2)]);
+
+const poseOf = (movement: Movement<StickPlusJointName>, t: number) =>
+  evaluate(movement, STICK_PLUS_SKELETON, t);
+
+describe('linked movements: the hands', () => {
+  it('FIGURE-22.6 a: each hand has its shapes at the same moments', () => {
+    const linked = linkHands(HANDS_A, HANDS_B);
+    let worst = 0;
+    for (const t of sampleTimes(4, 0.1)) {
+      const own = t <= 2 ? poseOf(HANDS_A, t) : poseOf(HANDS_B, t - 2);
+      worst = Math.max(worst, maxHandDifference(poseOf(linked, t), own));
+    }
+    expect(worst).toBeLessThanOrEqual(1e-9);
+    const joins = linked.keyframes.filter(({ time }) => time === 2);
+    expect(joins.length).toBe(1);
+    expect(joins[0].hands).toEqual(AT_JOIN);
+  });
+
+  it('FIGURE-22.6 b: refuses parts whose hands differ at the join', () => {
+    const other = handPart('B', { left: 'fist', right: 'relaxed' }, AT_JOIN);
+    expectRefused(() => linkHands(HANDS_A, other), /^L part 1: .*hands\.left/);
+  });
+
+  it('FIGURE-22.6 c: refuses a part that names a hand but not at its start', () => {
+    const late = handPart('B', { right: 'relaxed' }, AT_JOIN, { left: 'settled' });
+    expectRefused(() => linkHands(HANDS_A, late), /^L part 1: .*hands\.left/);
+  });
+
+  it('FIGURE-22.6 d: a part that names no hand follows relaxed hands', () => {
+    const a = handPart('A', { left: 'hook', right: 'fist' }, RELAXED_BOTH);
+    const linked = linkHands(a, handPart('B'));
+    let worst = 0;
+    for (const t of sampleTimes(4, 0.1).filter((t) => t >= 2)) {
+      // A pose without hands counts as two relaxed ones.
+      worst = Math.max(worst, maxHandDifference(poseOf(linked, t), {}));
+    }
+    expect(worst).toBeLessThanOrEqual(1e-9);
+  });
+
+  it('FIGURE-22.6 e: refuses a part that names no hand after a hand that is not relaxed', () => {
+    const a = handPart('A', RELAXED_BOTH, { left: 'relaxed', right: 'hook' });
+    expectRefused(() => linkHands(a, handPart('B')), /^L part 1: .*hands\.right/);
+  });
+
+  it('FIGURE-22.6 f: parts without hands link to keyframes without the key', () => {
+    const linked = linkHands(handPart('A'), handPart('B'));
+    expect(linked.keyframes.length).toBe(3);
+    expect(linked.keyframes.filter((k) => 'hands' in k)).toEqual([]);
   });
 });

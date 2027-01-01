@@ -79,7 +79,7 @@ The shapes and the settled palm's wrist angles (decision 7), within the joint li
 - **Complexity:** high
 - **Owns:** `app/src/`
 - **Covers:** FIGURE-8.3, FIGURE-21.5, FIGURE-22.1, FIGURE-22.2, FIGURE-22.3, FIGURE-22.4, FIGURE-22.5, FIGURE-22.6
-- **Status:** todo
+- **Status:** done
 
 The unit cases of the test design. Present tests change only where the test design says so. Each file finishes within about a minute.
 

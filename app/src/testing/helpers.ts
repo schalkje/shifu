@@ -9,8 +9,18 @@
 
 import { evaluate } from '../animation/evaluate';
 import type { Movement } from '../animation/types';
+import { handsOf } from '../skeleton/hands';
 import { forwardKinematics } from '../skeleton/skeleton';
-import type { Pose, Skeleton, Vec3, WorldTransforms } from '../skeleton/types';
+import {
+  HAND_SHAPES,
+  type HandWeights,
+  type Pose,
+  type PoseHands,
+  type Skeleton,
+  type StickPlusJointName,
+  type Vec3,
+  type WorldTransforms,
+} from '../skeleton/types';
 
 /** One sample of a movement: the time, the pose, and the world transforms. */
 export interface MovementSample<J extends string> {
@@ -209,4 +219,45 @@ export function descendantsOf<J extends string>(skeleton: Skeleton<J>, joint: J)
     }
   }
   return result;
+}
+
+/** The weights of a hand as the test design writes them: the shapes left out are 0. */
+export function weightsOf(part: Partial<HandWeights>): HandWeights {
+  return { relaxed: 0, settled: 0, fist: 0, hook: 0, ...part };
+}
+
+/** The greatest difference of a weight of the hands of two poses (`handsOf`). */
+export function maxHandDifference(
+  a: { readonly hands?: PoseHands },
+  b: { readonly hands?: PoseHands },
+): number {
+  let max = 0;
+  for (const hand of ['left', 'right'] as const) {
+    for (const shape of HAND_SHAPES) {
+      max = Math.max(max, Math.abs(handsOf(a)[hand][shape] - handsOf(b)[hand][shape]));
+    }
+  }
+  return max;
+}
+
+/** Movement H of the test design of #98: hand shapes alone, no angles and no steps. */
+export const HANDS_H: Movement<StickPlusJointName> = deepFreeze({
+  name: 'H',
+  duration: 4,
+  keyframes: [
+    { time: 0, hands: { left: 'relaxed', right: 'fist' } },
+    { time: 2, hands: { left: 'settled' } },
+    { time: 4, hands: { left: 'hook', right: 'hook' } },
+  ],
+});
+
+/**
+ * The palm normal along the direction from the elbow to the wrist: 0 for a straight
+ * wrist, above 0 for a seated one (the `seat` of the test design of #98).
+ */
+export function seatOf(palm: Vec3, elbow: Vec3, wrist: Vec3): number {
+  return (
+    (palm.x * (wrist.x - elbow.x) + palm.y * (wrist.y - elbow.y) + palm.z * (wrist.z - elbow.z)) /
+    distance(wrist, elbow)
+  );
 }

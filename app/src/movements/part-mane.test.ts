@@ -3,15 +3,18 @@
  * The movement Part the Wild Horse's Mane (FIGURE-21.1 to 21.4). The cases are
  * those of docs/changes/24-lesson-2/test-design.md ("Unit tests").
  */
+
 import { describe, expect, it } from 'vitest';
 import { evaluate } from '../animation/evaluate';
 import { interpolateChannel } from '../animation/interpolate';
 import { resolveSteps } from '../animation/steps';
 import type { ChannelKey } from '../animation/types';
 import { quatRotate } from '../math/quat';
+import { handsOf } from '../skeleton/hands';
 import { directionVectors, forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON, STICK_PLUS_SOLE } from '../skeleton/stickplus';
 import {
+  HAND_SHAPES,
   STICK_PLUS_JOINTS,
   type StickPlusJointName,
   type Vec3,
@@ -22,8 +25,11 @@ import {
   distance,
   kneeFlexionDeg,
   type MovementSample,
+  maxHandDifference,
   peakJointSpeed,
   sampleMovement,
+  seatOf,
+  weightsOf,
 } from '../testing/helpers';
 import { PART_MANE, PART_MANE_PHASES } from './part-mane';
 import { WUJI_QISHI } from './wuji-qishi';
@@ -681,5 +687,105 @@ describe("the figure's guarantees", () => {
       within(violations, `lean at ${t}`, lean, 0, 10);
     }
     expect(violations.slice(0, 5)).toEqual([]);
+  });
+});
+
+describe('the palms', () => {
+  const seat = (world: WorldTransforms<J>, side: Side): number =>
+    seatOf(palmOf(world, side), world[`${side}Elbow`].position, world[`${side}Wrist`].position);
+
+  const both = (part: Parameters<typeof weightsOf>[0]) => ({
+    hands: { left: weightsOf(part), right: weightsOf(part) },
+  });
+
+  it('FIGURE-21.5 a: both palms are relaxed while the hands hold the ball', () => {
+    for (const t of [4, 12, 20]) {
+      expect(maxHandDifference(poseAt(t), both({ relaxed: 1 })), `at ${t}`).toBeLessThanOrEqual(
+        1e-9,
+      );
+    }
+  });
+
+  it('FIGURE-21.5 b: in each bow stance the palm beside the hip is settled and seated', () => {
+    // The hand beside the hip is that of the back foot.
+    expect(BOWS.map(({ back }) => back)).toEqual(['right', 'left', 'right']);
+    for (const { start, front, back } of BOWS) {
+      const t = start + 8;
+      const hands = handsOf(poseAt(t));
+      expect(Math.abs(hands[back].settled - 1), `${back} at ${t}`).toBeLessThanOrEqual(1e-9);
+      expect(Math.abs(hands[front].relaxed - 1), `${front} at ${t}`).toBeLessThanOrEqual(1e-9);
+      expect(seat(worldAt(t), back), `${back} at ${t}`).toBeGreaterThanOrEqual(0.7);
+    }
+  });
+
+  it('FIGURE-21.5 c: both palms start settled, as Commencing form leaves them', () => {
+    const last = evaluate(WUJI_QISHI, SKELETON, 16);
+    for (const t of [0, 1]) {
+      expect(maxHandDifference(poseAt(t), both({ settled: 1 })), `at ${t}`).toBeLessThanOrEqual(
+        1e-9,
+      );
+      expect(maxHandDifference(poseAt(t), last), `against Commencing form at ${t}`).toBe(0);
+    }
+  });
+
+  it('FIGURE-21.5 d: the palm beside the hip settles in the last 2 s of a bow step', () => {
+    for (const { start, back } of BOWS) {
+      for (const [after, settled] of [
+        [6, 0],
+        [7, 0.5],
+        [8, 1],
+      ]) {
+        const t = start + after;
+        const weight = handsOf(poseAt(t))[back].settled;
+        expect(Math.abs(weight - settled), `${back} at ${t}: ${weight}`).toBeLessThanOrEqual(1e-9);
+      }
+    }
+  });
+
+  it('FIGURE-21.5 e: in every ms the weights are a mixture, and no palm or wrist jumps', () => {
+    const samples = oneMs();
+    expect(samples.length).toBe(26001);
+    let outside = 0;
+    let sumOff = 0;
+    let weight = 0;
+    let angle = 0;
+    let before = samples[0].pose;
+    for (const { pose } of samples) {
+      weight = Math.max(weight, maxHandDifference(before, pose));
+      for (const side of SIDES) {
+        let sum = 0;
+        for (const shape of HAND_SHAPES) {
+          const value = handsOf(pose)[side][shape];
+          sum += value;
+          outside = Math.max(outside, -value, value - 1);
+        }
+        sumOff = Math.max(sumOff, Math.abs(sum - 1));
+        for (const axis of AXES) {
+          const turned =
+            (pose.rotations[`${side}Wrist`]?.[axis] ?? Number.NaN) -
+            (before.rotations[`${side}Wrist`]?.[axis] ?? Number.NaN);
+          angle = Math.max(angle, Math.abs(turned));
+        }
+      }
+      before = pose;
+    }
+    expect(outside).toBeLessThanOrEqual(1e-12);
+    expect(sumOff).toBeLessThanOrEqual(1e-12);
+    expect(weight).toBeLessThanOrEqual(0.001);
+    expect(angle).toBeLessThanOrEqual(0.045);
+  }, 60_000);
+
+  it('FIGURE-21.5 f: no hand changes shape in less than 1 s', () => {
+    for (const side of SIDES) {
+      const keys = MOVEMENT.keyframes.flatMap(({ time, hands }) => {
+        const shape = hands?.[side];
+        return shape === undefined ? [] : [{ time, shape }];
+      });
+      const changes = keys
+        .slice(1)
+        .flatMap((key, i) => (key.shape === keys[i].shape ? [] : [key.time - keys[i].time]));
+      expect(changes.length, side).toBeGreaterThan(0);
+      expect(Math.min(...changes), side).toBeGreaterThanOrEqual(1 - 1e-9);
+    }
   });
 });

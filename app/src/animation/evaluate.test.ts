@@ -3,8 +3,22 @@ import { describe, expect, it } from 'vitest';
 import { TEST_WAVE } from '../movements/test-wave';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
-import type { Skeleton, StickPlusJointName } from '../skeleton/types';
-import { deepFreeze, distance, kneeFlexionDeg, restPositions } from '../testing/helpers';
+import {
+  HAND_SHAPES,
+  type HandWeights,
+  type Skeleton,
+  type StickPlusJointName,
+} from '../skeleton/types';
+import {
+  deepFreeze,
+  distance,
+  HANDS_H,
+  kneeFlexionDeg,
+  maxHandDifference,
+  restPositions,
+  sampleTimes,
+  weightsOf,
+} from '../testing/helpers';
 import { evaluate } from './evaluate';
 import { createPlayback } from './playback';
 import type { Movement } from './types';
@@ -144,5 +158,103 @@ describe('evaluate: another skeleton', () => {
     playback.advance(10000);
     expect(playback.time).toBe(3);
     expect(playback.playing).toBe(false);
+  });
+});
+
+/** Expects the hands of `movement` at `t` to have these weights, within 1e-9. */
+function expectHands(
+  movement: Movement<J>,
+  t: number,
+  left: Partial<HandWeights>,
+  right: Partial<HandWeights>,
+): void {
+  const pose = evaluate(movement, SKELETON, t);
+  const expected = { hands: { left: weightsOf(left), right: weightsOf(right) } };
+  expect(pose.hands, `hands at ${t}`).toBeDefined();
+  expect(maxHandDifference(pose, expected), `at ${t}`).toBeLessThanOrEqual(1e-9);
+}
+
+/** Movement K of the test design of #98. */
+const HANDS_K: Movement<J> = deepFreeze({
+  name: 'K',
+  duration: 4,
+  keyframes: [
+    { time: 0, root: { y: 1 } },
+    { time: 2, hands: { left: 'fist' } },
+  ],
+});
+
+describe('evaluate: a shape for each hand', () => {
+  it('FIGURE-22.4 a: a keyframe for one hand does not touch the other', () => {
+    expectHands(HANDS_H, 2, { settled: 1 }, { fist: 0.5, hook: 0.5 });
+  });
+
+  it('FIGURE-22.4 b: each hand has the shape of a key at its time', () => {
+    expectHands(HANDS_H, 0, { relaxed: 1 }, { fist: 1 });
+    expectHands(HANDS_H, 4, { hook: 1 }, { hook: 1 });
+  });
+
+  it('FIGURE-22.4 c: a hand that nothing sets is relaxed throughout', () => {
+    for (const t of [0, 2, 4]) {
+      expectHands(HANDS_K, t, { fist: 1 }, { relaxed: 1 });
+    }
+  });
+
+  it('FIGURE-22.4 d: the first and the last shape hold outside the movement', () => {
+    expectHands(HANDS_H, -1, { relaxed: 1 }, { fist: 1 });
+    expectHands(HANDS_H, 5, { hook: 1 }, { hook: 1 });
+  });
+
+  it('FIGURE-22.4 e: a movement without shapes gives a pose without the key hands', () => {
+    for (const t of [0, 1.3, 4]) {
+      expect('hands' in evaluate(TEST_WAVE, SKELETON, t), `at ${t}`).toBe(false);
+    }
+  });
+});
+
+describe('evaluate: a gradual change of shape', () => {
+  it('FIGURE-22.5 a: between two keys a hand passes through the shapes between them', () => {
+    expectHands(HANDS_H, 1, { relaxed: 0.5, settled: 0.5 }, { fist: 0.84375, hook: 0.15625 });
+    const left = evaluate(HANDS_H, SKELETON, 3).hands?.left;
+    const expected = weightsOf({ settled: 0.5, hook: 0.5 });
+    for (const shape of HAND_SHAPES) {
+      const off = Math.abs((left?.[shape] ?? Number.NaN) - expected[shape]);
+      expect(off, shape).toBeLessThanOrEqual(1e-9);
+    }
+  });
+
+  it('FIGURE-22.5 b: in every ms the weights are a mixture, and none jumps', () => {
+    const times = sampleTimes(4, 0.001);
+    expect(times.length).toBe(4001);
+    let outside = 0;
+    let sumOff = 0;
+    let largest = 0;
+    let previous = evaluate(HANDS_H, SKELETON, 0);
+    for (const t of times) {
+      const pose = evaluate(HANDS_H, SKELETON, t);
+      for (const hand of ['left', 'right'] as const) {
+        let sum = 0;
+        for (const shape of HAND_SHAPES) {
+          const weight = pose.hands?.[hand][shape] ?? Number.NaN;
+          sum += weight;
+          outside = Math.max(outside, -weight, weight - 1);
+        }
+        sumOff = Math.max(sumOff, Math.abs(sum - 1));
+      }
+      largest = Math.max(largest, maxHandDifference(previous, pose));
+      previous = pose;
+    }
+    expect(outside).toBeLessThanOrEqual(1e-12);
+    expect(sumOff).toBeLessThanOrEqual(1e-12);
+    expect(largest).toBeLessThanOrEqual(0.00076);
+    // The hands do change.
+    expect(largest).toBeGreaterThan(0.0005);
+  });
+
+  it('FIGURE-22.5 c: a hand comes to rest in the shape of a key', () => {
+    for (const t of [1.999, 2.001]) {
+      const settled = evaluate(HANDS_H, SKELETON, t).hands?.left.settled ?? Number.NaN;
+      expect(Math.abs(settled - 1), `at ${t}`).toBeLessThanOrEqual(1e-5);
+    }
   });
 });

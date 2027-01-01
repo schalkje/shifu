@@ -1,4 +1,5 @@
 // @vitest-environment node
+
 import { describe, expect, it } from 'vitest';
 import { QUAT_IDENTITY, type Quat, quatFromEulerDeg, quatRotate } from '../math/quat';
 import {
@@ -10,6 +11,7 @@ import {
   restPositions,
   rotateAboutAxis,
 } from '../testing/helpers';
+import { handOfShape } from './hands';
 import { solveTwoBoneIk } from './ik';
 import { bones, forwardKinematics } from './skeleton';
 import { STICK_PLUS_SKELETON } from './stickplus';
@@ -226,5 +228,14 @@ describe('two-bone IK', () => {
     expect(samples).toBe(201);
     expect(first).toBeGreaterThan(10);
     expect(Math.abs(last)).toBeLessThanOrEqual(1e-6);
+  });
+});
+
+describe('two-bone IK: the hands', () => {
+  it('FIGURE-22.5 h: solving a leg returns the hands as given', () => {
+    const hands = { left: handOfShape('fist'), right: handOfShape('hook') };
+    const result = solve(deepFreeze({ ...structuredClone(LOWERED), hands }), REST.leftAnkle);
+    expect(result.hands).toEqual(hands);
+    expect('hands' in solve(LOWERED, REST.leftAnkle)).toBe(false);
   });
 });

@@ -11,11 +11,21 @@ import { footAt } from '../animation/steps';
 import type { Movement } from '../animation/types';
 import { PART_MANE } from '../movements/part-mane';
 import { WUJI_QISHI } from '../movements/wuji-qishi';
-import { forwardKinematics } from '../skeleton/skeleton';
+import { handsOf } from '../skeleton/hands';
+import { directionVectors, forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
 import type { Pose, StickPlusJointName } from '../skeleton/types';
-import { distance, sampleMovement, sampleTimes } from '../testing/helpers';
+import {
+  distance,
+  maxHandDifference,
+  sampleMovement,
+  sampleTimes,
+  seatOf,
+  weightsOf,
+} from '../testing/helpers';
 import { type FlowTimes, flowLesson, lessonFlow, mainFlow } from './flow';
+import { LESSON_1 } from './lesson-1';
+import { LESSON_2 } from './lesson-2';
 import { PATH_LESSONS } from './path';
 import { SAMPLE_LESSON } from './sample-lesson';
 import { createSession } from './session';
@@ -666,5 +676,61 @@ describe('times that do not add up exactly', () => {
     const turns = [{ from: 1, to: 5.4, angle: 30 }];
     const flow = flowLesson('x', 'X', [lesson('a', 0, 12, []), lesson('b', 0.2, 5.4, turns)], 1);
     expect(validateLesson(flow)).toEqual([]);
+  });
+});
+
+describe('FIGURE-22.6: the hands in a Flow', () => {
+  const ROUNDS = [
+    ['lesson 1', F1, LESSON_1],
+    ['lesson 2', F2, LESSON_2],
+  ] as const;
+
+  const poseOf = (movement: Movement<StickPlusJointName>, t: number) =>
+    evaluate(movement, STICK_PLUS_SKELETON, t);
+
+  /** Compares the hands of a round, each .1 s, with those of the lesson at the same moment. */
+  function againstLesson(
+    movement: Movement<StickPlusJointName>,
+    lesson: StickLesson,
+    swapped: boolean,
+  ) {
+    const from = lesson.flow?.from ?? Number.NaN;
+    let worst = 0;
+    let settled = 0;
+    for (const t of sampleTimes(movement.duration, 0.1)) {
+      const own = handsOf(poseOf(lesson.movement, from + t));
+      const hands = swapped ? { left: own.right, right: own.left } : own;
+      worst = Math.max(worst, maxHandDifference(poseOf(movement, t), { hands }));
+      settled = Math.max(settled, own.left.settled);
+    }
+    return { worst, settled };
+  }
+
+  it.each(ROUNDS)(
+    'FIGURE-22.6 j: a normal round of %s keeps the shapes of each hand',
+    (_, flow, lesson) => {
+      const { worst, settled } = againstLesson(taught(flow), lesson, false);
+      expect(worst).toBeLessThanOrEqual(1e-9);
+      // The lesson's hands do take another shape than relaxed.
+      expect(settled).toBe(1);
+    },
+  );
+
+  it.each(ROUNDS)('FIGURE-22.6 k: a mirrored round of %s swaps the hands', (_, flow, lesson) => {
+    expect(againstLesson(mirrored(flow), lesson, true).worst).toBeLessThanOrEqual(1e-9);
+  });
+
+  it('FIGURE-22.6 k: at the first bow step the mirrored left palm is settled beside the hip', () => {
+    // The first bow step ends at 9 s of the lesson.
+    const pose = poseOf(mirrored(F2), 9 - (LESSON_2.flow?.from ?? Number.NaN));
+    const world = forwardKinematics(STICK_PLUS_SKELETON, pose);
+    const { leftPalm } = directionVectors(STICK_PLUS_SKELETON, world);
+    const expected = {
+      hands: { left: weightsOf({ settled: 1 }), right: weightsOf({ relaxed: 1 }) },
+    };
+    expect(maxHandDifference(pose, expected)).toBeLessThanOrEqual(1e-9);
+    expect(
+      seatOf(leftPalm, world.leftElbow.position, world.leftWrist.position),
+    ).toBeGreaterThanOrEqual(0.7);
   });
 });

@@ -2,10 +2,18 @@
 import { describe, expect, it } from 'vitest';
 import { TEST_WAVE } from '../movements/test-wave';
 import { TEST_PLANTED } from '../movements/test-planted';
+import { handOfShape, RELAXED_HANDS } from '../skeleton/hands';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
-import type { EulerDeg, Pose, StickPlusJointName } from '../skeleton/types';
-import { deepFreeze, distance, restPositions } from '../testing/helpers';
+import type { EulerDeg, HandWeights, Pose, PoseHands, StickPlusJointName } from '../skeleton/types';
+import {
+  deepFreeze,
+  distance,
+  HANDS_H,
+  maxHandDifference,
+  restPositions,
+  weightsOf,
+} from '../testing/helpers';
 import { blendPoses, posesDiffer } from './blend';
 import { evaluate } from './evaluate';
 import type { Movement } from './types';
@@ -161,5 +169,59 @@ describe("a blend keeps the figure's guarantees", () => {
     const result = blendViolations(TEST_WAVE, from, to, ['leftAnkle']);
     expect(result.samples).toBe(1001);
     expect(result.violations.slice(0, 5)).toEqual([]);
+  });
+});
+
+/** The rest pose with these hands, or without the key. */
+const holding = (hands?: PoseHands): StickPose =>
+  deepFreeze({ root: { x: 0, y: 0, z: 0 }, rotations: {}, ...(hands && { hands }) });
+
+const handsWith = (left: Partial<HandWeights>, right: Partial<HandWeights>): PoseHands => ({
+  left: weightsOf(left),
+  right: weightsOf(right),
+});
+
+describe('a blend of the shapes of the hands', () => {
+  it('FIGURE-22.5 d: poses differ when a weight differs by more than 1e-6', () => {
+    const apart = (hand: 'left' | 'right', by: number): StickPose =>
+      holding({ ...RELAXED_HANDS, [hand]: weightsOf({ relaxed: 1 - by, settled: by }) });
+    for (const hand of ['left', 'right'] as const) {
+      expect(posesDiffer(holding(RELAXED_HANDS), apart(hand, 0.9e-6)), hand).toBe(false);
+      expect(posesDiffer(holding(RELAXED_HANDS), apart(hand, 1.1e-6)), hand).toBe(true);
+    }
+    const fist = holding({ left: handOfShape('fist'), right: handOfShape('relaxed') });
+    expect(posesDiffer(holding(), holding(RELAXED_HANDS))).toBe(false);
+    expect(posesDiffer(holding(), fist)).toBe(true);
+    expect(posesDiffer(fist, holding())).toBe(true);
+  });
+
+  it('FIGURE-22.5 e: the weights of a blend are eased like the angles', () => {
+    const blend = (from: StickPose, to: StickPose, u: number) =>
+      blendPoses(HANDS_H, SKELETON, from, to, u);
+    const expectHands = (pose: StickPose, expected: PoseHands, label: string) => {
+      expect(pose.hands, label).toBeDefined();
+      expect(maxHandDifference(pose, { hands: expected }), label).toBeLessThanOrEqual(1e-9);
+    };
+    const from = holding(handsWith({ fist: 1 }, { relaxed: 1 }));
+    const to = holding(handsWith({ hook: 1 }, { settled: 1 }));
+
+    expect(blend(from, to, 0)).toBe(from);
+    expect(blend(from, to, 1)).toBe(to);
+    expectHands(
+      blend(from, to, 0.25),
+      handsWith({ fist: 0.84375, hook: 0.15625 }, { relaxed: 0.84375, settled: 0.15625 }),
+      'u .25',
+    );
+    expectHands(
+      blend(from, to, 0.5),
+      handsWith({ fist: 0.5, hook: 0.5 }, { relaxed: 0.5, settled: 0.5 }),
+      'u .5',
+    );
+    expectHands(
+      blend(holding(), to, 0.25),
+      handsWith({ relaxed: 0.84375, hook: 0.15625 }, { relaxed: 0.84375, settled: 0.15625 }),
+      'from a pose without hands',
+    );
+    expect('hands' in blend(holding(), holding(), 0.25)).toBe(false);
   });
 });
