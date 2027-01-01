@@ -17,7 +17,8 @@
  *
  * Implementations live in `interpolate.ts`, `evaluate.ts`, `blend.ts`,
  * `transition.ts` and `playback.ts`, each exporting functions of the `...Fn`
- * types here, and in `steps.ts`, whose functions work on the step types here.
+ * types here, and in `steps.ts`, `link.ts` and `mirror.ts`, whose functions work on
+ * the step and movement types here.
  */
 
 import type { EulerDeg, Pose, Skeleton, TwoBoneChain, Vec3 } from '../skeleton/types';

@@ -43,7 +43,7 @@ Write ADR 0015 with status Accepted, apply the three deltas, and update the docu
 - **Complexity:** high
 - **Owns:** `app/src/animation/`
 - **Covers:** LESSON-15.1, LESSON-15.2
-- **Status:** todo
+- **Status:** done
 
 `linkMovements` and `mirrorMovement` (decisions 3 and 4), pure and naming no movement.
 
