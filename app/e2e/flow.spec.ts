@@ -343,12 +343,15 @@ test.describe('Learn and Flow on Home', () => {
     await seed(page, done(1));
     await openHome(page);
     const name = linkOf(page, '1. Commencing form');
-    await expect(name).toHaveAttribute('href', '#/flow/1');
+    await expect(name).toHaveAttribute('href', '#/flow/1?times=3');
     await expect(linkOf(page, 'Learn lesson 1')).toHaveAttribute('href', '#/lesson/1');
     await expect(linkOf(page, `2. ${MANE}`)).toHaveAttribute('href', '#/lesson/2');
+    // As many times as the list beside it says.
+    await timesOf(page, 1).selectOption('1 time');
+    await expect(name).toHaveAttribute('href', '#/flow/1?times=1');
     await name.click();
     await expect(headingOf(page)).toHaveText('Flow: Commencing form');
-    await expect(partsOf(page)).toHaveCount(8);
+    await expect(partsOf(page)).toHaveCount(4);
   });
 
   test.describe('by touch', () => {

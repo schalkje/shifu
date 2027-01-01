@@ -74,48 +74,45 @@ function ProgressLine({ progress }: { readonly progress: Progress }) {
 }
 
 /**
- * Learn and Flow of one lesson, and how many times the Flow goes, which is not
- * stored. The names say which lesson, so that a screen reader tells them apart.
+ * The name, Learn and Flow of one lesson, and how many times the Flow goes, which is
+ * not stored. The name opens Learn until the lesson is completed, then its Flow. The
+ * accessible names say which lesson, so that a screen reader tells them apart.
  */
-function LessonModes({ lesson }: { readonly lesson: OpenLesson }) {
+function LessonLinks({ lesson, completed }: { lesson: OpenLesson; completed: boolean }) {
   const [times, setTimes] = useState('3');
+  const flow = `/flow/${lesson.number}?times=${times}`;
   return (
-    <span className="path-modes">
-      <Link to={lesson.address} aria-label={`Learn lesson ${lesson.number}`}>
-        Learn
-      </Link>
-      <Link
-        to={`/flow/${lesson.number}?times=${times}`}
-        aria-label={`Flow of lesson ${lesson.number}`}
-      >
-        Flow
-      </Link>
-      <select
-        aria-label={`Times for the Flow of lesson ${lesson.number}`}
-        value={times}
-        onChange={(event) => setTimes(event.target.value)}
-      >
-        <option value="1">1 time</option>
-        <option value="2">2 times</option>
-        <option value="3">3 times</option>
-      </select>
-    </span>
+    <>
+      <Link to={completed ? flow : lesson.address}>{`${lesson.number}. ${lesson.name}`}</Link>
+      <span className="path-modes">
+        <Link to={lesson.address} aria-label={`Learn lesson ${lesson.number}`}>
+          Learn
+        </Link>
+        <Link to={flow} aria-label={`Flow of lesson ${lesson.number}`}>
+          Flow
+        </Link>
+        <select
+          aria-label={`Times for the Flow of lesson ${lesson.number}`}
+          value={times}
+          onChange={(event) => setTimes(event.target.value)}
+        >
+          <option value="1">1 time</option>
+          <option value="2">2 times</option>
+          <option value="3">3 times</option>
+        </select>
+      </span>
+    </>
   );
 }
 
 function PathItem({ lesson, completed }: { lesson: PathLesson; completed: boolean }) {
-  const label = `${lesson.number}. ${lesson.name}`;
   return (
     <li>
       {isOpen(lesson) ? (
-        <>
-          {/* Learn until the lesson is completed, then its Flow. */}
-          <Link to={completed ? `/flow/${lesson.number}` : lesson.address}>{label}</Link>
-          <LessonModes lesson={lesson} />
-        </>
+        <LessonLinks lesson={lesson} completed={completed} />
       ) : (
         <>
-          <span>{label}</span>
+          <span>{`${lesson.number}. ${lesson.name}`}</span>
           <span className="path-status">Coming soon</span>
         </>
       )}

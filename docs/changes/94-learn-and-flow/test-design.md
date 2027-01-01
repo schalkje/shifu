@@ -164,7 +164,7 @@ Home, as in the trial. `<n>` is the lesson's number:
 |---|---|---|
 | Primary, `.button-primary` | `Start lesson <n>` for the first open lesson not completed; `Flow` when all are | `#/lesson/<n>`; `#/flow` |
 | Second, `.button-secondary` | `Flow`, when lesson 1 is completed and an open one is not | `#/flow` |
-| In the item, in this order: the name | `<n>. <name>` | `#/lesson/<n>`; once completed `#/flow/<n>` (three times, whatever the list says) |
+| In the item, in this order: the name | `<n>. <name>` | `#/lesson/<n>`; once completed `#/flow/<n>?times=<chosen>`, as the list says |
 | Learn | text `Learn`, accessible name `Learn lesson <n>` | `#/lesson/<n>` |
 | Flow | text `Flow`, accessible name `Flow of lesson <n>` | `#/flow/<n>?times=<chosen>` |
 | List (`select`) | accessible name `Times for the Flow of lesson <n>`; `1 time`, `2 times`, `3 times` | values `1`, `2`, `3`; `3` at first |
@@ -456,7 +456,7 @@ Implemented by: T8.
 |---|---|---|---|
 | a | normal | Nothing completed, items 1 and 2 | Links in order: the name and Learn to `#/lesson/<n>`, Flow to `#/flow/<n>?times=3`; one list with value `3` and the three options |
 | b | normal | Choose `1 time` at lesson 1; then reload | Flow of lesson 1 leads to `?times=1`, of lesson 2 still to `?times=3`; after the reload 3 again. Nothing is stored |
-| c | normal | `done(1)` | The name of lesson 1 leads to `#/flow/1`, that of lesson 2 to `#/lesson/2`; Learn of lesson 1 to `#/lesson/1` |
+| c | normal | `done(1)` | The name of lesson 1 leads to `#/flow/1?times=3`, and with `1 time` chosen to `?times=1`, 4 parts; that of lesson 2 to `#/lesson/2`; Learn of lesson 1 to `#/lesson/1` |
 | d | normal | With `hasTouch`: choose 2, `tap` Flow of lesson 1; Home; `tap` Learn of lesson 1 | `#/flow/1?times=2`, 6 parts; `#/lesson/1`, `Round 1 of 5` |
 | e | normal | Keyboard, skipped where `bar.spec.ts` skips Tab on links: Tab from `Start lesson 1` | Focus goes name, Learn, Flow, list. ArrowUp gives 2, Shift+Tab is on Flow, Enter opens `#/flow/1?times=2` |
 | f | edge | Both completed, at 390 x 844, 844 x 390 and 1440 x 900 | No sideways scroll; every link and list inside the viewport, hit at its centre, at least 44 x 44 |

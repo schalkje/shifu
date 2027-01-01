@@ -9,7 +9,7 @@ Part of the [change folder for #94](../../design.md). Changes the
 
 - **WHEN** Home shows a lesson with content
 - **THEN** it offers Learn and Flow of that lesson, and one, two or three times for the Flow, three to begin with
-- **AND** the lesson's name opens Learn while the lesson is not completed, and Flow after that
+- **AND** the lesson's name opens Learn while the lesson is not completed, and after that Flow, as many times as chosen
 - **AND** all of them can be used by touch and by keyboard
 
 #### Scenario SHELL-9.6: The main Flow

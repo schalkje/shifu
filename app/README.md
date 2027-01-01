@@ -35,7 +35,7 @@ The address `#/`. An unknown address leads here. From top to bottom it has:
 - **Yang 24**, the path of its 24 lessons. Lessons 1 and 2 each have their name as
   a link, **Learn**, **Flow** and a list to choose 1, 2 or 3 times for that Flow;
   the others say "Coming soon". The name opens Learn until the lesson is
-  completed, and after that its Flow, three times. A completed lesson also has a
+  completed, and after that its Flow, as many times as chosen. A completed lesson also has a
   **Study the movement** link, which opens
   [the Movement screen](#the-movement-screen).
 
