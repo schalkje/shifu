@@ -18,7 +18,8 @@
  * `docs/changes/57-lesson-sideways/test-design.md`.
  *
  * The caption cases (#65) open the lessons of the path instead, and read their
- * captions from the app, so that a new lesson is covered without a change here.
+ * captions from the app, so that a new lesson is covered without a change here. So
+ * do those of the Flows (#94), from `docs/changes/94-learn-and-flow/test-design.md`.
  */
 
 import path from 'node:path';
@@ -422,11 +423,18 @@ const CAPTION_SIZES = [
   { width: 1440, height: 900 },
 ] as const;
 
-/** Every caption of the path's lesson of this name, spoken or not, each once. */
+/** Every caption of the lessons, spoken or not, each once. */
+const captionsIn = (lessons: typeof SHIPPED_LESSONS): string[] => [
+  ...new Set(
+    lessons.flatMap(({ segments }) => segments.flatMap(({ cues }) => cues.map(({ text }) => text))),
+  ),
+];
+
+/** Every caption of the path's lesson of this name. */
 function captionsOf(name: string): string[] {
   const lesson = SHIPPED_LESSONS.find(({ title }) => title === name);
   if (!lesson) throw new Error(`"${name}" is in the path but not in SHIPPED_LESSONS`);
-  return [...new Set(lesson.segments.flatMap(({ cues }) => cues.map(({ text }) => text)))];
+  return captionsIn([lesson]);
 }
 
 /**
@@ -477,6 +485,33 @@ test.describe('captions', () => {
         ).toEqual([]);
       });
     }
+  }
+
+  for (const viewport of CAPTION_SIZES) {
+    const size = `${viewport.width} x ${viewport.height}`;
+    test(`LESSON-9.4: the longest title and every caption of the Flows fit at ${size}`, async ({
+      page,
+    }) => {
+      const texts = captionsIn(SHIPPED_LESSONS.filter(({ id }) => id.startsWith('flow-')));
+      expect(texts).toHaveLength(15);
+      await page.setViewportSize(viewport);
+      await openLesson(page, '/flow/2');
+      const heading = page.getByRole('heading', { level: 1 });
+      await expect(heading).toHaveText("Flow: Part the wild horse's mane");
+      const inside = await heading.evaluate((element) => {
+        // The words, not the box, which they could stick out of.
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const { left, top, right, bottom } = range.getBoundingClientRect();
+        return left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight;
+      });
+      expect(inside, `the title is inside the viewport at ${size}`).toBe(true);
+      await expectNoScroll(page);
+      expect(
+        await misfits(page, texts),
+        `captions of the Flows that do not fit at ${size}`,
+      ).toEqual([]);
+    });
   }
 });
 

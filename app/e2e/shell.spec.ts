@@ -109,6 +109,8 @@ test.describe('screens', () => {
 
   for (const hash of ['#/nope', '#/lesson', '#/lesson/3', '#/lesson/abc', '#/lesson/1/more'].concat(
     ['#/movement', '#/movement/3', '#/movement/abc', '#/movement/1/more'],
+    // The main Flow too, as nothing is learned yet.
+    ['#/flow', '#/flow/3', '#/flow/abc'],
   )) {
     test(`SHELL-1.2: the unknown address ${hash} shows Home`, async ({ page }) => {
       const errors = collectPageErrors(page);

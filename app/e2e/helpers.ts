@@ -198,13 +198,13 @@ export async function shot(page: Page): Promise<Buffer> {
 // ---------------------------------------------------------------------------
 
 /**
- * Puts the page on a clock that stands still unless a test moves it. Call it
- * before `goto`. It rules timers, animation frames and `performance.now`, not
- * CSS transitions.
+ * Puts the page on a clock that stands still unless a test moves it, one second
+ * after `now`. Call it before `goto`. It rules timers, animation frames, the date
+ * and `performance.now`, not CSS transitions.
  */
-export async function installClock(page: Page): Promise<void> {
-  await page.clock.install({ time: 0 });
-  await page.clock.pauseAt(1000);
+export async function installClock(page: Page, now = 0): Promise<void> {
+  await page.clock.install({ time: now });
+  await page.clock.pauseAt(now + 1000);
 }
 
 /**
@@ -243,6 +243,103 @@ export async function openLessonOnClock(page: Page, number: number): Promise<voi
   await installClock(page);
   await page.goto(`/#/lesson/${number}`);
   await drawFirstFrame(page);
+}
+
+/** Presses Next `times` times. */
+export async function pressNext(page: Page, times: number): Promise<void> {
+  for (let i = 0; i < times; i++) await buttonOf(page, 'Next').click();
+}
+
+// ---------------------------------------------------------------------------
+// Home and the stored progress
+// ---------------------------------------------------------------------------
+
+/** The moment of the tests of progress, in the time zone Europe/Amsterdam. */
+export const NOW = Date.parse('2028-03-01T12:00:00+01:00');
+/** The day of `NOW`. */
+export const TODAY = '2028-03-01';
+
+export const PROGRESS_KEY = 'shifu.progress';
+
+export interface Progress {
+  readonly version: 1;
+  readonly completed: Record<string, string>;
+  readonly secondsByDay: Record<string, number>;
+}
+
+export const progressOf = (
+  completed: Record<string, string>,
+  secondsByDay: Record<string, number>,
+): Progress => ({ version: 1, completed, secondsByDay });
+
+/** Sets the stored text before the first load only, so that a reload keeps what the app wrote. */
+export async function seed(page: Page, progress: Progress | string): Promise<void> {
+  const text = typeof progress === 'string' ? progress : JSON.stringify(progress);
+  await page.addInitScript(
+    ([key, value]) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem(key, value);
+    },
+    [PROGRESS_KEY, text] as const,
+  );
+}
+
+export const storedText = (page: Page): Promise<string | null> =>
+  page.evaluate((key) => localStorage.getItem(key), PROGRESS_KEY);
+
+export async function stored(page: Page): Promise<Progress | null> {
+  const text = await storedText(page);
+  return text === null ? null : (JSON.parse(text) as Progress);
+}
+
+export async function expectStored(page: Page, progress: Progress): Promise<void> {
+  await expect.poll(() => stored(page)).toEqual(progress);
+}
+
+/** The 24 lessons of the path. */
+export const itemsOf = (page: Page): Locator => page.locator('main ol > li');
+export const textOf = (page: Page, text: string): Locator => page.getByText(text, { exact: true });
+
+export async function openHome(page: Page): Promise<void> {
+  await page.goto('/#/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shifu');
+}
+
+/** The Home link of the Movement screen and the lesson page. */
+export async function goHome(page: Page): Promise<void> {
+  await linkOf(page, 'Home').click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Shifu');
+}
+
+/** The page is not wider than the window. */
+export async function expectNoSidewaysScroll(page: Page): Promise<void> {
+  const { scrollWidth, clientWidth } = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+}
+
+/** The control of Home can be pressed at its centre, and is at least 44 by 44. */
+export async function expectReachable(control: Locator): Promise<void> {
+  // To the middle: a scroll by whole pixels can leave a part of a pixel past the edge.
+  await control.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  const found = await control.evaluate((el) => {
+    const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+    const hit = document.elementFromPoint((left + right) / 2, (top + bottom) / 2);
+    return {
+      inside: left >= 0 && top >= 0 && right <= innerWidth && bottom <= innerHeight,
+      onTop: el.contains(hit),
+      width,
+      height,
+    };
+  });
+  const what = control.toString();
+  expect(found.inside, `${what} is inside the viewport`).toBe(true);
+  expect(found.onTop, `${what} is not covered`).toBe(true);
+  expect(found.width, `width of ${what}`).toBeGreaterThanOrEqual(44 - 0.01);
+  expect(found.height, `height of ${what}`).toBeGreaterThanOrEqual(44 - 0.01);
 }
 
 // ---------------------------------------------------------------------------

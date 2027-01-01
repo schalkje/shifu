@@ -103,7 +103,7 @@ The unit cases of the test design, and a test that Learn of lessons 1 and 2 is u
 - **Complexity:** high
 - **Owns:** `app/e2e/`, `app/playwright.config.ts`
 - **Covers:** SHELL-9.1, SHELL-9.2, SHELL-9.5, SHELL-9.6, PROGRESS-1.3, PROGRESS-2.3, LESSON-10.3, LESSON-14.3
-- **Status:** todo
+- **Status:** done
 
 Home with no, one and both lessons completed, starting each mode, and the controls in Flow, in Chromium and WebKit. Captions of the Flows stay clear at the sizes of LESSON-9.4. On the controlled clock, as `home.spec.ts` does.
 
