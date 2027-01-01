@@ -210,8 +210,8 @@ that lesson's part. "Time" is what the cue has until the next one or the end.
 `from` 1, `to` 25, `rest` 8, turns `{2, 8, 35}`, `{10, 16, -35}`, `{18, 24, 35}`.
 
 **In `lesson-1.md` and `lesson-2.md` (T4)**, under a heading "In Flow":
-a table with the columns Part, At, Text, Mirrored, Breath, Follows and the first
-cell `Flow`; and one with Part, From, To, Angle, Shows and the first cell `Turn`.
+a table with the columns Kind, At, Text, Mirrored, Breath, Follows and the first
+cell `Flow`; and one with Kind, From, To, Angle, Shows and the first cell `Turn`.
 No mirrored text and no breath are `-`. In `lesson-2.md` no new first cell may be
 a whole number or the name of a phase, as LESSON-13.1 g counts those rows.
 
