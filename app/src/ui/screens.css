@@ -53,6 +53,11 @@
   text-decoration: none;
 }
 
+/* Two buttons: narrower sides on a phone, so that they stay beside each other. */
+.next-step > :not(:only-child) {
+  padding-inline: clamp(var(--space-3), 5vw, var(--space-8));
+}
+
 .home-progress {
   display: flex;
   flex-wrap: wrap;
