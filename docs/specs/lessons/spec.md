@@ -486,7 +486,7 @@ The form in a Flow SHALL be made from the movements of its lessons.
 
 - **WHEN** a mirrored round is compared with the round as taught at the same moment
 - **THEN** every joint is at the mirrored place within 1e-6 m, left and right swapped, in the upright plane halfway between the feet at the start
-- **AND** both rounds start with the feet in the same places
+- **AND** both rounds start with the feet in the same places when the form starts with the feet side by side, as those of lessons 1 and 2 do
 
 **Verified by:** [`mirror.test.ts`](../../../app/src/animation/mirror.test.ts), [`flow.test.ts`](../../../app/src/lessons/flow.test.ts)
 

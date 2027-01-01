@@ -20,7 +20,7 @@ import { PATH_LESSONS } from './path';
 import { SAMPLE_LESSON } from './sample-lesson';
 import { createSession } from './session';
 import { SHIPPED_LESSONS } from './shipped';
-import type { Breath, Cue, DemonstrateSegment, Lesson, PlannedSpan, Session } from './types';
+import type { Breath, Cue, DemonstrateSegment, Lesson, PlannedSpan, Session, Turn } from './types';
 import { validateLesson } from './validate';
 
 type StickLesson = Lesson<StickPlusJointName>;
@@ -650,5 +650,21 @@ describe('PROGRESS-1.3: a Flow counts', () => {
       expect(value).toBeGreaterThanOrEqual(60);
     }
     near(Math.min(...seconds), 60.4, 'the shortest');
+  });
+});
+
+describe('times that do not add up exactly', () => {
+  it('LESSON-14.6: a turn up to the end of a later lesson stays within the round', () => {
+    const lesson = (id: string, from: number, to: number, turns: readonly Turn[]): StickLesson => ({
+      id,
+      title: id,
+      movement: { name: id, duration: to, keyframes: [{ time: from }, { time: to }] },
+      segments: [],
+      flow: { from, to, rest: 0, cues: [], turns },
+    });
+    // 5.4 + (12 - 0.2) is more than 12 + (5.4 - 0.2) in floating point.
+    const turns = [{ from: 1, to: 5.4, angle: 30 }];
+    const flow = flowLesson('x', 'X', [lesson('a', 0, 12, []), lesson('b', 0.2, 5.4, turns)], 1);
+    expect(validateLesson(flow)).toEqual([]);
   });
 });

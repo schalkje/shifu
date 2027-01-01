@@ -85,5 +85,9 @@ For the mirror plane:
   camera turns. There is no general camera angle in the code.
 - A form that turns to face another way needs a rotation when it is linked, not
   only a move over the ground. That is later work.
+- A lesson whose form starts in a stepped stance, as the one after lesson 2 will,
+  has a mirrored round that starts in the mirrored stance, and its own Flow stands
+  still in that stance. What its Settle and Close should be is decided with that
+  lesson. The main Flow always starts with lesson 1, so it is not affected.
 - A Flow changes nothing in Learn: a lesson's own segments, cues and turns are
   separate from its `flow`.

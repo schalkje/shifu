@@ -23,6 +23,11 @@ Part of the [change folder for #94](../../design.md). Changes the
 The app SHALL record a lesson as completed when its session in Learn plays to its
 end.
 
+#### Scenario PROGRESS-2.1: To the end
+
+- **WHEN** a session in Learn emits `completed`, with or without skipped segments
+- **THEN** its lesson is recorded as completed, with the day of the first time
+
 ## REMOVED
 
 None.

@@ -144,12 +144,17 @@ test.describe('a Flow on the lesson page', () => {
     await expect(bar).toHaveAttribute('aria-valuetext', 'Completed');
   });
 
-  test('LESSON-14.1: Pause, Next, Back and Exit work in a Flow', async ({ page }) => {
+  test('LESSON-14.1: Mute, Pause, Next, Back and Exit work in a Flow', async ({ page }) => {
     await openFlow(page, '/flow/1?times=1');
     await playTo(page, 18);
     await expectSegment(page, 1, false);
     // Turned away from the front, so that Exit has something to bring back.
     await expect(rotationValueOf(page)).not.toHaveValue('0');
+
+    await buttonOf(page, 'Mute').click();
+    await expect(buttonOf(page, 'Mute')).toHaveAttribute('aria-pressed', 'true');
+    await expect(textOf(page, 'Breathe in, arms float up.')).toBeVisible();
+    await expectState(page, 'playing');
 
     await buttonOf(page, 'Pause').click();
     await expectState(page, 'paused');

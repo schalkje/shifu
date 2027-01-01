@@ -20,6 +20,29 @@ Part of the [change folder for #94](../../design.md). Changes the
 
 ## MODIFIED
 
+### Requirement SHELL-1: Screens
+
+The app SHALL have a Home screen at `#/`, a lesson page at `#/lesson/<id>` and a
+Movement screen, the movement player, at `#/movement/<id>`. The lesson page also
+plays a Flow, at `#/flow` and `#/flow/<id>`. Lessons 1 and 2 are the lessons with
+content.
+
+#### Scenario SHELL-1.3: To the lesson and back
+
+- **WHEN** the user presses "Start lesson 1" on Home, or lesson 1 in the path while it is not completed
+- **THEN** `#/lesson/1` opens and lesson 1 plays
+- **AND** a control on the lesson page and on the Movement screen leads back to Home
+
+#### Scenario SHELL-4.3: The lesson page sideways
+
+- **WHEN** the lesson page is shown at 844 × 390 or 568 × 320 CSS px
+- **THEN** the canvas takes the whole viewport height, and at 844 × 390 at least 60 % of its width
+- **AND** the progress bar, the caption and the buttons stand beside the canvas and overlap neither it nor each other, with every caption of every lesson in the path that has content, and of its Flow
+- **AND** the page does not scroll, and every control can be reached and is at least 44 × 44 CSS px, also with the panel behind "More" open
+- **AND** that panel covers neither the canvas nor the buttons, and the caption stays in view meanwhile, at the lower edge of the canvas
+- **AND** the standing figure is then drawn smaller, between the title and the caption
+- **AND** the canvas keeps its size while the cues change
+
 #### Scenario SHELL-9.1: The path
 
 - **WHEN** Home is shown

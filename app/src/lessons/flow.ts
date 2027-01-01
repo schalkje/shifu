@@ -65,15 +65,19 @@ function inOrder(flows: readonly FlowPart[], mirrored: boolean): Pick<Side, 'cue
   const turns: Turn[] = [];
   let start = 0;
   for (const flow of flows) {
-    /** From movement time of the lesson to that of the linked movement. */
-    const shift = start - flow.from;
+    const formStart = start;
+    /**
+     * From movement time of the lesson to that of the linked movement. Added up as
+     * `link.ts` does, so that rounding puts no turn past the end of the round.
+     */
+    const inRound = (time: number): number => formStart + (time - flow.from);
     for (const { at, text, mirroredText = text, breath } of flow.cues) {
-      cues.push(cue(at + shift, mirrored ? mirroredText : text, breath));
+      cues.push(cue(inRound(at), mirrored ? mirroredText : text, breath));
     }
     for (const { from, to, angle } of flow.turns) {
-      turns.push({ from: from + shift, to: to + shift, angle: mirrored ? -angle : angle });
+      turns.push({ from: inRound(from), to: inRound(to), angle: mirrored ? -angle : angle });
     }
-    start += flow.to - flow.from;
+    start = inRound(flow.to);
   }
   return { cues, turns };
 }

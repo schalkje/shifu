@@ -19,8 +19,9 @@ beginner 2-3 m from a phone or laptop.
 ### Requirement SHELL-1: Screens
 
 The app SHALL have a Home screen at `#/`, a lesson page at `#/lesson/<id>` and a
-Movement screen, the movement player, at `#/movement/<id>`. Lessons 1 and 2 are
-the lessons with content.
+Movement screen, the movement player, at `#/movement/<id>`. The lesson page also
+plays a Flow, at `#/flow` and `#/flow/<id>`. Lessons 1 and 2 are the lessons with
+content.
 
 #### Scenario SHELL-1.1: Addresses
 

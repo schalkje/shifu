@@ -115,7 +115,7 @@ Home with no, one and both lessons completed, starting each mode, and the contro
 - **Complexity:** high
 - **Owns:** none
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Reads the whole change against the specs, the design and the issue. Build commits the fixes of its findings with this task.
 

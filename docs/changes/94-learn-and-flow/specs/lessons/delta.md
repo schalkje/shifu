@@ -74,7 +74,7 @@ The form in a Flow SHALL be made from the movements of its lessons.
 
 - **WHEN** a mirrored round is compared with the round as taught at the same moment
 - **THEN** every joint is at the mirrored place within 1e-6 m, left and right swapped, in the upright plane halfway between the feet at the start
-- **AND** both rounds start with the feet in the same places
+- **AND** both rounds start with the feet in the same places when the form starts with the feet side by side, as those of lessons 1 and 2 do
 
 #### Scenario LESSON-15.3: The figure never jumps
 
@@ -83,6 +83,30 @@ The form in a Flow SHALL be made from the movements of its lessons.
 - **AND** every angle stays within the joint limits, but for the ankles while the figure steps back, and every bone keeps its length
 
 ## MODIFIED
+
+### Requirement LESSON-1: Lessons are data
+
+A lesson SHALL be data with an id, a title, a movement and an ordered list
+of segments; a segment may name its own movement
+([LESSON-1.4](../../../../specs/lessons/spec.md#scenario-lesson-14-a-segment-with-its-own-movement)). A segment
+is one of:
+
+- **explain**: the figure still at a movement time for a number of seconds;
+- **demonstrate**: a time range of the movement at a playback speed, repeated
+  a number of times;
+- **hold**: the figure still at a movement time for a number of seconds;
+- **practise**: the whole movement at speed 1, repeated a number of times.
+
+Each segment has timed cues with a text, a breath marker (in, out or none)
+and whether to speak it. A demonstrate or practise segment may have turns
+(LESSON-11). An invalid lesson SHALL be rejected.
+
+#### Scenario LESSON-9.4: The figure is large
+
+- **WHEN** the lesson page is shown at 390 × 844 CSS px with the panel closed
+- **THEN** the canvas takes at least 65 % of the viewport height
+- **AND** at 390 × 844, 844 × 390 and 1440 × 900 the page does not scroll, every control can be reached, and every touch target is at least 44 × 44 CSS px
+- **AND** at those sizes, 360 × 800, 320 × 568, 320 × 460, 800 × 280 and 568 × 240 every caption of every lesson in the path that has content, and of its Flow, stays clear of the progress bar and the buttons
 
 ### Requirement LESSON-9: Lesson page
 
