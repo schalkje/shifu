@@ -53,9 +53,10 @@
   text-decoration: none;
 }
 
-/* Two buttons: narrower sides on a phone, so that they stay beside each other. */
+/* Two buttons: narrower sides on a phone, so that they stay beside each other from
+   360 px, also in a wide system font such as that of Linux. */
 .next-step > :not(:only-child) {
-  padding-inline: clamp(var(--space-3), 5vw, var(--space-8));
+  padding-inline: clamp(var(--space-3), 25vw - 5rem, var(--space-8));
 }
 
 .home-progress {
