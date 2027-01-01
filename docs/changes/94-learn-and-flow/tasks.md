@@ -31,7 +31,7 @@ Write the cases with exact values, the exported names and types, the words and t
 - **Complexity:** medium
 - **Owns:** `docs/specs/`, `docs/adr/`, `docs/architecture/README.md`, `app/README.md`
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Write ADR 0015 with status Accepted, apply the three deltas, and update the documents "Where it lands" names.
 
