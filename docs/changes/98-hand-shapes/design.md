@@ -18,6 +18,36 @@ wrist, and a pose holds only the root and the joint angles. Three things are new
 3. The figure draws a hand from a few parts that bend, and a shape is the set of
    their angles. The skeleton does not change.
 
+### Settled in the trial
+
+The owner named all four shapes at phone size, could tell left from right in each, and
+answered "Clear, build it like this" (the `## Build: trial` comment on #98). So the
+build keeps these numbers. Lengths are metres in the wrist's frame, angles degrees.
+
+| Part | Size |
+|---|---|
+| Gap below the wrist | 0.02 |
+| Palm: length, width, thickness | 0.078, 0.086, 0.034 |
+| Finger parts from the knuckle: length | 0.037, 0.028, 0.022 |
+| Finger: width, thickness, distance between two | 0.0195, 0.024, 0.0215 |
+| Thumb parts: length | 0.042, 0.034 |
+| Thumb: width of the first and second part, thickness | 0.025, 0.022, 0.026 |
+| Thumb's base: towards the palm side, below the wrist, towards the thumb's side | 0.006, 0.05, 0.035 |
+
+| Shape | Finger bends, knuckle to tip | Fan | First thumb part: down, across | Second: down, across | Palm thickness |
+|---|---|---|---|---|---|
+| relaxed | 10, 14, 10 | 3 | 42, 18 | 24, 22 | 1 |
+| settled | 3, 8, 8 | 7 | 62, 5 | 42, 8 | 1.35 |
+| fist | 86, 98, 70 | 0 | 76, 84 | 70, 170 | 1.1 |
+| hook | 45, 15, 8 | -9 | 24, 108 | 26, 112 | 1 |
+
+A finger bends towards the palm side, each part from the one before. The fan turns the
+outer fingers apart, or together when negative; the inner ones a third of it. A thumb
+part's direction is the hand's own: down 0 is towards the fingertips and 90 square to
+them; across 0 is to the thumb's side, 90 to where the palm faces, 180 to the little
+finger. The palm thickness is a factor. The trial bent the wrist up by 55 in the settled
+palm and down by 35 in the hook.
+
 ## Decisions
 
 1. **A shape is data beside the joints, not new joints.** Finger joints would
