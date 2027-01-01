@@ -80,7 +80,7 @@ The form in a Flow SHALL be made from the movements of its lessons.
 
 - **WHEN** a Flow is sampled every 1 ms around every join, return and change of segment, and every 10 ms elsewhere
 - **THEN** no joint moves more than 2 mm in 1 ms
-- **AND** every angle stays within the joint limits, and every bone keeps its length
+- **AND** every angle stays within the joint limits, but for the ankles while the figure steps back, and every bone keeps its length
 
 ## MODIFIED
 

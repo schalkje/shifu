@@ -8,9 +8,10 @@ decisions in [`design.md`](design.md) and the deltas in `specs/`. Names, values
 and rules here are fixed; a rule marked **(settled here)** fills a gap. What is
 not named is free, and no test depends on it.
 
-Numbers marked † were worked out by hand from the movement data and the code,
-not by running it. If a test shows another value, check the working given here
-first; do not just replace the number.
+Numbers marked † were worked out by hand from the movement data and the code.
+Build then measured the return, the angles and the speed at the join, which agree. If a
+test shows another value, check the working given here first; do not just replace the
+number.
 
 ## Interface
 
@@ -225,8 +226,7 @@ the blend into the segment after it.
 | Lesson 2 | 24 | 10.2, 6 steps | 108.4 | 192.8 | 277.2 | 5, 9, 13 |
 | Main, both | 36 | 10.2, 6 steps | 132.4 | 240.8 | 349.2 | 5, 9, 13 |
 
-The design's table gives 8.6 s and 5 steps for a return of both. Its totals need
-10.2 s: `12 + 2 * 36 + 2 * 10.2 + 8 + 20 = 132.4`. So do the rules of
+The return of both takes 10.2 s: `12 + 2 * 36 + 2 * 10.2 + 8 + 20 = 132.4`. So do the rules of
 `transition.ts` †: a walk of five steps leaves the feet 0.48 m apart after the
 second, over the limit of 0.45. So 10.2 is the value here.
 
@@ -432,7 +432,7 @@ Implemented by: T7 (`flow-steps.test.ts` a, b; `press-mid-step.test.ts` c).
 |---|---|---|---|
 | a | normal | `F1`, `F2`, `FM` from play to the end, sampled as in "Fast enough" | No joint moves more than 2 mm in 1 ms, or 20 mm in 10 ms. The session ends `completed` at 60.4, 108.4 and 132.4 s |
 | b | normal | The same samples | Every bone within `1e-6` m of its length; no joint or heel below `-1e-6` m; every angle within its limits by `1e-9` degrees, but for the ankles while blending, as FIGURE-19 and LESSON-13.1 i have it |
-| c | edge | `FM`: Next and Back at every 5 % of both rounds | The pelvis never more than 0.17 m below its rest height (FIGURE-19.5). Not measured yet: if it is deeper, T7 reports it to Build and does not raise the number |
+| c | edge | `FM`: Next and Back at every 5 % of both rounds | The pelvis never more than 0.17 m below its rest height (FIGURE-19.5). Build measured 0.153 m on the trial's code: if it is deeper, T7 reports it to Build and does not raise the number |
 
 ### SHELL-9.1: The path
 

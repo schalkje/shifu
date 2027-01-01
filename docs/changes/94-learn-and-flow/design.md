@@ -33,7 +33,7 @@ progress, which does not change.
 | Fastest joint in the trial's Flows, every 4 ms | 1.4 mm in 1 ms; the limit is 2 |
 | Return after a round of lesson 1 | 2.2 s, 1 step |
 | Return after a round of lesson 2 alone | 10.2 s, 6 steps |
-| Return after a round of both | 8.6 s, 5 steps |
+| Return after a round of both | 10.2 s, 6 steps |
 
 The trial was tried by the owner on 2027-01-01 and settled the times below (the
 `## Build: trial` comment on #94). Measured in the trial, one pair and three pairs take
@@ -57,7 +57,10 @@ The trial was tried by the owner on 2027-01-01 and settled the times below (the
    `linkMovements` throws a `RangeError`; a channel only one part keys is 0 at the
    join. The two keyframes at the join become one, so the movement goes on without
    a stop. Around the join the angles then differ a little from the lesson's own:
-   at most 6.3 degrees, measured.
+   at most 8.5 degrees in the 4 s before it and 6.4 in the 3 s after it, measured.
+   Every foot gets a key at the join. Without one a foot starts the next part's turn
+   during the part before: in the trial the right foot rolled on its heel all through
+   Commencing form.
 4. **Mirroring is derived, never written by hand.** Joint names swap sides, root
    x and the y and z angles change sign, and so do the x and heading of the foot
    keys. The mirror plane goes halfway between the feet at the start, so a
