@@ -55,7 +55,7 @@ Decisions 2, 3 and 5: the types, evaluation, clamping, the solver, blends, trans
 - **Complexity:** high
 - **Owns:** `app/src/render/`, `app/src/ui/`
 - **Covers:** FIGURE-22.1, FIGURE-22.2, FIGURE-22.3
-- **Status:** todo
+- **Status:** done
 
 Decisions 4, 6 and 8, from what the trial settled. `dispose` still releases every geometry (FIGURE-15.3).
 

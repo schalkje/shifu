@@ -72,7 +72,8 @@ export function useFigure(source: FigureSource): Figure {
         colors,
         mirrored: mirroredStore.getSnapshot(),
         onFrame: ({ dtMs }) => {
-          view.setPose(forwardKinematics(STICK_PLUS_SKELETON, source.step(dtMs, view)));
+          const pose = source.step(dtMs, view);
+          view.setPose(forwardKinematics(STICK_PLUS_SKELETON, pose), pose.hands);
         },
         onAzimuthChange: (deg) => azimuthStore.set(deg),
       });
