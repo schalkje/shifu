@@ -39,7 +39,7 @@ at any keyframe.
 #### Scenario FIGURE-22.3: Palm and back in every shape
 
 - **WHEN** a hand is drawn in any shape, in the light or the dark theme
-- **THEN** its palm side has the theme's joint colour and its back the segment colour
+- **THEN** the palm side of its palm, fingers and thumb has the theme's joint colour, and their back the segment colour
 
 #### Scenario FIGURE-22.4: A shape for each hand
 

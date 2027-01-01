@@ -62,9 +62,10 @@ palm and down by 35 in the hook.
 3. **A hand that nothing sets is relaxed.** A pose without `hands` means both are
    relaxed, and `evaluate` adds `hands` only for a movement that keys one, so
    movements without shapes give exactly the poses they give now.
-4. **The drawing turns weights into bend angles.** A hand is a palm, a thumb and one
-   group of fingers with shallow grooves, each with a light palm side and a dark
-   back, in the two present materials. Each shape is one table row of angles, and
+4. **The drawing turns weights into bend angles.** A hand is a palm, a thumb and
+   four fingers that bend together, each with a light palm side and a dark back, in the
+   two present materials. The issue recommended one group with grooves, since a finger
+   is only a few pixels wide; in the trial the owner could read four fingers. Each shape is one table row of angles, and
    a mixture is their weighted mean. So fingers curl; they do not shrink.
 5. **Every function that makes a pose or a keyframe passes the shapes on.** Today
    these would drop them or leave them on the wrong side: `clampToLimits`,
