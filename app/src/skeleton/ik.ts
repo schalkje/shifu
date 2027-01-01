@@ -211,5 +211,5 @@ export const solveTwoBoneIk: SolveTwoBoneIkFn = <J extends string>(
   rotations[start] = startEuler;
   rotations[mid] = midEuler;
   rotations[end] = endEuler;
-  return { root: pose.root, rotations };
+  return { root: pose.root, rotations, ...(pose.hands && { hands: pose.hands }) };
 };

@@ -43,7 +43,7 @@ Write ADR 0016 with status Accepted, apply the delta, and update the documents "
 - **Complexity:** high
 - **Owns:** `app/src/skeleton/`, `app/src/animation/`
 - **Covers:** FIGURE-22.4, FIGURE-22.5, FIGURE-22.6
-- **Status:** todo
+- **Status:** done
 
 Decisions 2, 3 and 5: the types, evaluation, clamping, the solver, blends, transitions, linking and mirroring. A movement without shapes gives exactly the poses it gives now.
 

@@ -5,6 +5,7 @@
  * The plane is x = p, halfway between the feet at the start, so the mirror image
  * starts on the same spot as the movement. In it every x becomes 2p - x, y and z
  * stay, and an angle about the x axis stays while one about y or z changes sign.
+ * The hands swap their shapes (FIGURE-22.6).
  *
  * Units follow `skeleton/types.ts`: metres and degrees, y up; time in seconds. It
  * works for any movement and names no movement. A joint has a side when its name
@@ -39,9 +40,17 @@ function mirrorAngles(angles: Partial<EulerDeg>): Partial<EulerDeg> {
   };
 }
 
-/** The keyframe's mirror image in the plane x = `plane`. It keys the same channels. */
+/** The shapes of the hands with left and right swapped. A hand without one gets no key. */
+function mirrorHands({ left, right }: NonNullable<Keyframe['hands']>): Keyframe['hands'] {
+  return { ...(right && { left: right }), ...(left && { right: left }) };
+}
+
+/**
+ * The keyframe's mirror image in the plane x = `plane`. It keys the same channels, those
+ * of a side on the other side.
+ */
 function mirrorKeyframe<J extends string>(keyframe: Keyframe<J>, plane: number): Keyframe<J> {
-  const { root, rotations } = keyframe;
+  const { root, rotations, hands } = keyframe;
   const mirrored: Partial<Record<J, Partial<EulerDeg>>> = {};
   for (const joint of Object.keys(rotations ?? {}) as J[]) {
     const angles = rotations?.[joint];
@@ -53,6 +62,7 @@ function mirrorKeyframe<J extends string>(keyframe: Keyframe<J>, plane: number):
     ...keyframe,
     ...(root && { root: { ...root, ...(root.x !== undefined && { x: 2 * plane - root.x }) } }),
     ...(rotations && { rotations: mirrored }),
+    ...(hands && { hands: mirrorHands(hands) }),
   };
 }
 

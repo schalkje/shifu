@@ -12,7 +12,7 @@
  * movement.
  */
 
-import type { EulerDeg } from '../skeleton/types';
+import type { EulerDeg, HandShape } from '../skeleton/types';
 import { footAt, resolveSteps } from './steps';
 import type { Foot, FootKey, FootSteps, Keyframe, Movement } from './types';
 
@@ -37,12 +37,18 @@ interface Ground {
 /** Makes the error for a part that cannot be used, from what is wrong with it. */
 type Refuse = (problem: string) => RangeError;
 
-/** The channels `keyframe` keys, by name: `root.y`, or the joint and the axis. */
-function channelsOf<J extends string>(keyframe: Keyframe<J>): ReadonlyMap<string, number> {
-  const channels = new Map<string, number>();
+/**
+ * The channels `keyframe` keys, by name: `root.y`, the joint and the axis, or
+ * `hands.left` and `hands.right`, whose value is the name of a shape.
+ */
+function channelsOf<J extends string>(
+  keyframe: Keyframe<J>,
+): ReadonlyMap<string, number | HandShape> {
+  const channels = new Map<string, number | HandShape>();
   const parts: Readonly<Record<string, object | undefined>> = {
     ...keyframe.rotations,
     root: keyframe.root,
+    hands: keyframe.hands,
   };
   for (const [part, axes] of Object.entries(parts)) {
     for (const [axis, value] of Object.entries(axes ?? {})) {
@@ -106,11 +112,16 @@ function checkPose<J extends string>(
     if (channel === 'root.x' || channel === 'root.z') {
       continue;
     }
-    // A channel that no keyframe of a movement keys is at 0, its rest value.
-    const from = a.get(channel) ?? 0;
-    const to = b.get(channel) ?? 0;
+    // A channel that no keyframe of a movement keys is at its rest value.
+    const rest = channel.startsWith('hands.') ? 'relaxed' : 0;
+    const from = a.get(channel) ?? rest;
+    const to = b.get(channel) ?? rest;
     // Written so that NaN fails too.
-    if (!(Math.abs(to - from) <= (channel === 'root.y' ? MAX_DISTANCE : MAX_ANGLE))) {
+    const same =
+      typeof from === 'number' && typeof to === 'number'
+        ? Math.abs(to - from) <= (channel === 'root.y' ? MAX_DISTANCE : MAX_ANGLE)
+        : from === to;
+    if (!same) {
       throw refuse(`${channel} is ${to}, and ${from} at the end of the part before`);
     }
   }
@@ -190,7 +201,12 @@ function joinKeyframes<J extends string>(before: Keyframe<J>, after: Keyframe<J>
   for (const joint of Object.keys({ ...after.rotations, ...before.rotations }) as J[]) {
     rotations[joint] = { ...after.rotations?.[joint], ...before.rotations?.[joint] };
   }
-  return { time: before.time, root: { ...after.root, ...before.root }, rotations };
+  return {
+    time: before.time,
+    root: { ...after.root, ...before.root },
+    rotations,
+    ...((before.hands || after.hands) && { hands: { ...after.hands, ...before.hands } }),
+  };
 }
 
 /**
