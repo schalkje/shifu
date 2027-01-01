@@ -19,7 +19,7 @@ The trial in the `## Plan` comment on #98 comes before T1. The format is in
 - **Complexity:** high
 - **Owns:** `docs/changes/98-hand-shapes/test-design.md`
 - **Covers:** FIGURE-8.3, FIGURE-21.5, FIGURE-22.1, FIGURE-22.2, FIGURE-22.3, FIGURE-22.4, FIGURE-22.5, FIGURE-22.6
-- **Status:** todo
+- **Status:** done
 
 Write the cases with exact values after the trial's answer: the exported names and types, each shape's angles and how the shapes are told apart, the palm at each moment of both movements, a case for each function decision 5 names, and which present cases change because of the new wrist angles.
 
