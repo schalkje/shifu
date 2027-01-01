@@ -235,7 +235,7 @@ export interface Movement<J extends string = string> {
 // Interpolation and evaluation (decision 3)
 // ---------------------------------------------------------------------------
 
-/** One key of one channel: a time in seconds and a value in degrees or metres. */
+/** One key of one channel: a time in seconds and a value in degrees or metres, or a weight. */
 export interface ChannelKey {
   readonly time: number;
   readonly value: number;

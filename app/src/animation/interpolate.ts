@@ -2,9 +2,9 @@
  * Per-channel interpolation (FIGURE-6; ADR 0009,
  * `docs/adr/0009-monotone-keyframe-interpolation.md`).
  *
- * A channel is one Euler angle of one joint (degrees) or one component of the
- * root translation (metres); time is in seconds. Each channel is a cubic
- * Hermite curve through its own keys, with monotone tangents so that between
+ * A channel is one Euler angle of one joint (degrees), one component of the
+ * root translation (metres) or the weight of one hand shape (0 to 1); time is in
+ * seconds. Each channel is a cubic Hermite curve through its own keys, with monotone tangents so that between
  * two keys the channel never leaves the range of their two values.
  *
  * Tangents (units per second), with `h0 = t[i] - t[i-1]`, `h1 = t[i+1] - t[i]`,

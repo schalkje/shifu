@@ -48,6 +48,11 @@ them; across 0 is to the thumb's side, 90 to where the palm faces, 180 to the li
 finger. The palm thickness is a factor. The trial bent the wrist up by 55 in the settled
 palm and down by 35 in the hook.
 
+**The hook differs from the issue in one point.** The issue has the tips of the thumb, the
+index and the middle finger touching. In the accepted drawing the thumb's tip lies against
+the index and middle fingers, about a quarter along their second parts: with fingers that
+hang this straight the thumb is too short to reach their tips.
+
 ## Decisions
 
 1. **A shape is data beside the joints, not new joints.** Finger joints would

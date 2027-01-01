@@ -107,7 +107,7 @@ app's install and CI never run it, and nothing of it is in the build
 | `#/flow/1`, `#/flow/2` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The Flow of lesson 1 or 2, with `?times=` for the number of times ([LESSON-14.3](../specs/lessons/spec.md#scenario-lesson-143-the-flow-of-one-lesson)). A Flow records practice time and completes no lesson ([PROGRESS-2](../specs/progress/spec.md#requirement-progress-2-completed-lessons)). |
 | `#/movement/1`, `#/movement/2` | [`MovementScreen`](../../app/src/ui/MovementScreen.tsx) | The Movement screen, the movement player, given the movement of lesson 1 or 2. |
 | `#/session` | [`SessionScreen`](../../app/src/ui/SessionScreen.tsx) | The sample lesson, on the development server only. The route is behind `import.meta.env.DEV`, so the build leaves it, the sample lesson and `test-planted.ts` out, and the address leads to Home there ([change 22](../changes/22-lesson-1/design.md)). |
-| `#/hands` | The hand shapes page | The figure in each hand shape, on the development server only; the build leaves it out, as it does `#/session` ([change 98](../changes/98-hand-shapes/design.md)). |
+| `#/hands` | [`HandsScreen`](../../app/src/ui/HandsScreen.tsx) | The figure in each hand shape, on the development server only; the build leaves it out, as it does `#/session` ([change 98](../changes/98-hand-shapes/design.md)). |
 
 - **React owns the screens** ([ADR 0008](../adr/0008-ui-framework-react.md));
   `useFigure` adds the canvas to them. The Three.js view stays imperative
@@ -149,7 +149,8 @@ the screen also gives the elapsed time to the recorder
 ### Rendering
 
 The view is [`render/view.ts`](../../app/src/render/view.ts) with the figure
-meshes in [`render/figure.ts`](../../app/src/render/figure.ts).
+meshes in [`render/figure.ts`](../../app/src/render/figure.ts) and the hands in
+[`render/hand.ts`](../../app/src/render/hand.ts).
 
 - **Meshes, not lines.** Bones are capsules, joints spheres, the head an
   ellipsoid with a face marker and the feet wedges. Each hand is a palm, a

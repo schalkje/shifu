@@ -277,8 +277,8 @@ When e2e tests fail, the Playwright HTML report of each job they fail in is atta
   the check that a lesson's cues fit their time (`fit.ts`).
 - `src/render/`: the Three.js view, figure meshes and colours.
 - `src/ui/`: the React screens and controls:
-  - `App.tsx` (the routes), `HomeScreen.tsx`, `MovementScreen.tsx` and
-    `SessionScreen.tsx`;
+  - `App.tsx` (the routes), `HomeScreen.tsx`, `MovementScreen.tsx`,
+    `SessionScreen.tsx`, and `HandsScreen.tsx` (on the development server only);
   - `FigureStage.tsx`: the canvas, the view's lifetime and the way back to
     Home;
   - the Movement screen's `ControlBar.tsx`, `MoreDrawer.tsx` and `bar-fade.ts`

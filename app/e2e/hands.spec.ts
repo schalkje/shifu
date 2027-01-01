@@ -33,7 +33,7 @@ const BUTTONS = [...SHAPES, ...ARMS, ...VIEWS] as const;
 
 /**
  * The fewest pixels two shapes of one theme differ by (case m). The smallest pair
- * measured at 1280 by 720 was well over twice this.
+ * measured, fist and hook from the side at 1280 by 720, was about twice this.
  */
 const MIN_SHAPE_DIFFERENCE = 100;
 /** The largest channel difference that still counts as the same pixel. */
@@ -154,6 +154,10 @@ for (const theme of THEMES) {
 
     test('FIGURE-22.1: the pictures of every two shapes differ', async ({ page }, testInfo) => {
       await openHands(page, theme);
+      // Hanging arms have the same pose for every shape, so only the hands differ. This
+      // also shows that the shapes reach the drawing.
+      await choose(page, 'hanging');
+      await choose(page, 'side');
       const pictures = new Map<Shape, Buffer>();
       for (const shape of SHAPES) pictures.set(shape, await choose(page, shape));
 

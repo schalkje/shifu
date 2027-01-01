@@ -88,8 +88,8 @@ No function changes its arguments. Nothing in these files names a movement (FIGU
   `FigureSource.hands` goes away.
 - **The drawing** is the trial's, which the owner accepted: a palm block, four separate
   fingers of three parts and a thumb of two, with the sizes and angles of `design.md`.
-  Decision 4 says "one group of fingers with shallow grooves"; the accepted picture had
-  four fingers, and that is built **(settled here)**.
+  The issue recommended one group of fingers with shallow grooves; the accepted picture
+  had four fingers, and that is built.
 - **A mixture** has for every number of the table of shapes (bends, fan, the four angles
   of the thumb, palm thickness) the mean weighted by the hand's weights.
 - **Groups (settled here).** Each part is a group with its origin at the part's base and
@@ -166,7 +166,8 @@ straight wrist, positive for a seated one.
 - **End-to-end**: the clock and picture helpers of `app/e2e/helpers.ts`; pictures with
   `SHIFU_EVIDENCE=1` go to `docs/changes/98-hand-shapes/evidence/`.
 - **Trial breaks**, each must fail a case: `mirrorMovement` without the swap (22.6 g),
-  `posesDiffer` without `hands` (22.5 d), `solveTwoBoneIk` without `hands` (22.5 h).
+  `posesDiffer` without `hands` (22.5 d), `solveTwoBoneIk` without `hands` (22.5 h), `FigureStage` without
+  `pose.hands` (22.1 m).
 
 ### Present tests that change
 
@@ -243,7 +244,7 @@ harness of its own; `e2e/hands.spec.ts`. Each shape is set with `handOfShape` in
 | b | normal | Each shape, right hand | The same `p`, `d` and `t` as the left, within `1e-9` |
 | c | normal | Relaxed and settled | Relaxed: the last part of each finger is bent by 34° († 10 + 14 + 10), settled by 19°, within 1°, in the plane of `p` and `d`. The settled palm is thicker, its fingers and thumb further apart |
 | d | normal | Fist | The fingertips are above the knuckles († `d` .067 under .098). The thumb's second part runs across from `t` † .039 to .008 and lies further out (`p`) than the tips of the index and middle fingers |
-| e | normal | Hook | The fingertips are closer together than in any other shape. The distance from the thumb's tip to the centre line of the index finger is at most .025, half of both thicknesses († .009); relaxed it is more († about .04) |
+| e | normal | Hook | The fingertips are closer together than in any other shape. The distance from the thumb's tip to the centre line of the index and of the middle finger is at most .025, half of both thicknesses († .009 for the index finger); relaxed it is more († about .04) |
 | f | edge | Relaxed .5 / hook .5 | Middle fingertip † `p` .0529, `d` .1655: bends 27.5, 14.5, 9, the means. Not the mean of the two tips (`p` .0505, `d` .1624) |
 | g | edge | `setPose(t, fist)`, then `setPose(t)` | The relaxed row again |
 | h | edge | Left fist, right hook | Each hand has its own row |
@@ -257,7 +258,7 @@ harness of its own; `e2e/hands.spec.ts`. Each shape is set with `handOfShape` in
 |---|---|---|---|
 | k | normal | `/#/hands` | Heading `Hands`, the canvas label above, `relaxed`, `raised` and `front` pressed, no console error |
 | l | normal | Each shape button, light and dark | Only that one of the four is pressed; the picture has the minimum pixels of the segment and the joint class |
-| m | normal | The pictures of `l`, each two shapes of one theme | They differ (`imageDiffOf`, tolerance 24) by at least 100 pixels. T7 measures the smallest pair and reports it if it is less than twice that |
+| m | normal | Each two shapes of one theme, with the arms hanging, from the side. That pose is the same for every shape, so only the hands can differ | They differ (`imageDiffOf`, tolerance 24) by at least 100 pixels. The smallest pair measured is fist and hook, 197 in Chromium and 187 in WebKit |
 | n | normal | `side` and `rear`, `hanging` | Each changes the picture and keeps the shape pressed |
 | o | edge | The theme changes with `fist` shown | `fist` stays pressed; the picture has the other theme's classes |
 | p | edge | 390 x 844 | No sideways scrolling; every button is inside the page and can be pressed |

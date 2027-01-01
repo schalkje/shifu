@@ -326,16 +326,18 @@ describe('FIGURE-22.1: four shapes', () => {
   });
 
   it('FIGURE-22.1 e: in the hook the fingers hang together and the thumb touches them', () => {
-    const toIndex = (view: View, side: Side): number =>
-      distanceToFinger(view, side, 'Index', worldPoint(view, `${side}Thumb2`, THUMB_2));
+    const toThumb = (view: View, side: Side, finger: Finger): number =>
+      distanceToFinger(view, side, finger, worldPoint(view, `${side}Thumb2`, THUMB_2));
     const hook = shown(both('hook'));
     const relaxed = shown(both('relaxed'));
     for (const side of SIDES) {
       for (const shape of ['relaxed', 'settled', 'fist'] as const) {
         expect(spread(hook, side), shape).toBeLessThan(spread(shown(both(shape)), side));
       }
-      expect(toIndex(hook, side), side).toBeLessThanOrEqual(0.025);
-      expect(toIndex(relaxed, side), side).toBeGreaterThan(0.025);
+      for (const finger of ['Index', 'Middle'] as const) {
+        expect(toThumb(hook, side, finger), `${side} ${finger}`).toBeLessThanOrEqual(0.025);
+      }
+      expect(toThumb(relaxed, side, 'Index'), side).toBeGreaterThan(0.025);
     }
   });
 

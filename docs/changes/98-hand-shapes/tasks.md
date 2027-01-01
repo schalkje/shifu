@@ -103,7 +103,7 @@ The development page `#/hands` shows every shape in both themes, with pictures o
 - **Complexity:** high
 - **Owns:** none
 - **Covers:** none
-- **Status:** todo
+- **Status:** done
 
 Reads the whole change against the spec, the design and the issue. Build commits the fixes of its findings with this task.
 
