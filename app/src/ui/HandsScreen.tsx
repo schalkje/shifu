@@ -24,7 +24,7 @@ const CAMERA_VIEWS = Object.keys(CAMERA_PRESETS) as CameraPreset[];
 
 /**
  * How far the wrist of a raised arm bends with each shape, in degrees: the fingers up
- * for the settled palm, as in the movements, and down for the hook.
+ * for the settled palm, about as in the movements, and down for the hook.
  */
 const WRIST_BEND: Readonly<Record<HandShape, number>> = {
   relaxed: 0,

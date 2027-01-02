@@ -94,7 +94,7 @@ const RAISED: ArmPose = {
 const LOWERED: ArmPose = {
   shoulder: { x: -20, y: -30, z: 10 },
   elbow: { x: -60, y: -70 },
-  wrist: { x: 5, z: 50 },
+  wrist: { x: 5, z: 35 },
   hand: 'settled',
 };
 

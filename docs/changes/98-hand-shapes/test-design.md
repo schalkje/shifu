@@ -105,7 +105,7 @@ No function changes its arguments. Nothing in these files names a movement (FIGU
   `Stick+ figure performing hand shapes`, and buttons with `aria-pressed` in three groups:
   `relaxed`, `settled`, `fist`, `hook`; `raised`, `hanging`; `front`, `side`, `rear`. It
   opens on relaxed, raised, front. The poses are the trial's, but the wrist bends by 50 in
-  the settled palm, as in the movements.
+  the settled palm, between the bends of the two movements.
 
 ### `movements/`, T5
 
@@ -120,13 +120,13 @@ straight wrist, positive for a seated one.
 
 | Pose | Wrist now | New | † Hand against forearm | † `seat` | † Palm normal `y` |
 |---|---|---|---|---|---|
-| `LOWERED` (wuji-qishi) and `QI_SHI` (part-mane) | `{x 5, z 0}` | `{x 5, z 50}` | 50° | .763 | -.777 |
+| `LOWERED` (wuji-qishi) and `QI_SHI` (part-mane) | `{x 5, z 0}` | `{x 5, z 35}` | 35° | .571 | -.914 |
 | `PRESSED` (part-mane) | `{x 15, z 50}` | `{x 15, z 60}` | 61° | .836 | -.996 |
 
 - † `LOWERED`: palm `y` = `-.9815 cos z - .1910 sin z` and palm `z` =
-  `-.1798 cos z + .9422 sin z`. At 50 the palm faces down and .606 forward, and the
-  fingers point 39° above level. The trial's 55 would give `y` -.719, too close to the
-  limit of -.7 that FIGURE-21.3 e has for "palm down".
+  `-.1798 cos z + .9422 sin z`. At 35 the palm faces down and .393 forward, and the
+  fingers point 24° above level. This design first had 50. In the pictures the palms then
+  seemed to push forward, and the owner chose 35.
 - † `PRESSED`: the forearm hangs steeply, so the fingers are at
   `y` = `.4778 sin z - .8738 cos z`: 11° below level at 50, 1° below at 60.
 - Both are within the wrist's limits, `x` -20 to 30 and `z` -80 to 70.
@@ -171,12 +171,11 @@ straight wrist, positive for a seated one.
 
 ### Present tests that change
 
-Two in `movements/wuji-qishi.test.ts`, and the draw counts of one end-to-end file:
+One in `movements/wuji-qishi.test.ts`, and the draw counts of one end-to-end file:
 
 | Test | Change |
 |---|---|
-| `FIGURE-8.1: at 14 s the hands are in front of the abdomen, palms down` | The height 0.9 to 1.05 is that of `<side>Wrist` instead of `<side>HandTip` († .995; the lifted tip is at 1.108). `palmY` is at most -0.7 instead of -0.9 († -.777), the bound of FIGURE-21.3 e. The other lines stay on the tip |
-| `FIGURE-8.1: the hands rise by 10 s and fall by 14 s, ...` | The fall of at least 0.25 is that of `<side>Wrist` († .349; the tip falls .236). The rise stays on the tip |
+| `FIGURE-8.1: at 14 s the hands are in front of the abdomen, palms down` | The height 0.9 to 1.05 is that of `<side>Wrist` instead of `<side>HandTip` († .995; the lifted tip is at 1.07). The other lines stay as they are |
 | `e2e/viewpoint.spec.ts`, the winding-order probe | It counts one draw per mesh. The figure had 38 meshes, 4 of them hands; a hand now has 30, so 94. With the ground and the grid a frame is 96 draws instead of 40. Found by T7: this design first missed it |
 
 All others pass unchanged. Those that come closest to this change:
@@ -203,7 +202,7 @@ Implemented by: T5. Tests: `movements/wuji-qishi.test.ts`, on the evaluated pose
 | Case | Kind | Given | Expected |
 |---|---|---|---|
 | a | normal | 0, 1, 3, 5.5, 6, 8 and 10 s | Both hands relaxed 1; `seat` at most .05 in size |
-| b | normal | 14, 15 and 16 s | Both hands settled 1; `seat` at least .7 |
+| b | normal | 14, 15 and 16 s | Both hands settled 1; `seat` at least .5 |
 | c | normal | 11, 12 and 13 s | Settled † .15625, .5, .84375, the rest relaxed; both hands equal |
 | d | edge | Every ms from 10 to 14 s | `seat` and the settled weight never fall; a weight moves at most .001 in 1 ms, a wrist angle at most .045° |
 | e | edge | The keyframes | Each that keys an arm names both hands |

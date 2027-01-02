@@ -48,6 +48,11 @@ them; across 0 is to the thumb's side, 90 to where the palm faces, 180 to the li
 finger. The palm thickness is a factor. The trial bent the wrist up by 55 in the settled
 palm and down by 35 in the hook.
 
+**In the movements,** the owner judged pictures of both lessons on 2027-01-02. At the end of
+Commencing form the wrist bends up by 35, the owner's choice from 50, 35 and 20: at 50 the
+palms seemed to push forward instead of down. Beside the hip it bends by 60, which the owner
+kept.
+
 **The hook differs from the issue in one point.** The issue has the tips of the thumb, the
 index and the middle finger touching. In the accepted drawing the thumb's tip lies against
 the index and middle fingers, about a quarter along their second parts: with fingers that
