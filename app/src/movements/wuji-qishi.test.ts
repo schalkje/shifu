@@ -437,9 +437,10 @@ describe('Wuji to Qi Shi: the phases', () => {
     const world = worldAt(10);
     for (const side of SIDES) {
       const hand = world[`${side}HandTip`].position;
+      const wrist = world[`${side}Wrist`].position;
       const shoulder = world[`${side}Shoulder`].position;
       expect(hand.z - world.chest.position.z, side).toBeGreaterThanOrEqual(0.2);
-      expect(Math.abs(hand.y - shoulder.y), side).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(wrist.y - shoulder.y), side).toBeLessThanOrEqual(0.05);
       expect(Math.abs(hand.x - shoulder.x), side).toBeLessThanOrEqual(0.15);
       expect(palmY(10, side), side).toBeLessThanOrEqual(-0.9);
     }
@@ -467,7 +468,7 @@ describe('Wuji to Qi Shi: the phases', () => {
 
   it('FIGURE-8.1: the hands rise by 10 s and fall by 14 s, and the knees do not bend in the rise', () => {
     for (const side of SIDES) {
-      const y = (t: number) => posAt(t, `${side}HandTip`).y;
+      const y = (t: number) => posAt(t, `${side}Wrist`).y;
       expect(y(10) - y(0), side).toBeGreaterThanOrEqual(0.3);
       expect(y(10) - y(14), side).toBeGreaterThanOrEqual(0.25);
       expect(flexion(10, side) - flexion(0, side), side).toBeLessThanOrEqual(5);
@@ -610,14 +611,20 @@ describe('Wuji to Qi Shi: the palms', () => {
     hands: { left: weightsOf(part), right: weightsOf(part) },
   });
 
-  it('FIGURE-8.3 a: the palms are relaxed and the wrists straight while the arms hang and rise', () => {
+  it('FIGURE-8.3 a: the palms are relaxed while the arms hang and rise, and the hands then hang a little', () => {
     for (const t of [0, 1, 3, 5.5, 6, 8, 10]) {
       expect(maxHandDifference(poseAt(t), both({ relaxed: 1 })), `at ${t}`).toBeLessThanOrEqual(
         1e-9,
       );
       for (const side of SIDES) {
-        expect(Math.abs(seat(worldAt(t), side)), `${side} at ${t}`).toBeLessThanOrEqual(0.05);
+        const bend = seat(worldAt(t), side);
+        expect(bend, `${side} at ${t}`).toBeLessThanOrEqual(0.05);
+        expect(bend, `${side} at ${t}`).toBeGreaterThanOrEqual(t <= 6 ? -0.05 : -0.26);
       }
+    }
+    for (const side of SIDES) {
+      // sin(-15) cos(8): the fingers hang 15 degrees from the line of the forearm.
+      expect(Math.abs(seat(worldAt(10), side) + 0.256), side).toBeLessThanOrEqual(0.005);
     }
   });
 

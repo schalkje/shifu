@@ -48,7 +48,7 @@ official texts.
 
 | Moment | Palm | Follows |
 |---|---|---|
-| Arms hanging, and rising | relaxed | Y, which names both as palms without a seated wrist |
+| Arms hanging, and rising | relaxed, the raised hands hanging a little from the wrists | Y, which names both as palms without a seated wrist; the hanging is Shifu's own choice |
 | Arms pressing down, and the lowered pose | settled, with the wrist bent | Shifu's own choice, from Y's downward palm |
 
 ## The cues

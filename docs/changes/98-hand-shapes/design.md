@@ -18,40 +18,48 @@ wrist, and a pose holds only the root and the joint angles. Three things are new
 3. The figure draws a hand from a few parts that bend, and a shape is the set of
    their angles. The skeleton does not change.
 
-### Settled in the trial
+### Settled in the trials
 
-The owner named all four shapes at phone size, could tell left from right in each, and
-answered "Clear, build it like this" (the `## Build: trial` comment on #98). So the
-build keeps these numbers. Lengths are metres in the wrist's frame, angles degrees.
+The first trial, on 2027-01-01, settled four separate fingers and the size. On 2027-01-02 the
+owner judged the finished pictures, found both open palms mechanical and too much alike, and
+gave an analysis with starting values. The owner then approved a second trial of the hand
+below. Lengths are metres in the wrist's frame, angles degrees.
 
 | Part | Size |
 |---|---|
 | Gap below the wrist | 0.02 |
-| Palm: length, width, thickness | 0.078, 0.086, 0.034 |
-| Finger parts from the knuckle: length | 0.037, 0.028, 0.022 |
-| Finger: width, thickness, distance between two | 0.0195, 0.024, 0.0215 |
-| Thumb parts: length | 0.042, 0.034 |
-| Thumb: width of the first and second part, thickness | 0.025, 0.022, 0.026 |
-| Thumb's base: towards the palm side, below the wrist, towards the thumb's side | 0.006, 0.05, 0.035 |
+| Palm: length, width, thickness | 0.078, 0.08, 0.034; its width 28% less at the wrist, its middle 0.0085 to the little finger's side |
+| Middle finger, parts from the knuckle: length | 0.038, 0.028, 0.022; each part a little thinner |
+| Index, ring and little finger: length, as a part of the middle one's | 0.92, 0.93, 0.74 |
+| Their knuckles: nearer to the wrist than the middle one's | 0.003, 0.004, 0.011 |
+| Index, middle, ring, little: place towards the thumb's side | 0.0205, 0, -0.0203, -0.0392 |
+| Thumb parts: length | 0.048, 0.035 |
+| Thumb's base: towards the palm side, below the wrist, towards the thumb's side | 0.006, 0.04, 0.026 |
 
-| Shape | Finger bends, knuckle to tip | Fan | First thumb part: down, across | Second: down, across | Palm thickness |
-|---|---|---|---|---|---|
-| relaxed | 10, 14, 10 | 3 | 42, 18 | 24, 22 | 1 |
-| settled | 3, 8, 8 | 7 | 62, 5 | 42, 8 | 1.35 |
-| fist | 86, 98, 70 | 0 | 76, 84 | 70, 170 | 1.1 |
-| hook | 45, 15, 8 | -9 | 24, 108 | 26, 112 | 1 |
+| Shape | Knuckle bend: index, middle, ring, little | Second bend | Last bend | Between two fingers | First thumb part: down, across | Second: down, across | Palm thickness |
+|---|---|---|---|---|---|---|---|
+| relaxed | 15, 20, 25, 30 | 15, 15, 17, 20 | 8, 8, 9, 10 | 2.5 | 25, 30 | 15, 62 | 1 |
+| settled | 5, 7, 10, 15 | 8, 8, 9, 10 | 4, 4, 5, 5 | 3.2 | 32, 14 | 24, 28 | 1.2 |
+| fist | 86 | 98 | 70 | 0 | 66, 84 | 70, 170 | 1.1 |
+| hook | 45 | 15 | 8 | -6 | 24, 108 | 26, 112 | 1 |
 
-A finger bends towards the palm side, each part from the one before. The fan turns the
-outer fingers apart, or together when negative; the inner ones a third of it. A thumb
-part's direction is the hand's own: down 0 is towards the fingertips and 90 square to
-them; across 0 is to the thumb's side, 90 to where the palm faces, 180 to the little
-finger. The palm thickness is a factor. The trial bent the wrist up by 55 in the settled
-palm and down by 35 in the hook.
+A finger bends towards the palm side, each part from the one before. The middle finger is in
+line with the forearm, and the others turn away from it, or towards it when the angle is
+negative. A thumb part's direction is the hand's own: down 0 is towards the fingertips and 90
+square to them; across 0 is to the thumb's side, 90 to where the palm faces, 180 to the little
+finger. The palm thickness is a factor.
+
+Three points differ from the owner's analysis, each with the owner's agreement:
+
+- The fingers are 2.5 and 3.2 degrees apart, not 3 to 5 and 4 to 6. The analysis also asks for
+  fingers closer together, and its values are wider than what was there.
+- The palm is flat, as the issue and Y have it, not slightly hollow.
+- In the last pose of Commencing form the wrist bends up by 35 and not by 45.
 
 **In the movements,** the owner judged pictures of both lessons on 2027-01-02. At the end of
 Commencing form the wrist bends up by 35, the owner's choice from 50, 35 and 20: at 50 the
 palms seemed to push forward instead of down. Beside the hip it bends by 60, which the owner
-kept.
+kept. Raised in front, the hands hang 15 from the forearm, from the owner's analysis.
 
 **The blocks have one step in their rounded edges,** not two. The hands draw 60 blocks, and
 with two steps these had 18,000 triangles, beside 24,000 for the whole figure before. Without
@@ -60,8 +68,8 @@ time. With one step it takes 27 ms, and the hands look the same.
 
 **The hook differs from the issue in one point.** The issue has the tips of the thumb, the
 index and the middle finger touching. In the accepted drawing the thumb's tip lies against
-the index and middle fingers, about a quarter along their second parts: with fingers that
-hang this straight the thumb is too short to reach their tips.
+the first parts of the index and middle fingers: with fingers that hang this straight the
+thumb is too short to reach their tips. The owner accepted that on 2027-01-02.
 
 ## Decisions
 
@@ -78,7 +86,7 @@ hang this straight the thumb is too short to reach their tips.
    relaxed, and `evaluate` adds `hands` only for a movement that keys one, so
    movements without shapes give exactly the poses they give now.
 4. **The drawing turns weights into bend angles.** A hand is a palm, a thumb and
-   four fingers that bend together, each with a light palm side and a dark back, in the
+   four fingers, each with its own curve, a light palm side and a dark back, in the
    two present materials. The issue recommended one group with grooves, since a finger
    is only a few pixels wide; in the trial the owner could read four fingers. Each shape is one table row of angles, and
    a mixture is their weighted mean. So fingers curl; they do not shrink.

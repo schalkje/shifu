@@ -104,8 +104,8 @@ No function changes its arguments. Nothing in these files names a movement (FIGU
 - **The page `#/hands`**, on the development server only: heading `Hands`, canvas label
   `Stick+ figure performing hand shapes`, and buttons with `aria-pressed` in three groups:
   `relaxed`, `settled`, `fist`, `hook`; `raised`, `hanging`; `front`, `side`, `rear`. It
-  opens on relaxed, raised, front. The poses are the trial's, but the wrist bends by 50 in
-  the settled palm, between the bends of the two movements.
+  opens on relaxed, raised, front. The poses are the trial's, but the wrist bends up by 45 in
+  the settled palm, and the relaxed hand hangs by 15, as the owner's analysis has them.
 
 ### `movements/`, T5
 
@@ -130,6 +130,7 @@ straight wrist, positive for a seated one.
 - † `PRESSED`: the forearm hangs steeply, so the fingers are at
   `y` = `.4778 sin z - .8738 cos z`: 11° below level at 50, 1° below at 60.
 - Both are within the wrist's limits, `x` -20 to 30 and `z` -80 to 70.
+- `RAISED` (wuji-qishi) goes from `{x 8, z 0}` to `{x 8, z -15}`, from the owner's analysis.
 - No other wrist angle changes and no keyframe is added. † The fastest turn is that of
   `PRESSED` to `SCOOPING`, 46° in 1.6 s, at most 1.5 · 46 / 1.6 = 43° per second.
 
@@ -171,11 +172,12 @@ straight wrist, positive for a seated one.
 
 ### Present tests that change
 
-One in `movements/wuji-qishi.test.ts`, and the draw counts of one end-to-end file:
+Three in `movements/wuji-qishi.test.ts`, and the draw counts of one end-to-end file:
 
 | Test | Change |
 |---|---|
 | `FIGURE-8.1: at 14 s the hands are in front of the abdomen, palms down` | The height 0.9 to 1.05 is that of `<side>Wrist` instead of `<side>HandTip` († .995; the lifted tip is at 1.07). The other lines stay as they are |
+| `FIGURE-8.1: at 10 s the hands are in front at shoulder height, palms down` and `FIGURE-8.1: the hands rise by 10 s and fall by 14 s, and the knees do not bend in the rise` | The heights are those of `<side>Wrist` instead of `<side>HandTip`, because the raised hands hang a little and the lowered ones point up. The limits stay |
 | `e2e/viewpoint.spec.ts`, the winding-order probe | It counts one draw per mesh. The figure had 38 meshes, 4 of them hands; a hand now has 30, so 94. With the ground and the grid a frame is 96 draws instead of 40. Found by T7: this design first missed it |
 
 All others pass unchanged. Those that come closest to this change:
@@ -201,7 +203,7 @@ Implemented by: T5. Tests: `movements/wuji-qishi.test.ts`, on the evaluated pose
 
 | Case | Kind | Given | Expected |
 |---|---|---|---|
-| a | normal | 0, 1, 3, 5.5, 6, 8 and 10 s | Both hands relaxed 1; `seat` at most .05 in size |
+| a | normal | 0, 1, 3, 5.5, 6, 8 and 10 s | Both hands relaxed 1; `seat` at most .05 in size up to 6 s, then from -.26 to .05; at 10 s † -.256 (`sin -15 · cos 8`), within .005 |
 | b | normal | 14, 15 and 16 s | Both hands settled 1; `seat` at least .5 |
 | c | normal | 11, 12 and 13 s | Settled † .15625, .5, .84375, the rest relaxed; both hands equal |
 | d | edge | Every ms from 10 to 14 s | `seat` and the settled weight never fall; a weight moves at most .001 in 1 ms, a wrist angle at most .045° |
@@ -226,29 +228,31 @@ Implemented by: T4. Tests: `render/view.test.ts`, or a new `render/hands.test.ts
 harness of its own; `e2e/hands.spec.ts`. Each shape is set with `handOfShape` in the rest pose.
 
 † The tips in the hand frame, metres. For a finger with cumulative bends `b1, b2, b3`:
-`p = Σ length · sin b`, `d = .098 + Σ length · cos b`. For the thumb: its base
-`(p .006, d .05, t .035)` plus each part's length times
+`p = Σ length · sin b`, `d = .098 + Σ length · cos b`; the middle finger has no fan. The fan
+turns a finger before it bends. For the thumb: its base `(p .006, d .04, t .026)` plus each part's length times
 `(sin down · sin across, cos down, sin down · cos across)`.
 
 | Shape | Middle finger `p`, `d` | Index to little, distance in `t` | Thumb `p`, `d`, `t` | Palm thickness |
 |---|---|---|---|---|
-| relaxed | .0301, .1783 | .0733 | .0199, .1123, .0746 | .034 |
-| settled | .0144, .1832 | .0854 | .0124, .0950, .0945 | .0459 |
-| fist | .0138, .0666 | .0645 | .0521, .0718, .0078 | .0374 |
-| hook | .0708, .1464 | .0381 | .0361, .1189, .0241 | .034 |
+| relaxed | .0441, .1727 | .0685 | .0241, .1173, .0478 | .034 |
+| settled | .0190, .1836 | .0713 | .0188, .1127, .0633 | .0408 |
+| fist | .0148, .0667 | .0597 | .0553, .0715, -.0018 | .0374 |
+| hook | .0715, .1471 | .0384 | .0388, .1153, .0142 | .034 |
 
 | Case | Kind | Given | Expected |
 |---|---|---|---|
 | a | normal | Each shape, left hand | The row above. The thickness is the size of `leftPalm` and `leftHandBack` together along `p` |
 | b | normal | Each shape, right hand | The same `p`, `d` and `t` as the left, within `1e-9` |
-| c | normal | Relaxed and settled | Relaxed: the last part of each finger is bent by 34° († 10 + 14 + 10), settled by 19°, within 1°, in the plane of `p` and `d`. The settled palm is thicker, its fingers and thumb further apart |
-| d | normal | Fist | The fingertips are above the knuckles († `d` .067 under .098). The thumb's second part runs across from `t` † .039 to .008 and lies further out (`p`) than the tips of the index and middle fingers |
-| e | normal | Hook | The fingertips are closer together than in any other shape. The distance from the thumb's tip to the centre line of the index and of the middle finger is at most .025, half of both thicknesses († .009 for the index finger); relaxed it is more († about .04) |
-| f | edge | Relaxed .5 / hook .5 | Middle fingertip † `p` .0529, `d` .1655: bends 27.5, 14.5, 9, the means. Not the mean of the two tips (`p` .0505, `d` .1624) |
+| c | normal | Relaxed and settled | The last part of the index, middle, ring and little finger is bent by 38, 43, 51 and 60° relaxed († the three bends added), and 17, 19, 24 and 30° settled, within 1°, in the plane of `p` and `d`. The settled palm is thicker, its fingers and thumb further apart |
+| d | normal | Fist | The fingertips are above the knuckles († `d` .066, .067, .065, .064 under .095, .098, .094, .087). The thumb's second part runs across from `t` † .0306 to -.0018 and lies further out (`p`) than the tips of the index and middle fingers |
+| e | normal | Hook | The fingertips are closer together than in any other shape. The distance from the thumb's tip to the centre line of the index and of the middle finger is at most .025, half of both thicknesses; relaxed it is more († about .03) |
+| f | edge | Relaxed .5 / hook .5 | Middle fingertip † `p` .0592, `d` .1614: bends 32.5, 15, 8, the means. Not the mean of the two tips (`p` .0578, `d` .1599) |
 | g | edge | `setPose(t, fist)`, then `setPose(t)` | The relaxed row again |
 | h | edge | Left fist, right hook | Each hand has its own row |
 | i | edge | Frozen `hands`, used twice | No error, the parts at the same places both times |
 | j | edge | `dispose` | Every geometry is released; the present case 15.3 b passes |
+| r | normal | Relaxed, both hands | The middle finger is † .088 long, the index and ring finger at least .005 shorter, the little one less than .75 of it. The middle knuckle is the furthest from the wrist, the little one nearer than the ring finger's |
+| s | normal | Relaxed and settled | The first parts of the fingers are 2.5° and 3.2° apart, within `1e-6`, and the middle fingertip is at `t` 0 |
 
 **End to end**, `e2e/hands.spec.ts` (T7). Add `hands` to the pattern `APP_SHELL` in
 `playwright.config.ts`, so Chromium and WebKit both run it.
@@ -272,9 +276,9 @@ Implemented by: T4. Tests: the same file as 22.1.
 
 | Case | Kind | Given | Expected |
 |---|---|---|---|
-| a | normal | Commencing form at 0 s, its pose and its `hands`; both hands | The thumb's tip is † .0895 (within .002) in front of the wrist (world `+z`), further than the index fingertip († .061) |
+| a | normal | Commencing form at 0 s, its pose and its `hands`; both hands | The thumb's tip is † .0636 (within .002) in front of the wrist (world `+z`), further than the index fingertip († .0466) |
 | b | normal | The same | From the thumb's base to its tip, the part along `+z` is greater than the part along `x`, in size |
-| c | edge | The thumb in each shape, rest pose | Its base is at `t` .035 in both hands: never on the little finger's side |
+| c | edge | The thumb in each shape, rest pose | Its base is at `t` .026 in both hands: never on the little finger's side |
 
 ### FIGURE-22.3: Palm and back in every shape
 
@@ -286,7 +290,7 @@ Implemented by: T4. Tests: the same file as 22.1, and case l above.
 | b | normal | The same | In its group, a `...Palm` mesh lies on the palm's side and a `...Back` mesh on the other |
 | c | normal | A ray at the middle of the palm block (`d` .059, `t` 0), from .3 m on the back's side, in every shape; only the meshes of that hand count, as the body may be in the way | The first hit is `<side>HandBack`, in the segment colour |
 | d | normal | The same from the palm's side; relaxed, settled, hook | `<side>Palm`, in the joint colour |
-| e | edge | From the palm's side at the ring finger (`d` .087, `t` -.011); fist | `<side>Ring2Back`, in the segment colour: curled fingers show their backs, as in a real fist **(settled here)**. † That part lies from `d` .101 to .073, and the thumb ends at `t` .008 |
+| e | edge | From the palm's side at the ring finger (`d` .084, `t` -.0203); fist | `<side>Ring2Back`, in the segment colour: curled fingers show their backs, as in a real fist **(settled here)**. † That part lies from `d` .097 to .071, and the thumb ends at `t` -.0018 |
 | f | edge | `setColors` from light to dark with a fist shown | The dark theme's colours; the parts do not move |
 
 ### FIGURE-22.4: A shape for each hand

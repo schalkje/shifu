@@ -20,8 +20,8 @@
  * carry the weight shift, and the pelvis stays a little below its rest height,
  * which keeps the knees soft.
  *
- * The palms are relaxed while the arms hang and rise, and settled, with the
- * wrist bent up, once they have pressed down.
+ * The palms are relaxed while the arms hang and rise, the raised hands hanging a
+ * little, and settled, with the wrist bent up, once they have pressed down.
  *
  * Right-side angles mirror the left ones: x is equal, y and z are negated.
  * Every keyed angle and the curves between keys stay inside the Stick+ limits.
@@ -83,10 +83,11 @@ const HANGING: ArmPose = {
   hand: 'relaxed',
 };
 
+/** Raised: a negative wrist z on the left lets the hand hang a little from the wrist. */
 const RAISED: ArmPose = {
   shoulder: { x: -80, y: -40, z: 6 },
   elbow: { x: -10, y: -40 },
-  wrist: { x: 8, z: 0 },
+  wrist: { x: 8, z: -15 },
   hand: 'relaxed',
 };
 

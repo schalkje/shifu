@@ -46,9 +46,14 @@ const SIDES: readonly Side[] = ['left', 'right'];
 const FINGERS = ['Index', 'Middle', 'Ring', 'Little'] as const;
 type Finger = (typeof FINGERS)[number];
 
-/** The length of the last part of a finger and of the thumb, metres. */
-const FINGER_3 = 0.022;
-const THUMB_2 = 0.034;
+/** The length of the last part of each finger and of the thumb, metres. */
+const FINGER_3: Readonly<Record<Finger, number>> = {
+  Index: 0.02024,
+  Middle: 0.022,
+  Ring: 0.02046,
+  Little: 0.01628,
+};
+const THUMB_2 = 0.035;
 /** The tolerance of a length in the hand frame. */
 const MM = 0.001;
 
@@ -153,7 +158,7 @@ const baseOf = (view: View, side: Side, part: string): HandPoint =>
   inHand(side, worldPoint(view, `${side}${part}`));
 
 const tipOf = (view: View, side: Side, finger: Finger): HandPoint =>
-  inHand(side, worldPoint(view, `${side}${finger}3`, FINGER_3));
+  inHand(side, worldPoint(view, `${side}${finger}3`, FINGER_3[finger]));
 
 const thumbTip = (view: View, side: Side): HandPoint =>
   inHand(side, worldPoint(view, `${side}Thumb2`, THUMB_2));
@@ -210,27 +215,27 @@ const ROWS: Readonly<
   >
 > = {
   relaxed: {
-    middle: [0.0301, 0.1783],
-    spread: 0.0733,
-    thumb: { p: 0.0199, d: 0.1123, t: 0.0746 },
+    middle: [0.0441, 0.1727],
+    spread: 0.0685,
+    thumb: { p: 0.0241, d: 0.1173, t: 0.0478 },
     thickness: 0.034,
   },
   settled: {
-    middle: [0.0144, 0.1832],
-    spread: 0.0854,
-    thumb: { p: 0.0124, d: 0.095, t: 0.0945 },
-    thickness: 0.0459,
+    middle: [0.019, 0.1836],
+    spread: 0.0713,
+    thumb: { p: 0.0188, d: 0.1127, t: 0.0633 },
+    thickness: 0.0408,
   },
   fist: {
-    middle: [0.0138, 0.0666],
-    spread: 0.0645,
-    thumb: { p: 0.0521, d: 0.0718, t: 0.0078 },
+    middle: [0.0148, 0.0667],
+    spread: 0.0597,
+    thumb: { p: 0.0553, d: 0.0715, t: -0.0018 },
     thickness: 0.0374,
   },
   hook: {
-    middle: [0.0708, 0.1464],
-    spread: 0.0381,
-    thumb: { p: 0.0361, d: 0.1189, t: 0.0241 },
+    middle: [0.0715, 0.1471],
+    spread: 0.0384,
+    thumb: { p: 0.0388, d: 0.1153, t: 0.0142 },
     thickness: 0.034,
   },
 };
@@ -256,7 +261,7 @@ function expectRow(view: View, side: Side, shape: HandShape): void {
 /** The distance from `point` to the line through the middle of a finger's parts. */
 function distanceToFinger(view: View, side: Side, finger: Finger, point: Vector3): number {
   const points = [1, 2, 3].map((n) => worldPoint(view, `${side}${finger}${n}`));
-  points.push(worldPoint(view, `${side}${finger}3`, FINGER_3));
+  points.push(worldPoint(view, `${side}${finger}3`, FINGER_3[finger]));
   return Math.min(
     ...points.slice(1).map((end, i) => {
       const start = points[i];
@@ -286,7 +291,7 @@ describe('FIGURE-22.1: four shapes', () => {
     }
   });
 
-  it('FIGURE-22.1 c: the relaxed fingers bend slightly, and the settled palm is fuller', () => {
+  it('FIGURE-22.1 c: the fingers curve more towards the little one, and the settled palm is fuller', () => {
     const relaxed = shown(both('relaxed'));
     const settled = shown(both('settled'));
     /** The direction of the last part of a finger in the plane of p and d, degrees. */
@@ -296,9 +301,19 @@ describe('FIGURE-22.1: four shapes', () => {
       return (Math.atan2(tip.p - base.p, tip.d - base.d) * 180) / Math.PI;
     };
     for (const side of SIDES) {
-      for (const finger of FINGERS) {
-        expectNear(bend(relaxed, side, finger), 34, `${side} ${finger} relaxed`, 1);
-        expectNear(bend(settled, side, finger), 19, `${side} ${finger} settled`, 1);
+      for (const [i, finger] of FINGERS.entries()) {
+        expectNear(
+          bend(relaxed, side, finger),
+          [38, 43, 51, 60][i],
+          `${side} ${finger} relaxed`,
+          1,
+        );
+        expectNear(
+          bend(settled, side, finger),
+          [17, 19, 24, 30][i],
+          `${side} ${finger} settled`,
+          1,
+        );
       }
       expect(palmThickness(settled, side)).toBeGreaterThan(palmThickness(relaxed, side) + MM);
       expect(spread(settled, side)).toBeGreaterThan(spread(relaxed, side) + MM);
@@ -309,14 +324,16 @@ describe('FIGURE-22.1: four shapes', () => {
   it('FIGURE-22.1 d: in the fist the fingers curl into the palm with the thumb across them', () => {
     const view = shown(both('fist'));
     for (const side of SIDES) {
-      for (const finger of FINGERS) {
-        expectNear(baseOf(view, side, `${finger}1`).d, 0.098, `${side} ${finger} knuckle`);
-        expectNear(tipOf(view, side, finger).d, 0.067, `${side} ${finger} tip`);
+      for (const [i, finger] of FINGERS.entries()) {
+        const knuckle = [0.095, 0.098, 0.094, 0.087][i];
+        const tip = [0.0662, 0.0667, 0.0648, 0.0638][i];
+        expectNear(baseOf(view, side, `${finger}1`).d, knuckle, `${side} ${finger} knuckle`);
+        expectNear(tipOf(view, side, finger).d, tip, `${side} ${finger} tip`);
       }
       const start = baseOf(view, side, 'Thumb2');
       const end = thumbTip(view, side);
-      expectNear(start.t, 0.039, `${side} thumb from`);
-      expectNear(end.t, 0.008, `${side} thumb to`);
+      expectNear(start.t, 0.0306, `${side} thumb from`);
+      expectNear(end.t, -0.0018, `${side} thumb to`);
       for (const finger of ['Index', 'Middle'] as const) {
         const { p } = tipOf(view, side, finger);
         expect(start.p, `${side} ${finger}`).toBeGreaterThan(p);
@@ -346,9 +363,9 @@ describe('FIGURE-22.1: four shapes', () => {
     const view = shown({ left: half, right: half });
     for (const side of SIDES) {
       const tip = tipOf(view, side, 'Middle');
-      // Bends of 27.5, 14.5 and 9. The mean of the two tips would be .0505, .1624.
-      expectNear(tip.p, 0.0529, `${side} p`);
-      expectNear(tip.d, 0.1655, `${side} d`);
+      // Bends of 32.5, 15 and 8. The mean of the two tips would be .0578, .1599.
+      expectNear(tip.p, 0.0592, `${side} p`);
+      expectNear(tip.d, 0.1614, `${side} d`);
     }
   });
 
@@ -374,6 +391,46 @@ describe('FIGURE-22.1: four shapes', () => {
     expect(() => view.setPose(REST, hands)).not.toThrow();
     expect(partPlaces(view)).toEqual(first);
   });
+
+  it('FIGURE-22.1 r: the middle finger is the longest and the little one much shorter, on an arc', () => {
+    const view = shown(both('relaxed'));
+    for (const side of SIDES) {
+      const lengths = FINGERS.map((finger) => {
+        const points = [1, 2, 3].map((n) => worldPoint(view, `${side}${finger}${n}`));
+        points.push(worldPoint(view, `${side}${finger}3`, FINGER_3[finger]));
+        return points.slice(1).reduce((sum, point, i) => sum + point.distanceTo(points[i]), 0);
+      });
+      const [index, middle, ring, little] = lengths;
+      expectNear(middle, 0.088, `${side} middle`);
+      expect(Math.max(index, ring), side).toBeLessThan(middle - 0.005);
+      expect(little, side).toBeLessThan(0.75 * middle);
+      const knuckles = FINGERS.map((finger) => baseOf(view, side, `${finger}1`).d);
+      expect(knuckles[1], side).toBe(Math.max(...knuckles));
+      expect(knuckles[3], side).toBeLessThan(knuckles[2]);
+    }
+  });
+
+  it.each([
+    ['relaxed', 2.5],
+    ['settled', 3.2],
+  ] as const)(
+    'FIGURE-22.1 s: as %s the fingers are %s degrees apart, the middle one in line with the forearm',
+    (shape, gap) => {
+      const view = shown(both(shape));
+      for (const side of SIDES) {
+        const middle = tipOf(view, side, 'Middle');
+        expectNear(middle.t, 0, `${side} middle`, 1e-9);
+        for (const [i, finger] of FINGERS.entries()) {
+          // The fan turns the first part before it bends, so its share across the hand shows it.
+          const base = worldPoint(view, `${side}${finger}1`);
+          const end = worldPoint(view, `${side}${finger}2`);
+          const across = inHand(side, end).t - inHand(side, base).t;
+          const angle = (Math.asin(across / end.distanceTo(base)) * 180) / Math.PI;
+          expectNear(angle, (1 - i) * gap, `${side} ${finger}`, 1e-6);
+        }
+      }
+    },
+  );
 
   it('FIGURE-22.1 j: dispose releases every geometry of the hands', () => {
     const view = shown(both('fist'));
@@ -410,9 +467,9 @@ describe("FIGURE-22.2: the thumb's side", () => {
     for (const side of SIDES) {
       const wrist = transforms[`${side}Wrist`].position;
       const thumb = worldPoint(view, `${side}Thumb2`, THUMB_2).z - wrist.z;
-      const index = worldPoint(view, `${side}Index3`, FINGER_3).z - wrist.z;
-      expectNear(thumb, 0.0895, `${side} thumb`, 0.002);
-      expectNear(index, 0.061, `${side} index`, 0.002);
+      const index = worldPoint(view, `${side}Index3`, FINGER_3.Index).z - wrist.z;
+      expectNear(thumb, 0.0636, `${side} thumb`, 0.002);
+      expectNear(index, 0.0466, `${side} index`, 0.002);
       expect(thumb, side).toBeGreaterThan(index);
     }
   });
@@ -430,7 +487,7 @@ describe("FIGURE-22.2: the thumb's side", () => {
   it.each(HAND_SHAPES)('FIGURE-22.2 c: as %s the thumb starts on its own side', (shape) => {
     const view = shown(both(shape));
     for (const side of SIDES) {
-      expectNear(baseOf(view, side, 'Thumb1').t, 0.035, `${side} thumb base`);
+      expectNear(baseOf(view, side, 'Thumb1').t, 0.026, `${side} thumb base`);
     }
   });
 });
@@ -516,7 +573,7 @@ describe.each(THEMES)('FIGURE-22.3: palm and back in the %s theme', (_, colors) 
   it('FIGURE-22.3 e: the curled fingers of a fist show their backs from the palm side', () => {
     const view = shown(both('fist'), colors);
     for (const side of SIDES) {
-      expect(hitFrom(view, side, 1, 0.087, -0.011)).toEqual({
+      expect(hitFrom(view, side, 1, 0.084, -0.0203)).toEqual({
         name: `${side}Ring2Back`,
         hex: colors.segment,
       });

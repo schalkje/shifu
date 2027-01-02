@@ -9,7 +9,7 @@ Part of the [change folder for #98](../../design.md). Changes the
 #### Scenario FIGURE-8.3: The palms of Commencing form
 
 - **WHEN** Wuji to Qi Shi plays
-- **THEN** both palms are relaxed while the arms hang and rise
+- **THEN** both palms are relaxed while the arms hang and rise, and the raised hands hang a little from the wrists
 - **AND** both are settled, with the wrist bent, when the arms have pressed down and in the lowered pose
 
 #### Scenario FIGURE-21.5: The palms of Part the Wild Horse's Mane
@@ -27,7 +27,8 @@ at any keyframe.
 #### Scenario FIGURE-22.1: Four shapes
 
 - **WHEN** a hand is drawn in each of the four shapes
-- **THEN** the relaxed palm has slightly bent fingers and an upright thumb, and the settled palm is fuller
+- **THEN** the relaxed palm has bent fingers and a thumb close to them, and the settled palm is fuller, with straighter fingers and the thumb a little further open
+- **AND** in both each finger has its own curve, the most in the little finger, and the middle finger is the longest and in line with the forearm
 - **AND** in the fist the fingers are curled into the palm with the thumb across them
 - **AND** in the hook the fingers hang down together and the thumb touches them
 
