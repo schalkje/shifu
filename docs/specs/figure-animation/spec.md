@@ -224,8 +224,9 @@ five phases:
 - **WHEN** Wuji to Qi Shi plays
 - **THEN** both palms are relaxed while the arms hang and rise, and the raised hands hang a little from the wrists
 - **AND** both are settled, with the wrist bent, when the arms have pressed down and in the lowered pose
+- **AND** no part of a hand comes closer than 2 cm to a leg, the trunk or the other arm
 
-**Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts)
+**Verified by:** [`wuji-qishi.test.ts`](../../../app/src/movements/wuji-qishi.test.ts), [`hands.test.ts`](../../../app/src/render/hands.test.ts)
 
 ### Requirement FIGURE-9: Playback controls
 
@@ -655,8 +656,9 @@ Wuji to Qi Shi, three bow steps forward, left, right and left.
 - **WHEN** Part the Wild Horse's Mane plays
 - **THEN** both palms are relaxed while the hands hold the ball
 - **AND** at the end of each bow step the palm beside the hip is settled, with the wrist bent, and the front palm is relaxed
+- **AND** no part of a hand comes closer than 2 cm to a leg, the trunk or the other arm
 
-**Verified by:** [`part-mane.test.ts`](../../../app/src/movements/part-mane.test.ts)
+**Verified by:** [`part-mane.test.ts`](../../../app/src/movements/part-mane.test.ts), [`hands.test.ts`](../../../app/src/render/hands.test.ts)
 
 ### Requirement FIGURE-22: Hand shapes
 

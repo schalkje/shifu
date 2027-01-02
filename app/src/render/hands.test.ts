@@ -9,6 +9,7 @@
 
 import {
   type BufferGeometry,
+  Line3,
   type Material,
   type Mesh,
   type MeshLambertMaterial,
@@ -19,12 +20,19 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { evaluate } from '../animation/evaluate';
+import { PART_MANE } from '../movements/part-mane';
 import { WUJI_QISHI } from '../movements/wuji-qishi';
 import { handOfShape } from '../skeleton/hands';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
-import { HAND_SHAPES, type HandShape, type PoseHands } from '../skeleton/types';
+import {
+  HAND_SHAPES,
+  type HandShape,
+  type PoseHands,
+  type StickPlusJointName,
+} from '../skeleton/types';
 import { deepFreeze, weightsOf } from '../testing/helpers';
+import { SEGMENT_RADIUS } from './figure';
 import type { ControlsLike, RendererLike, View, ViewColors } from './types';
 import { createView } from './view';
 
@@ -450,6 +458,71 @@ describe('FIGURE-22.1: four shapes', () => {
 // ---------------------------------------------------------------------------
 // FIGURE-22.2
 // ---------------------------------------------------------------------------
+
+describe('the hands beside the body', () => {
+  /** The segments a hand could go through: the legs, the trunk and the other arm. */
+  const segmentsFor = (
+    side: Side,
+  ): readonly (readonly [StickPlusJointName, StickPlusJointName])[] => {
+    const other = side === 'left' ? 'right' : 'left';
+    return [
+      ['leftHip', 'leftKnee'],
+      ['leftKnee', 'leftAnkle'],
+      ['rightHip', 'rightKnee'],
+      ['rightKnee', 'rightAnkle'],
+      ['leftHip', 'rightHip'],
+      ['pelvis', 'lowerSpine'],
+      ['lowerSpine', 'chest'],
+      ['chest', 'neck'],
+      [`${other}Shoulder`, `${other}Elbow`],
+      [`${other}Elbow`, `${other}Wrist`],
+    ];
+  };
+
+  it.each([
+    ['FIGURE-8.3 f', WUJI_QISHI],
+    ['FIGURE-21.5 g', PART_MANE],
+  ] as const)(
+    '%s: the drawn hands stay clear of the body through the movement',
+    (_, movement) => {
+      const view = createStubView(DARK);
+      const nearest = { gap: Number.POSITIVE_INFINITY, at: '' };
+      const point = new Vector3();
+      const onLine = new Vector3();
+      for (let t = 0; t <= movement.duration + 1e-9; t += 0.1) {
+        const pose = evaluate(movement, STICK_PLUS_SKELETON, t);
+        const world = forwardKinematics(STICK_PLUS_SKELETON, pose);
+        view.setPose(world, pose.hands);
+        view.scene.updateMatrixWorld(true);
+        for (const side of SIDES) {
+          const lines = segmentsFor(side).map(([a, b]) => ({
+            name: `${a} to ${b}`,
+            line: new Line3(
+              new Vector3().copy(world[a].position),
+              new Vector3().copy(world[b].position),
+            ),
+          }));
+          for (const mesh of handMeshes(view, side)) {
+            const corners = mesh.geometry.getAttribute('position');
+            for (let i = 0; i < corners.count; i += 1) {
+              point.fromBufferAttribute(corners, i).applyMatrix4(mesh.matrixWorld);
+              for (const { name, line } of lines) {
+                line.closestPointToPoint(point, true, onLine);
+                const gap = onLine.distanceTo(point) - SEGMENT_RADIUS;
+                if (gap < nearest.gap) {
+                  nearest.gap = gap;
+                  nearest.at = `${mesh.name} and ${name} at ${t.toFixed(1)} s`;
+                }
+              }
+            }
+          }
+        }
+      }
+      expect(nearest.gap, nearest.at).toBeGreaterThanOrEqual(0.02);
+    },
+    20_000,
+  );
+});
 
 describe("FIGURE-22.2: the thumb's side", () => {
   /** Commencing form at 0 s: the arms hang with the palms facing the thighs. */

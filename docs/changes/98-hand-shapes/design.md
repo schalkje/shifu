@@ -59,7 +59,10 @@ Three points differ from the owner's analysis, each with the owner's agreement:
 **In the movements,** the owner judged pictures of both lessons on 2027-01-02. At the end of
 Commencing form the wrist bends up by 35, the owner's choice from 50, 35 and 20: at 50 the
 palms seemed to push forward instead of down. Beside the hip it bends by 60, which the owner
-kept. Raised in front, the hands hang 15 from the forearm, from the owner's analysis.
+kept. Raised in front, the hands hang 15 from the forearm, from the owner's analysis. Before the rise
+the arms hang 11 from the trunk and not 8: the curved fingers of the relaxed hand went up to
+6.6 mm into the left thigh while that foot stepped out, which the review of the pull request
+found. They are now 30 mm clear of it.
 
 **The blocks have one step in their rounded edges,** not two. The hands draw 60 blocks, and
 with two steps these had 18,000 triangles, beside 24,000 for the whole figure before. Without
@@ -131,5 +134,6 @@ thumb is too short to reach their tips. The owner accepted that on 2027-01-02.
 - **The wrong hand after mirroring.** A case with a different shape in each hand.
 - **The new wrist angles break something that holds today:** the join of a Flow, the
   joint limits, or a hand through the body. The present tests of both movements and
-  of the Flows run on the new angles. Tests that compare with the old wrist angles
+  of the Flows run on the new angles, and FIGURE-8.3 f and FIGURE-21.5 g measure the drawn
+  hands against the body. Tests that compare with the old wrist angles
   change only in those angles, and the test design lists them.

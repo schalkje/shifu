@@ -11,12 +11,14 @@ Part of the [change folder for #98](../../design.md). Changes the
 - **WHEN** Wuji to Qi Shi plays
 - **THEN** both palms are relaxed while the arms hang and rise, and the raised hands hang a little from the wrists
 - **AND** both are settled, with the wrist bent, when the arms have pressed down and in the lowered pose
+- **AND** no part of a hand comes closer than 2 cm to a leg, the trunk or the other arm
 
 #### Scenario FIGURE-21.5: The palms of Part the Wild Horse's Mane
 
 - **WHEN** Part the Wild Horse's Mane plays
 - **THEN** both palms are relaxed while the hands hold the ball
 - **AND** at the end of each bow step the palm beside the hip is settled, with the wrist bent, and the front palm is relaxed
+- **AND** no part of a hand comes closer than 2 cm to a leg, the trunk or the other arm
 
 ### Requirement FIGURE-22: Hand shapes
 

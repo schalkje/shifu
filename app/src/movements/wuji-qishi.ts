@@ -76,8 +76,9 @@ function key(time: number, root: Pelvis, arm: ArmPose): Keyframe<StickPlusJointN
   };
 }
 
+/** Hanging, far enough out that the fingers clear the thigh of the foot that steps. */
 const HANGING: ArmPose = {
-  shoulder: { x: 0, y: 0, z: 8 },
+  shoulder: { x: 0, y: 0, z: 11 },
   elbow: { x: -8, y: 0 },
   wrist: { x: 0, z: 0 },
   hand: 'relaxed',

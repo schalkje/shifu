@@ -130,6 +130,8 @@ straight wrist, positive for a seated one.
 - † `PRESSED`: the forearm hangs steeply, so the fingers are at
   `y` = `.4778 sin z - .8738 cos z`: 11° below level at 50, 1° below at 60.
 - Both are within the wrist's limits, `x` -20 to 30 and `z` -80 to 70.
+- `HANGING` (wuji-qishi): the shoulder goes from `z 8` to `z 11`, so that the curved fingers
+  stay clear of the left thigh while that foot steps out.
 - `RAISED` (wuji-qishi) goes from `{x 8, z 0}` to `{x 8, z -15}`, from the owner's analysis.
 - No other wrist angle changes and no keyframe is added. † The fastest turn is that of
   `PRESSED` to `SCOOPING`, 46° in 1.6 s, at most 1.5 · 46 / 1.6 = 43° per second.
@@ -208,6 +210,7 @@ Implemented by: T5. Tests: `movements/wuji-qishi.test.ts`, on the evaluated pose
 | c | normal | 11, 12 and 13 s | Settled † .15625, .5, .84375, the rest relaxed; both hands equal |
 | d | edge | Every ms from 10 to 14 s | `seat` and the settled weight never fall; a weight moves at most .001 in 1 ms, a wrist angle at most .045° |
 | e | edge | The keyframes | Each that keys an arm names both hands |
+| f | edge | Every .1 s, every corner of the drawn hands; in `render/hands.test.ts` | At least 20 mm from the surface of each leg, the trunk and the other arm († 30 mm, the left ring finger and thigh at 4.9 s) |
 
 ### FIGURE-21.5: The palms of Part the Wild Horse's Mane
 
@@ -221,6 +224,7 @@ Implemented by: T5. Tests: `movements/part-mane.test.ts`.
 | d | edge | Each bow step's `t + 6`, `+ 7` and `+ 8` (`t` = 1, 9, 17) | The hand beside the hip: settled 0, .5, 1 |
 | e | edge | Every ms of the movement | Weights within 0 to 1, sum 1; a weight moves at most .001 in 1 ms, a wrist angle at most .045° |
 | f | edge | The keyframes of `hands`, per hand | Two neighbours with different shapes are at least 1 s apart |
+| g | edge | As FIGURE-8.3 f, through this movement | At least 20 mm († more than 35) |
 
 ### FIGURE-22.1: Four shapes
 
