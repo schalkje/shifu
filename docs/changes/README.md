@@ -42,3 +42,4 @@ in spec deltas follow the rules in [`specs/README.md`](../specs/README.md).
 | [24-lesson-2](24-lesson-2/design.md) | [#24](https://github.com/schalkje/shifu/issues/24) |
 | [94-learn-and-flow](94-learn-and-flow/design.md) | [#94](https://github.com/schalkje/shifu/issues/94) |
 | [98-hand-shapes](98-hand-shapes/design.md) | [#98](https://github.com/schalkje/shifu/issues/98) |
+| [103-lesson-3](103-lesson-3/design.md) | [#103](https://github.com/schalkje/shifu/issues/103) |
