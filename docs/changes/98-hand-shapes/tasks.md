@@ -115,6 +115,6 @@ Reads the whole change against the spec, the design and the issue. Build commits
 - **Complexity:** low
 - **Owns:** `docs/changes/98-hand-shapes/evidence/`
 - **Covers:** FIGURE-8.3, FIGURE-21.5, FIGURE-22.1, FIGURE-22.3
-- **Status:** todo
+- **Status:** done
 
 Pictures from the reviewed code: every shape from the front, side and rear, light and dark, at 390 x 844 and 1440 x 900, and the main poses of both movements before (on `main`) and after.
