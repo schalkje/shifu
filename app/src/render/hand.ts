@@ -132,7 +132,8 @@ const THUMB_BASE = { palm: 0.006, below: 0.05, side: 0.035 } as const;
 /** How much longer a block is than its part, so that no gap opens where two parts bend. */
 const BLOCK_OVERLAP = 0.004;
 const BLOCK_EDGE_RADIUS = 0.006;
-const BLOCK_EDGE_SEGMENTS = 2;
+/** One: a second step is hardly visible, and made a frame 30% slower without a GPU. */
+const BLOCK_EDGE_SEGMENTS = 1;
 
 /** Gives the block of half a part's thickness, one geometry for all parts of that size. */
 export type HalfBlocks = (size: PartSize) => BufferGeometry;

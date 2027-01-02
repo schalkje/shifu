@@ -53,6 +53,11 @@ Commencing form the wrist bends up by 35, the owner's choice from 50, 35 and 20:
 palms seemed to push forward instead of down. Beside the hip it bends by 60, which the owner
 kept.
 
+**The blocks have one step in their rounded edges,** not two. The hands draw 60 blocks, and
+with two steps these had 18,000 triangles, beside 24,000 for the whole figure before. Without
+a graphics card, as in CI, a frame then took 35 ms instead of 21, and a test ran out of its
+time. With one step it takes 27 ms, and the hands look the same.
+
 **The hook differs from the issue in one point.** The issue has the tips of the thumb, the
 index and the middle finger touching. In the accepted drawing the thumb's tip lies against
 the index and middle fingers, about a quarter along their second parts: with fingers that
