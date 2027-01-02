@@ -33,7 +33,7 @@ const BUTTONS = [...SHAPES, ...ARMS, ...VIEWS] as const;
 
 /**
  * The fewest pixels two shapes of one theme differ by (case m). The smallest pair
- * measured, fist and hook from the side at 1280 by 720, was about twice this.
+ * measured, fist and hook from the side at 1280 by 720, was 167.
  */
 const MIN_SHAPE_DIFFERENCE = 100;
 /** The largest channel difference that still counts as the same pixel. */

@@ -72,6 +72,14 @@ The figure SHALL show which way the head, each palm and each foot faces:
 
 The direction vectors in the model follow the rotations of their joints.
 
+#### Scenario FIGURE-8.1: The phases happen in order
+
+- **WHEN** the movement is evaluated at its phase boundaries
+- **THEN** at time 0 and at the end of the step both hands are beside the body, below the hips
+- **AND** at the peak both hands are in front of the chest with the wrists within 5 cm of shoulder height, palms down
+- **AND** at the end of the lowering both hands are in front of the abdomen, palms down, and both knees are bent at least 10 degrees more than at the peak
+- **AND** at the end the knees are still bent as much and every joint's velocity is zero
+
 ## REMOVED
 
 None.

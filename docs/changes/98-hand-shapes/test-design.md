@@ -261,7 +261,7 @@ turns a finger before it bends. For the thumb: its base `(p .006, d .04, t .026)
 |---|---|---|---|
 | k | normal | `/#/hands` | Heading `Hands`, the canvas label above, `relaxed`, `raised` and `front` pressed, no console error |
 | l | normal | Each shape button, light and dark | Only that one of the four is pressed; the picture has the minimum pixels of the segment and the joint class |
-| m | normal | Each two shapes of one theme, with the arms hanging, from the side. That pose is the same for every shape, so only the hands can differ | They differ (`imageDiffOf`, tolerance 24) by at least 100 pixels. The smallest pair measured is fist and hook, 197 in Chromium and 187 in WebKit |
+| m | normal | Each two shapes of one theme, with the arms hanging, from the side. That pose is the same for every shape, so only the hands can differ | They differ (`imageDiffOf`, tolerance 24) by at least 100 pixels. The smallest pair measured is fist and hook, 172 in Chromium and 167 in WebKit |
 | n | normal | `side` and `rear`, `hanging` | Each changes the picture and keeps the shape pressed |
 | o | edge | The theme changes with `fist` shown | `fist` stays pressed; the picture has the other theme's classes |
 | p | edge | 390 x 844 | No sideways scrolling; every button is inside the page and can be pressed |
