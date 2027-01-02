@@ -20,7 +20,8 @@ import {
 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { evaluate } from '../animation/evaluate';
-import { PART_MANE } from '../movements/part-mane';
+import type { Movement } from '../animation/types';
+import { PATH_LESSONS } from '../lessons/path';
 import { WUJI_QISHI } from '../movements/wuji-qishi';
 import { handOfShape } from '../skeleton/hands';
 import { forwardKinematics } from '../skeleton/skeleton';
@@ -479,13 +480,35 @@ describe('the hands beside the body', () => {
     ];
   };
 
-  it.each([
-    ['FIGURE-8.3 f', WUJI_QISHI],
-    ['FIGURE-21.5 g', PART_MANE],
-  ] as const)(
-    '%s: the drawn hands stay clear of the body through the movement',
-    (_, movement) => {
+  /** The cases of the lessons so far. That of a later lesson goes by the hands' requirement. */
+  const CASES = ['FIGURE-8.3 f', 'FIGURE-21.5 g'];
+
+  /** Every movement of a lesson of the path, each once: its own, and that of a segment. */
+  const movements = new Map<Movement<StickPlusJointName>, string>();
+  for (const [index, lesson] of PATH_LESSONS.entries()) {
+    // A segment's type leaves the joints open, but every lesson is played by the Stick+ figure.
+    const others = lesson.segments.flatMap((segment) =>
+      'movement' in segment && segment.movement
+        ? [segment.movement as Movement<StickPlusJointName>]
+        : [],
+    );
+    for (const movement of [lesson.movement, ...others]) {
+      if (!movements.has(movement)) {
+        movements.set(movement, `${CASES[index] ?? 'FIGURE-22'}: in lesson ${index + 1}`);
+      }
+    }
+  }
+
+  it('FIGURE-22: the movements measured are those of every lesson', () => {
+    expect(movements.size).toBeGreaterThanOrEqual(CASES.length);
+    for (const { movement } of PATH_LESSONS) expect(movements.has(movement)).toBe(true);
+  });
+
+  it.each([...movements].map(([movement, name]) => [name, movement.name, movement] as const))(
+    '%s, through %s, the drawn hands stay clear of the body',
+    (_, title, movement) => {
       const view = createStubView(DARK);
+      for (const side of SIDES) expect(handMeshes(view, side).length, side).toBe(30);
       const nearest = { gap: Number.POSITIVE_INFINITY, at: '' };
       const point = new Vector3();
       const onLine = new Vector3();
@@ -509,15 +532,16 @@ describe('the hands beside the body', () => {
               for (const { name, line } of lines) {
                 line.closestPointToPoint(point, true, onLine);
                 const gap = onLine.distanceTo(point) - SEGMENT_RADIUS;
-                if (gap < nearest.gap) {
-                  nearest.gap = gap;
-                  nearest.at = `${mesh.name} and ${name} at ${t.toFixed(1)} s`;
-                }
+                if (gap >= nearest.gap) continue;
+                nearest.gap = gap;
+                nearest.at = `${title}: ${mesh.name} and ${name} at ${t.toFixed(1)} s`;
+                if (Number.isNaN(gap)) throw new Error(`${nearest.at}: no distance`);
               }
             }
           }
         }
       }
+      expect(Number.isFinite(nearest.gap), `${title} was measured`).toBe(true);
       expect(nearest.gap, nearest.at).toBeGreaterThanOrEqual(0.02);
     },
     20_000,
