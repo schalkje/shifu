@@ -24,6 +24,10 @@
  * bow stance to the next, so the figure does not stop between two bow steps. The
  * trunk stays upright, and the neck turns the head back towards the way ahead.
  *
+ * The palms are relaxed, but settled, with the wrist bent up, where a hand has
+ * pressed down: both in the first pose, and in a bow stance the one beside the
+ * hip (FIGURE-21.5).
+ *
  * Every pose is written once, for a step of the left foot. The right side is its
  * mirror image in the plane x = `MIDDLE_X`, halfway between the two lines the
  * feet land on, where x angles are equal and y and z angles are negated. Every
@@ -32,7 +36,7 @@
 
 import type { FootKey, FootSteps, Keyframe, Movement } from '../animation/types';
 import { STICK_PLUS_SOLE } from '../skeleton/stickplus';
-import type { StickPlusJointName } from '../skeleton/types';
+import type { HandShape, StickPlusJointName } from '../skeleton/types';
 
 /**
  * Times in seconds: the starts of the three bow steps, the last stillness and the
@@ -67,11 +71,12 @@ const STEP_LENGTH = 0.61;
 const MIDDLE_X = -0.075;
 const LANDING_OUT = 0.125;
 
-/** An arm's angles in degrees, for the left arm. */
+/** An arm's angles in degrees and its hand, for the left arm. */
 interface ArmPose {
   readonly shoulder: { readonly x: number; readonly y: number; readonly z: number };
   readonly elbow: { readonly x: number; readonly y: number };
   readonly wrist: { readonly x: number; readonly z: number };
+  readonly hand: HandShape;
 }
 
 /**
@@ -104,58 +109,67 @@ const BALL_TOP: ArmPose = {
   shoulder: { x: -16, y: -52, z: 43 },
   elbow: { x: -109, y: -30 },
   wrist: { x: -2, z: -14 },
+  hand: 'relaxed',
 };
 /** On its way down past the other forearm, the palm down. */
 const PRESSING: ArmPose = {
   shoulder: { x: 16, y: -31, z: 47 },
   elbow: { x: -101, y: -50 },
   wrist: { x: 4, z: 7 },
+  hand: 'relaxed',
 };
 /** Beside the hip, the palm down and the fingers forward. */
 const PRESSED: ArmPose = {
   shoulder: { x: 35, y: -27, z: 28 },
   elbow: { x: -65, y: -41 },
-  wrist: { x: 15, z: 50 },
+  wrist: { x: 15, z: 60 },
+  hand: 'settled',
 };
 /** In front of the hip, the palm turning up. */
 const SCOOPING: ArmPose = {
   shoulder: { x: 17, y: -21, z: 19 },
   elbow: { x: -86, y: 57 },
   wrist: { x: 2, z: 14 },
+  hand: 'relaxed',
 };
 /** Lower hand of the ball: in front of the abdomen, palm up. */
 const BALL_BOTTOM: ArmPose = {
   shoulder: { x: -6, y: -35, z: -1 },
   elbow: { x: -78, y: 78 },
   wrist: { x: 13, z: -6 },
+  hand: 'relaxed',
 };
 /** On its way up and out, in front of the other hand. */
 const OPENING: ArmPose = {
   shoulder: { x: -26, y: -19, z: 9 },
   elbow: { x: -86, y: 80 },
   wrist: { x: 4, z: 20 },
+  hand: 'relaxed',
 };
 /** In front of the shoulder, the palm obliquely up, the elbow low and soft. */
 const OPENED: ArmPose = {
   shoulder: { x: -53, y: -7, z: 13 },
   elbow: { x: -68, y: 69 },
   wrist: { x: 1, z: 22 },
+  hand: 'relaxed',
 };
 /** Drawn in, the palm turning down. */
 const TURNING: ArmPose = {
   shoulder: { x: -27, y: -24, z: 38 },
   elbow: { x: -101, y: 16 },
   wrist: { x: 12, z: -8 },
+  hand: 'relaxed',
 };
 
 /** The arms of the last pose of Wuji to Qi Shi. */
 const QI_SHI: ArmPose = {
   shoulder: { x: -20, y: -30, z: 10 },
   elbow: { x: -60, y: -70 },
-  wrist: { x: 5, z: 0 },
+  wrist: { x: 5, z: 35 },
+  hand: 'settled',
 };
 
-/** The arm pose a fraction `w` of the way from `a` to `b`. */
+/** The arm pose a fraction `w` of the way from `a` to `b`, with the hand of `a`. */
 function between(a: ArmPose, b: ArmPose, w: number): ArmPose {
   const mix = (from: number, to: number): number => from + (to - from) * w;
   return {
@@ -166,6 +180,7 @@ function between(a: ArmPose, b: ArmPose, w: number): ArmPose {
     },
     elbow: { x: mix(a.elbow.x, b.elbow.x), y: mix(a.elbow.y, b.elbow.y) },
     wrist: { x: mix(a.wrist.x, b.wrist.x), z: mix(a.wrist.z, b.wrist.z) },
+    hand: a.hand,
   };
 }
 
@@ -199,6 +214,12 @@ function key(time: number, side: Side, z: number, pose: StepPose): Keyframe<Stic
       }),
       ...(arms && { ...arm(side, arms.stepping), ...arm(other(side), arms.standing) }),
     },
+    ...(arms && {
+      hands: {
+        left: (side === 'left' ? arms.stepping : arms.standing).hand,
+        right: (side === 'right' ? arms.stepping : arms.standing).hand,
+      },
+    }),
   };
 }
 

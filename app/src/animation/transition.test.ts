@@ -1,9 +1,11 @@
 // @vitest-environment node
+
 import { describe, expect, it } from 'vitest';
 import { TEST_STEPS } from '../movements/test-steps';
 import { TEST_WAVE } from '../movements/test-wave';
 import { TEST_PLANTED } from '../movements/test-planted';
 import { quatRotate } from '../math/quat';
+import { handOfShape, handsOf, RELAXED_HANDS } from '../skeleton/hands';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON, STICK_PLUS_SOLE } from '../skeleton/stickplus';
 import {
@@ -12,7 +14,15 @@ import {
   type StickPlusJointName,
   type WorldTransforms,
 } from '../skeleton/types';
-import { deepFreeze, distance, maxPoseDifference, sampleTimes } from '../testing/helpers';
+import {
+  deepFreeze,
+  distance,
+  HANDS_H,
+  maxHandDifference,
+  maxPoseDifference,
+  sampleTimes,
+  weightsOf,
+} from '../testing/helpers';
 import { blendPoses } from './blend';
 import { evaluate } from './evaluate';
 import { planTransition } from './transition';
@@ -976,4 +986,58 @@ describe('from the middle of a step', () => {
       TIMEOUT_MS,
     );
   }
+});
+
+describe('the hands in a transition', () => {
+  const halfFist = weightsOf({ fist: 0.5, relaxed: 0.5 });
+
+  it('FIGURE-22.5 f: where only the hands differ it is a blend of 1 s', () => {
+    const still = { root: { x: 0, y: 0, z: 0 }, rotations: {} };
+    const fistLeft = { left: handOfShape('fist'), right: handOfShape('relaxed') };
+    const from: StickPose = deepFreeze({ ...still, hands: fistLeft });
+    const to: StickPose = deepFreeze({ ...still, hands: RELAXED_HANDS });
+    const way = planTransition(HANDS_H, SKELETON, from, to);
+
+    expect(way.duration).toBe(1);
+    const half = { hands: { left: halfFist, right: weightsOf({ relaxed: 1 }) } };
+    expect(maxHandDifference(way.poseAt(0.5), half)).toBeLessThanOrEqual(1e-9);
+    expect(planTransition(HANDS_H, SKELETON, from, structuredClone(from)).duration).toBe(0);
+  });
+
+  it('FIGURE-22.5 g: the hands change over the whole of a transition with a step', () => {
+    const from: StickPose = deepFreeze({
+      ...HOME,
+      hands: { left: handOfShape('fist'), right: handOfShape('fist') },
+    });
+    const way = plan(from, NEAR);
+    expect(way.steps.length).toBe(1);
+    expect(Math.abs(way.duration - 2.2)).toBeLessThanOrEqual(1e-9);
+
+    const half = { hands: { left: halfFist, right: halfFist } };
+    expect(maxHandDifference(way.poseAt(1.1), half)).toBeLessThanOrEqual(1e-9);
+
+    const times = sampleTimes(way.duration, 0.001);
+    expect(times.length).toBe(2201);
+    let rise = 0;
+    let sumOff = 0;
+    let largest = 0;
+    let previous = handsOf(way.poseAt(0));
+    for (const t of times) {
+      const hands = handsOf(way.poseAt(t));
+      for (const hand of ['left', 'right'] as const) {
+        const { relaxed, settled, fist, hook } = hands[hand];
+        rise = Math.max(rise, fist - previous[hand].fist);
+        sumOff = Math.max(sumOff, Math.abs(relaxed + settled + fist + hook - 1));
+      }
+      largest = Math.max(largest, maxHandDifference({ hands: previous }, { hands }));
+      previous = hands;
+    }
+    expect(rise).toBeLessThanOrEqual(0);
+    expect(sumOff).toBeLessThanOrEqual(1e-12);
+    expect(largest).toBeLessThanOrEqual(0.0007);
+    for (const hand of ['left', 'right'] as const) {
+      expect(handsOf(way.poseAt(0))[hand].fist, hand).toBe(1);
+      expect(handsOf(way.poseAt(way.duration))[hand].fist, hand).toBe(0);
+    }
+  });
 });

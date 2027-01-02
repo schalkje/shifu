@@ -32,8 +32,8 @@ function clampEuler(euler: EulerDeg, limits: JointLimits): EulerDeg {
  * A copy of the pose with every Euler angle clamped to its joint's limit on
  * that axis. An angle within its limits is returned exactly; an angle beyond
  * takes the limit. Joints absent from the pose stay absent, joints the
- * skeleton does not know are copied unchanged, and the root translation is
- * returned unchanged. The pose is not mutated.
+ * skeleton does not know are copied unchanged, and the root translation and the
+ * hands are returned unchanged. The pose is not mutated.
  */
 export const clampToLimits: ClampToLimitsFn = <J extends string>(
   skeleton: Skeleton<J>,
@@ -50,5 +50,5 @@ export const clampToLimits: ClampToLimitsFn = <J extends string>(
     rotations[name] =
       euler === undefined || jointLimits === undefined ? euler : clampEuler(euler, jointLimits);
   }
-  return { root: pose.root, rotations };
+  return { root: pose.root, rotations, ...(pose.hands && { hands: pose.hands }) };
 };

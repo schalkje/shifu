@@ -177,6 +177,31 @@ export interface Bone<J extends string = string> {
 }
 
 // ---------------------------------------------------------------------------
+// Hand shapes (decisions 1 to 3 of #98, `docs/changes/98-hand-shapes/design.md`)
+// ---------------------------------------------------------------------------
+
+/**
+ * The shapes a hand can have (FIGURE-22): a relaxed open palm, a settled open
+ * palm, a fist and a hook.
+ */
+export const HAND_SHAPES = ['relaxed', 'settled', 'fist', 'hook'] as const;
+
+/** The name of a hand shape. */
+export type HandShape = (typeof HAND_SHAPES)[number];
+
+/**
+ * How much of each shape a hand has: each 0 to 1, together 1. Weights and not one
+ * name, so that a hand can be between two shapes while it changes.
+ */
+export type HandWeights = Readonly<Record<HandShape, number>>;
+
+/** The shapes of both hands in a pose, on the figure's own sides. */
+export interface PoseHands {
+  readonly left: HandWeights;
+  readonly right: HandWeights;
+}
+
+// ---------------------------------------------------------------------------
 // Pose and world transforms (decision 3)
 // ---------------------------------------------------------------------------
 
@@ -188,6 +213,8 @@ export interface Bone<J extends string = string> {
  * - `rotations`: per joint, its local Euler angles. A joint that is absent has
  *   all angles 0, its rest orientation. The root's angles are relative to the
  *   world axes.
+ * - `hands`: the shapes of the hands. They move no joint. A pose without shapes
+ *   leaves the key out, and both its hands are relaxed (`handsOf` in `hands.ts`).
  *
  * `{ root: { x: 0, y: 0, z: 0 }, rotations: {} }` is the rest pose. Functions
  * that take a pose never mutate it; functions that return one return a new
@@ -196,6 +223,7 @@ export interface Bone<J extends string = string> {
 export interface Pose<J extends string = string> {
   readonly root: Vec3;
   readonly rotations: Readonly<Partial<Record<J, EulerDeg>>>;
+  readonly hands?: PoseHands;
 }
 
 /** A joint's place in the world. */
@@ -281,7 +309,7 @@ export type DirectionVectorsFn = <J extends string, D extends string>(
 /**
  * Clamps each Euler angle of the pose to its joint's limit on that axis
  * (`limits.ts`, FIGURE-5). An angle within its limits is returned exactly,
- * not recomputed. The root translation is returned unchanged.
+ * not recomputed. The root translation and the hands are returned unchanged.
  */
 export type ClampToLimitsFn = <J extends string>(skeleton: Skeleton<J>, pose: Pose<J>) => Pose<J>;
 
@@ -292,8 +320,8 @@ export type ClampToLimitsFn = <J extends string>(skeleton: Skeleton<J>, pose: Po
  * - `mid` bends about its hinge axis only;
  * - `end` is rotated so that its world orientation is `endRotation`.
  *
- * All other joints and the root translation are unchanged. If the target is
- * out of reach, the chain straightens and points at it, and `end` stops
+ * All other joints, the root translation and the hands are unchanged. If the
+ * target is out of reach, the chain straightens and points at it, and `end` stops
  * short. The solver knows nothing about any particular skeleton or movement.
  *
  * The angles it sets are not clamped to the joint limits, since clamping

@@ -9,7 +9,9 @@
  *
  * `#/session`, the sample lesson, exists only in development, for the
  * end-to-end tests of the session and the voice (decision 9 of
- * `docs/changes/22-lesson-1/design.md`); a build leaves it out.
+ * `docs/changes/22-lesson-1/design.md`); a build leaves it out. The same goes
+ * for `#/hands`, which shows every hand shape (decision 8 of
+ * `docs/changes/98-hand-shapes/design.md`).
  */
 
 import { useLayoutEffect, useRef, useState } from 'react';
@@ -33,6 +35,7 @@ import { WUJI_QISHI } from '../movements/wuji-qishi';
 import { progressStore } from '../progress/app-progress';
 import { learnedInARow } from '../progress/progress';
 import type { StickPlusJointName } from '../skeleton/types';
+import { HandsScreen } from './HandsScreen';
 import { HomeScreen } from './HomeScreen';
 import { MovementScreen } from './MovementScreen';
 import { SessionScreen } from './SessionScreen';
@@ -104,6 +107,7 @@ function Screens() {
           element={<SessionScreen key="sample" lesson={SAMPLE_LESSON} number={1} />}
         />
       )}
+      {import.meta.env.DEV && <Route path="/hands" element={<HandsScreen />} />}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

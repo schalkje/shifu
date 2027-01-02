@@ -1,6 +1,8 @@
 // @vitest-environment node
+
 import { describe, expect, it } from 'vitest';
 import { deepFreeze } from '../testing/helpers';
+import { handOfShape } from './hands';
 import { clampToLimits } from './limits';
 import { STICK_PLUS_SKELETON } from './stickplus';
 import type { Axis, EulerDeg, Pose, StickPlusJointName } from './types';
@@ -121,6 +123,18 @@ describe('clampToLimits', () => {
       expect(def?.hinge).toBeDefined();
       const range = def?.limits[def.hinge?.axis ?? 'x'];
       expect(range?.max).toBeGreaterThanOrEqual(120);
+    }
+  });
+});
+
+describe('clampToLimits: the hands', () => {
+  it('FIGURE-22.5 h: the hands are returned as given, with and without an angle to clamp', () => {
+    const hands = { left: handOfShape('fist'), right: handOfShape('hook') };
+    for (const angle of [10, 200]) {
+      const bare = poseWith('leftKnee', 'x', angle);
+      const result = clampToLimits(SKELETON, deepFreeze({ ...bare, hands }));
+      expect(result.hands, `${angle}`).toEqual(hands);
+      expect('hands' in clampToLimits(SKELETON, bare), `${angle}`).toBe(false);
     }
   });
 });

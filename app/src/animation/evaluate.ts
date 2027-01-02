@@ -13,13 +13,16 @@
 
 import { quatFromEulerDeg } from '../math/quat';
 import { ZERO_VEC3 } from '../math/vec3';
+import { handWeights, RELAXED_HANDS } from '../skeleton/hands';
 import { solveTwoBoneIk } from '../skeleton/ik';
 import { clampToLimits } from '../skeleton/limits';
 import { forwardKinematics } from '../skeleton/skeleton';
 import type {
   Axis,
   EulerDeg,
+  HandWeights,
   Pose,
+  PoseHands,
   Quat,
   Skeleton,
   Vec3,
@@ -63,8 +66,34 @@ function clampTime(t: number, duration: number): number {
 }
 
 /**
+ * The shapes of one hand at `t`, undefined if no keyframe names one. Each shape's
+ * weight is a channel, 1 in a keyframe that names the shape and 0 in one that names
+ * another. With only those values every tangent is 0 (ADR 0009), so the weights
+ * stay within 0 to 1 and add up to 1.
+ */
+function interpolateHand<J extends string>(
+  keyframes: readonly Keyframe<J>[],
+  hand: keyof PoseHands,
+  t: number,
+): HandWeights | undefined {
+  if (!keyframes.some((k) => k.hands?.[hand] !== undefined)) {
+    return undefined;
+  }
+  return handWeights((shape) =>
+    interpolateChannel(
+      channelKeys(keyframes, (k) => {
+        const named = k.hands?.[hand];
+        return named && (named === shape ? 1 : 0);
+      }),
+      t,
+    ),
+  );
+}
+
+/**
  * The interpolated, unclamped pose at `t`: every channel on its own, with
- * every joint of the skeleton present (unkeyed angles 0, their rest value).
+ * every joint of the skeleton present (unkeyed angles 0, their rest value), and
+ * with `hands` only if some keyframe names the shape of a hand.
  */
 function interpolatePose<J extends string>(
   movement: Movement<J>,
@@ -88,7 +117,14 @@ function interpolatePose<J extends string>(
       );
     rotations[joint.name] = { x: angleAt('x'), y: angleAt('y'), z: angleAt('z') };
   }
-  return { root, rotations };
+
+  const left = interpolateHand(keyframes, 'left', t);
+  const right = interpolateHand(keyframes, 'right', t);
+  if (left === undefined && right === undefined) {
+    return { root, rotations };
+  }
+  const hands = { left: left ?? RELAXED_HANDS.left, right: right ?? RELAXED_HANDS.right };
+  return { root, rotations, hands };
 }
 
 /**

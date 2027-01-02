@@ -12,7 +12,7 @@
  */
 
 import type { Camera, Object3D, PerspectiveCamera, Scene, Vector3 } from 'three';
-import type { StickPlusJointName, WorldTransforms } from '../skeleton/types';
+import type { PoseHands, StickPlusJointName, WorldTransforms } from '../skeleton/types';
 
 // ---------------------------------------------------------------------------
 // Injected renderer (decision 9)
@@ -241,16 +241,18 @@ export interface ViewOptions {
  */
 export interface View {
   /**
-   * Moves the figure's meshes to these world transforms and requests a frame.
+   * Moves the figure's meshes to these world transforms, gives its hands the shapes
+   * of `hands`, and requests a frame. Without `hands` both hands are relaxed, whatever
+   * they were before (FIGURE-22).
    * When the pelvis is then more than 0.25 m, over the ground, from the point
    * the camera looks at, that point moves straight towards it until it is
    * 0.25 m away, at once and at the same height (FIGURE-20). The camera goes
    * along at the same azimuth, without `onAzimuthChange`, and the ground in
    * whole squares of the grid.
-   * The view reads the transforms and never mutates or keeps them; nothing
-   * the view does changes a pose (FIGURE-10.3).
+   * The view reads both and never mutates or keeps them; nothing the view does
+   * changes a pose (FIGURE-10.3).
    */
-  setPose(transforms: WorldTransforms<StickPlusJointName>): void;
+  setPose(transforms: WorldTransforms<StickPlusJointName>, hands?: PoseHands): void;
   /**
    * Recolours the figure, the ground grid, the ground and the clear colour,
    * into which the grid fades, and requests a frame, also when the colours are unchanged. Replaces no

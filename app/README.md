@@ -153,6 +153,14 @@ session and the voice use it. It is a placeholder with no teaching authority,
 and nothing links to it. A build leaves it out, and the address leads to Home
 there.
 
+### The hand shapes page
+
+On the development server only, the address `#/hands` shows the figure with each
+of the hand shapes
+([FIGURE-22](../docs/specs/figure-animation/spec.md#requirement-figure-22-hand-shapes)).
+Buttons choose the shape, raised or hanging arms, and the front, side or rear
+view. Nothing links to it, and a build leaves it out.
+
 ### The camera controls
 
 The Movement screen's drawer and the lesson page's **More** panel have them.
@@ -196,7 +204,7 @@ Run all commands from `app/`.
 | `npm run build` | Type checks (`tsc --noEmit`) and builds to `dist/`. Its warning that a chunk is larger than 500 kB is expected: that chunk is Three.js and React ([ADR 0006](../docs/adr/0006-web-technology-stack.md#consequences), [ADR 0008](../docs/adr/0008-ui-framework-react.md#consequences)). |
 | `npm test` | Runs the Vitest unit tests once (`src/**/*.test.ts`). |
 | `npx playwright install chromium webkit` | One-time download of the browsers the e2e tests use. On Linux, add `--with-deps`. |
-| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the tests of the app shell, the voice and the lesson screen (`shell`, `theme`, `bar`, `voice`, `flow`, `lesson-screen`, `lesson-1` and `lesson-2.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The tests make no sound: headless Chromium is muted, and `e2e/fixtures.ts` sets every real audio element to volume 0, so a spec imports `test` and `expect` from `./fixtures`, not from `@playwright/test`; the lint checks that. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to the `evidence/` folders of the changes in `docs/changes/` whose tests take them. |
+| `npm run test:e2e` | Runs the Playwright e2e tests in `e2e/`. Playwright starts the dev server itself on port 5199, or on `SHIFU_E2E_PORT` when it is set. Most tests run side by side, with 4 workers, or 3 in CI, in three projects: `chromium`; `chromium-dpr2`, which runs the density tests at device pixel ratio 2; and `webkit`, which runs the tests of the app shell, the voice and the lesson screen (`shell`, `theme`, `bar`, `voice`, `flow`, `lesson-screen`, `lesson-1`, `lesson-2` and `hands.spec.ts`) again in the engine of the iPhone's browser. Playwright's WebKit is not Safari itself. Outside Linux its Tab key goes past links, as Safari's does by default, so there the keyboard tests that need a link run in Chromium only; CI runs them in both. The tests tagged `@real-time` measure real time or count frames, so they run in two projects of their own, `chromium-real-time` and then `webkit-real-time`, one at a time and only after the others have passed. Give a new test that tag when it plays on the real clock. The tests make no sound: headless Chromium is muted, and `e2e/fixtures.ts` sets every real audio element to volume 0, so a spec imports `test` and `expect` from `./fixtures`, not from `@playwright/test`; the lint checks that. The HTML report goes to `playwright-report/`; for a failing test it holds the trace and a screenshot (`npx playwright show-report` opens it). `SHIFU_EVIDENCE=1 npm run test:e2e` also saves the evidence screenshots, with the theme in their names, to the `evidence/` folders of the changes in `docs/changes/` whose tests take them. |
 | `npm run test:e2e:chromium-1`, `:chromium-2`, `:webkit`, `:webkit-real-time`, `:chromium-real-time` | The same suite in five parts, for CI: the projects `chromium` and `chromium-dpr2` in two halves, and `webkit` and the two `@real-time` projects whole. Together they run every test once. On one machine, run them one after the other. |
 | `npm run lint` | Lints the code with Biome. Warnings fail it too (`--error-on-warnings`), so CI fails on them. |
 | `npm run format:check` | Checks the formatting with Biome without changing files. |
@@ -241,7 +249,7 @@ When e2e tests fail, the Playwright HTML report of each job they fail in is atta
   or key, starts the audio element of the voice.
 - `src/math/`: vectors and quaternions.
 - `src/skeleton/`: the Stick+ figure, pose limits, forward and inverse
-  kinematics.
+  kinematics, and the hand shapes a pose holds (`hands.ts`).
 - `src/animation/`: keyframes, interpolation, the steps of the feet
   (`steps.ts`), evaluating a movement at a time, blending between two poses
   (`blend.ts`), going from one pose to another by a blend or by steps
@@ -269,8 +277,8 @@ When e2e tests fail, the Playwright HTML report of each job they fail in is atta
   the check that a lesson's cues fit their time (`fit.ts`).
 - `src/render/`: the Three.js view, figure meshes and colours.
 - `src/ui/`: the React screens and controls:
-  - `App.tsx` (the routes), `HomeScreen.tsx`, `MovementScreen.tsx` and
-    `SessionScreen.tsx`;
+  - `App.tsx` (the routes), `HomeScreen.tsx`, `MovementScreen.tsx`,
+    `SessionScreen.tsx`, and `HandsScreen.tsx` (on the development server only);
   - `FigureStage.tsx`: the canvas, the view's lifetime and the way back to
     Home;
   - the Movement screen's `ControlBar.tsx`, `MoreDrawer.tsx` and `bar-fade.ts`
@@ -300,7 +308,8 @@ When e2e tests fail, the Playwright HTML report of each job they fail in is atta
   `bar.spec.ts`, `flow.spec.ts`, `lesson.spec.ts`, `lesson-1.spec.ts`, `lesson-2.spec.ts`,
   `lesson-screen.spec.ts`, `voice.spec.ts`, `stickplus.spec.ts`,
   `playback.spec.ts`, `camera.spec.ts`,
-  `density.spec.ts` and `viewpoint.spec.ts`, with `helpers.ts`.
+  `density.spec.ts`, `viewpoint.spec.ts` and `hands.spec.ts`, with
+  `helpers.ts`.
 - `public/voice/`: the recordings, one folder per voice.
 - `tools/voice/`: the script that makes them (`record.mjs`), with its own
   `package.json` and lockfile.

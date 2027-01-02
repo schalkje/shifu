@@ -6,8 +6,16 @@ import { TEST_PLANTED } from '../movements/test-planted';
 import { TEST_WAVE } from '../movements/test-wave';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON } from '../skeleton/stickplus';
-import type { Pose, StickPlusJointName, WorldTransforms } from '../skeleton/types';
-import { deepFreeze, distance, maxPoseDifference, restPositions } from '../testing/helpers';
+import type { HandWeights, Pose, StickPlusJointName, WorldTransforms } from '../skeleton/types';
+import {
+  deepFreeze,
+  distance,
+  HANDS_H,
+  maxHandDifference,
+  maxPoseDifference,
+  restPositions,
+  weightsOf,
+} from '../testing/helpers';
 import { lessonFlow } from './flow';
 import { SAMPLE_LESSON } from './sample-lesson';
 import { createSession } from './session';
@@ -1185,5 +1193,118 @@ describe('a segment with its own movement', () => {
     const { spans } = newSession();
     expect(spans.length).toBeGreaterThan(0);
     expect(spans.filter((span) => 'label' in span)).toEqual([]);
+  });
+});
+
+/** Three holds of movement H: at 0, 4 and 2 s of it, with a blend of 1 s between them. */
+const HANDS_LESSON: StickLesson = deepFreeze({
+  id: 'hands',
+  title: 'Hands',
+  movement: HANDS_H,
+  segments: [
+    { kind: 'hold', time: 0, duration: 2, cues: [] },
+    { kind: 'hold', time: 4, duration: 3, cues: [] },
+    { kind: 'hold', time: 2, duration: 2, cues: [] },
+  ],
+});
+
+describe('the hands while the figure steps between poses', () => {
+  const expectHands = (
+    session: StickSession,
+    left: Partial<HandWeights>,
+    right: Partial<HandWeights>,
+    label: string,
+  ): void => {
+    const expected = { hands: { left: weightsOf(left), right: weightsOf(right) } };
+    expect(maxHandDifference(session.getPose(), expected), label).toBeLessThanOrEqual(1e-9);
+  };
+
+  /** Half way through the blend from the first hold to the second. */
+  const inBlend = (): StickSession => at(2.5, HANDS_LESSON);
+
+  const halfWay = (session: StickSession): void => {
+    expectHands(session, { relaxed: 0.5, hook: 0.5 }, { fist: 0.5, hook: 0.5 }, 'at 2.5 s');
+  };
+
+  it('FIGURE-22.5 i: a blend between holds goes through the shapes between them', () => {
+    const session = inBlend();
+    expect(snap(session).blending).toBe(true);
+    halfWay(session);
+    advance(session, 0.5);
+    expectHands(session, { hook: 1 }, { hook: 1 }, 'at 3 s');
+  });
+
+  it('FIGURE-22.5 j: pause holds the shapes, and play goes on from them', () => {
+    const session = inBlend();
+    session.pause();
+    const paused = session.getPose();
+    advance(session, 5);
+    expect(session.getPose()).toEqual(paused);
+    halfWay(session);
+    session.play();
+    advance(session, 0.5);
+    expectHands(session, { hook: 1 }, { hook: 1 }, 'after play');
+  });
+
+  it('FIGURE-22.5 k: next changes the hands gradually from those on screen', () => {
+    const session = inBlend();
+    session.next();
+    halfWay(session);
+    advance(session, 0.5);
+    expectHands(
+      session,
+      { relaxed: 0.25, hook: 0.25, settled: 0.5 },
+      { fist: 0.5, hook: 0.5 },
+      'half way',
+    );
+    advance(session, 0.5);
+    expectHands(session, { settled: 1 }, { fist: 0.5, hook: 0.5 }, 'after 1 s');
+  });
+
+  it('FIGURE-22.5 l: back changes the hands gradually from those on screen', () => {
+    const session = inBlend();
+    session.back();
+    expect(snap(session).segment).toBe(0);
+    halfWay(session);
+    advance(session, 0.5);
+    expectHands(session, { relaxed: 0.75, hook: 0.25 }, { fist: 0.75, hook: 0.25 }, 'half way');
+    advance(session, 0.5);
+    expectHands(session, { relaxed: 1 }, { fist: 1 }, 'after 1 s');
+  });
+
+  it('FIGURE-22.5 m: back later in a hold restarts it without a blend', () => {
+    const session = at(5.5, HANDS_LESSON);
+    session.back();
+    expect(snap(session)).toMatchObject({ segment: 1, blending: false });
+    expectHands(session, { hook: 1 }, { hook: 1 }, 'at the press');
+  });
+
+  it('FIGURE-22.5 n: in steps of 1 ms no hand jumps, also not at a press', () => {
+    const presses: readonly (readonly [string, (session: StickSession) => void])[] = [
+      ['none', () => {}],
+      ['next', (session) => session.next()],
+      ['back', (session) => session.back()],
+    ];
+    for (const [name, press] of presses) {
+      const session = newSession(HANDS_LESSON);
+      session.play();
+      let previous = session.getPose();
+      let largest = 0;
+      const look = (): void => {
+        const pose = session.getPose();
+        largest = Math.max(largest, maxHandDifference(previous, pose));
+        previous = pose;
+      };
+      for (let ms = 1; ms <= 4000; ms += 1) {
+        session.advance(1);
+        look();
+        if (ms === 2500) {
+          press(session);
+          look();
+        }
+      }
+      expect(largest, name).toBeLessThanOrEqual(0.0016);
+      expect(largest, name).toBeGreaterThan(0.001);
+    }
   });
 });

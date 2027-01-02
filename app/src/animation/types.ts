@@ -6,7 +6,8 @@
  * (`docs/changes/5-stick-plus-figure/design.md`); blending is decisions 4 and 6
  * of the one for #20 (`docs/changes/20-guided-session/design.md`); steps are
  * decisions 1, 2, 3 and 5, and transitions 6 and 7, of the one for #19
- * (`docs/changes/19-stepping/design.md`).
+ * (`docs/changes/19-stepping/design.md`); hand shapes are decisions 2, 3 and 5 of
+ * the one for #98 (`docs/changes/98-hand-shapes/design.md`).
  *
  * This layer is pure (FIGURE-14): it imports no rendering library, no browser
  * API and no UI framework. It names no movement (FIGURE-13).
@@ -21,7 +22,7 @@
  * the step and movement types here.
  */
 
-import type { EulerDeg, Pose, Skeleton, TwoBoneChain, Vec3 } from '../skeleton/types';
+import type { EulerDeg, HandShape, Pose, Skeleton, TwoBoneChain, Vec3 } from '../skeleton/types';
 
 // ---------------------------------------------------------------------------
 // Movement definition (decisions 3 and 4)
@@ -30,10 +31,11 @@ import type { EulerDeg, Pose, Skeleton, TwoBoneChain, Vec3 } from '../skeleton/t
 /**
  * One keyframe: a time and a partial pose.
  *
- * Each channel is one Euler angle of one joint, or one component of the root
- * translation. A keyframe keys only the channels it names, down to a single
- * axis. A channel's curve runs through the keyframes that key it; a channel
- * no keyframe keys stays at 0, its rest value.
+ * Each channel is one Euler angle of one joint, one component of the root
+ * translation, or the shape of one hand. A keyframe keys only the channels it
+ * names, down to a single axis. A channel's curve runs through the keyframes that
+ * key it; a channel no keyframe keys stays at its rest value: 0, or a relaxed
+ * hand.
  */
 export interface Keyframe<J extends string = string> {
   /** Seconds from the start of the movement, `0 <= time <= duration`. */
@@ -42,6 +44,11 @@ export interface Keyframe<J extends string = string> {
   readonly root?: Partial<Vec3>;
   /** Local Euler angles in degrees, XYZ order, per joint. */
   readonly rotations?: Readonly<Partial<Record<J, Partial<EulerDeg>>>>;
+  /**
+   * The shape a hand has at `time` (FIGURE-22.4). Between two keyframes that name
+   * it, a hand goes gradually from the one shape to the other.
+   */
+  readonly hands?: { readonly left?: HandShape; readonly right?: HandShape };
 }
 
 /**
@@ -228,7 +235,7 @@ export interface Movement<J extends string = string> {
 // Interpolation and evaluation (decision 3)
 // ---------------------------------------------------------------------------
 
-/** One key of one channel: a time in seconds and a value in degrees or metres. */
+/** One key of one channel: a time in seconds and a value in degrees or metres, or a weight. */
 export interface ChannelKey {
   readonly time: number;
   readonly value: number;
@@ -255,14 +262,16 @@ export type InterpolateChannelFn = (keys: readonly ChannelKey[], t: number) => n
 /**
  * Evaluates a movement at time `t` in seconds (`evaluate.ts`). `t` is clamped
  * to `[0, duration]`. In order, it:
- * 1. interpolates every channel on its own (`InterpolateChannelFn`);
+ * 1. interpolates every channel on its own (`InterpolateChannelFn`), the shape of
+ *    a hand as one channel for the weight of each shape;
  * 2. clamps the angles to the joint limits (`ClampToLimitsFn`);
  * 3. applies the movement's constraints (`SolveConstraintsFn`);
  * 4. sets the legs of the movement's steps (`solveSteps` in `steps.ts`).
  *
- * Returns a pose with every joint of the skeleton present. The result depends
- * only on the movement, the skeleton and `t` (FIGURE-11). Throws a `RangeError`
- * if a step key is wrong (FIGURE-18.6).
+ * Returns a pose with every joint of the skeleton present, and with `hands` only
+ * if some keyframe names the shape of a hand. The result depends only on the
+ * movement, the skeleton and `t` (FIGURE-11). Throws a `RangeError` if a step key
+ * is wrong (FIGURE-18.6).
  */
 export type EvaluateFn = <J extends string>(
   movement: Movement<J>,
@@ -289,11 +298,12 @@ export type SolveConstraintsFn = <J extends string>(
 /**
  * The pose a fraction `u` of the way from `from` to `to` (`blend.ts`,
  * FIGURE-16). At `u <= 0` or `NaN` it returns `from` itself and at `u >= 1`
- * `to` itself. In between, every root component and Euler angle is
- * `a + (b - a) * (3u^2 - 2u^3)`, then the movement's constraints are solved
- * (`SolveConstraintsFn`); every joint of the skeleton is present. Angles are
- * interpolated per axis, so they stay within the limits the two poses are
- * within. The arguments are not mutated. The movement's `steps` are not solved.
+ * `to` itself. In between, every root component, Euler angle and weight of a hand
+ * shape is `a + (b - a) * (3u^2 - 2u^3)`, then the movement's constraints are solved
+ * (`SolveConstraintsFn`); every joint of the skeleton is present, and `hands` if
+ * either pose has it. Angles are interpolated per axis, so they stay within the
+ * limits the two poses are within. The arguments are not mutated. The movement's
+ * `steps` are not solved.
  */
 export type BlendPosesFn = <J extends string>(
   movement: Movement<J>,
@@ -304,8 +314,9 @@ export type BlendPosesFn = <J extends string>(
 ) => Pose<J>;
 
 /**
- * Whether two poses differ (`blend.ts`): a root component by more than 1e-6 m
- * or an angle by more than 1e-4 degrees. An absent joint counts as angles 0.
+ * Whether two poses differ (`blend.ts`): a root component by more than 1e-6 m,
+ * an angle by more than 1e-4 degrees, or a weight of a hand shape by more than
+ * 1e-6. An absent joint counts as angles 0, and absent `hands` as relaxed.
  */
 export type PosesDifferFn = <J extends string>(a: Pose<J>, b: Pose<J>) => boolean;
 
@@ -350,9 +361,11 @@ export interface Transition<J extends string = string> {
  * It reads from the poses where the feet of the movement's `steps` stand.
  *
  * - Poses that do not differ (`PosesDifferFn`) take no time.
- * - Where no foot stands elsewhere, or the movement has no `steps`, it is a blend
- *   of 1 s.
+ * - Where no foot stands elsewhere, the movement has no `steps`, or only the shapes
+ *   of the hands differ, it is a blend of 1 s.
  * - Otherwise the figure steps there, one foot at a time.
+ *
+ * The hands change shape over the whole duration.
  *
  * Works for any two poses, also with a foot in the air, and never refuses them
  * for being far apart. The movement has at most two feet in `steps`, and at most

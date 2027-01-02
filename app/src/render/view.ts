@@ -576,9 +576,9 @@ export const createView: CreateViewFn = (canvas, options = {}) => {
   requestFrame();
 
   return {
-    setPose: (transforms) => {
+    setPose: (transforms, hands) => {
       if (disposed) return;
-      figure.update(transforms);
+      figure.update(transforms, hands);
       follow(transforms.pelvis.position);
       requestFrame();
     },

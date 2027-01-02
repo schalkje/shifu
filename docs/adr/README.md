@@ -38,3 +38,4 @@ ADR NNNN" with a link to Gimli's repository.
 | [0013](0013-steps-as-foot-keys.md) | Steps as keys per foot, and stepping between poses whose feet stand elsewhere | Accepted |
 | [0014](0014-recorded-voice.md) | The voice is recorded beforehand with Kokoro; the browser's speech is removed | Accepted |
 | [0015](0015-flow-built-from-lessons.md) | A Flow is a lesson made from lessons: linked and mirrored movements | Accepted |
+| [0016](0016-hand-shapes-in-poses.md) | A hand's shape is data beside the joints: keyframes name it, poses hold weights | Accepted |

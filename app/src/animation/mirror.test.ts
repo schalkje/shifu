@@ -9,9 +9,18 @@ import { describe, expect, it } from 'vitest';
 import { PART_MANE } from '../movements/part-mane';
 import { TEST_PLANTED } from '../movements/test-planted';
 import { WUJI_QISHI } from '../movements/wuji-qishi';
+import { handsOf } from '../skeleton/hands';
 import { STICK_PLUS_SKELETON, STICK_PLUS_SOLE } from '../skeleton/stickplus';
 import type { StickPlusJointName } from '../skeleton/types';
-import { deepFreeze, distance, sampleMovement, sampleTimes } from '../testing/helpers';
+import {
+  deepFreeze,
+  distance,
+  HANDS_H,
+  maxHandDifference,
+  sampleMovement,
+  sampleTimes,
+} from '../testing/helpers';
+import { evaluate } from './evaluate';
 import { interpolateChannel } from './interpolate';
 import { mirrorMovement } from './mirror';
 import type { FootSteps, Movement } from './types';
@@ -186,5 +195,29 @@ describe('LESSON-15.2: the exact mirror image', () => {
       expectClose(mirrorMovement(mirrorMovement(movement)), movement, 1e-12, name);
     }
     expect(() => mirrorMovement(TEST_PLANTED)).toThrow(RangeError);
+  });
+});
+
+describe('the mirror image: the hands', () => {
+  it('FIGURE-22.6 g: the left hand has the shapes of the right hand and the other way round', () => {
+    const mirrored = mirrorMovement(HANDS_H);
+    expect(mirrored.keyframes.map((k) => k.time)).toEqual([0, 2, 4]);
+    const [first, second, third] = mirrored.keyframes.map((k) => k.hands);
+    expect(first).toEqual({ left: 'fist', right: 'relaxed' });
+    expect(second).toStrictEqual({ right: 'settled' });
+    expect(third).toEqual({ left: 'hook', right: 'hook' });
+
+    const original = handsOf(evaluate(HANDS_H, STICK_PLUS_SKELETON, 1));
+    const image = evaluate(mirrored, STICK_PLUS_SKELETON, 1);
+    const swapped = { hands: { left: original.right, right: original.left } };
+    expect(maxHandDifference(image, swapped)).toBeLessThanOrEqual(1e-9);
+  });
+
+  it('FIGURE-22.6 h: twice mirrored is the movement itself, without added keys', () => {
+    expect(mirrorMovement(mirrorMovement(HANDS_H))).toStrictEqual(HANDS_H);
+  });
+
+  it('FIGURE-22.6 i: a movement without hands is mirrored without them', () => {
+    expect(mirrorMovement(B).keyframes.filter((k) => 'hands' in k)).toEqual([]);
   });
 });

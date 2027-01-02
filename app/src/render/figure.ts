@@ -5,18 +5,18 @@
  *
  * Every mesh hangs in the frame of one joint: a `Group` per joint takes the
  * joint's world position and orientation, and the meshes sit at fixed places
- * inside it. A bone is rigid in its parent's frame, so a segment from a joint
- * to its child, or between two children of one joint (the shoulder and pelvis
- * bars), is a fixed capsule in that frame.
+ * inside it; only the parts of a hand also bend. A bone is rigid in its parent's
+ * frame, so a segment from a joint to its child, or between two children of one
+ * joint (the shoulder and pelvis bars), is a fixed capsule in that frame.
  *
  * - Segments: capsules of one radius in metres, so their width on screen
  *   scales with the figure and not with the device pixel ratio.
  * - Joints: spheres slightly wider than the segments, in the joint colour.
  * - Head: an ellipsoid reaching the skeleton's height, with a face marker in
  *   the joint colour on the side the face points to (+z of the head).
- * - Hands: flat blocks from the wrist to the hand tip, in the joint colour on
- *   the palm side and the segment colour on the back, so the palm direction
- *   shows from every side.
+ * - Hands: a palm, four fingers and a thumb that bend into the hand's shape, in
+ *   the joint colour on the palm side and the segment colour on the back, so the
+ *   palm direction shows from every side (`hand.ts`).
  * - Feet: shoe-like wedges, tall at the heel and low at the toe, pointing at
  *   the toe joint.
  *
@@ -27,7 +27,6 @@
  */
 
 import {
-  BoxGeometry,
   type BufferGeometry,
   CapsuleGeometry,
   ExtrudeGeometry,
@@ -38,15 +37,18 @@ import {
   SphereGeometry,
   Vector3,
 } from 'three';
+import { RELAXED_HANDS } from '../skeleton/hands';
 import { forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON, STICK_PLUS_SOLE } from '../skeleton/stickplus';
 import type {
+  PoseHands,
   StickPlusJointName,
   StickPlusSkeleton,
   Vec3,
   WorldTransforms,
 } from '../skeleton/types';
 import { DEFAULT_VIEW_COLORS } from './colors';
+import { createHalfBlocks, createHand } from './hand';
 import type { ViewColors } from './types';
 
 /** The radius of every segment capsule, in metres. */
@@ -61,11 +63,6 @@ const HEAD_RADII: Vec3 = { x: 0.08, y: 0.115, z: 0.095 };
 /** The face marker's semi-axes, and how far its centre lies behind the nose joint. */
 const FACE_RADII: Vec3 = { x: 0.04, y: 0.03, z: 0.035 };
 const FACE_INSET = 0.02;
-
-/** Hands: the gap below the wrist, the width across the palm and the thickness. */
-const HAND_GAP = 0.02;
-const HAND_WIDTH = 0.08;
-const HAND_THICKNESS = 0.04;
 
 /**
  * Feet, in the ankle's frame: the sole sits `SOLE_LIFT` above the toe joint
@@ -102,10 +99,10 @@ export interface FigureMeshes {
   /** Holds every mesh; add it to the scene. */
   readonly root: Group;
   /**
-   * Moves the meshes to these world transforms. Reads them, never keeps or
-   * changes them.
+   * Moves the meshes to these world transforms, and gives the hands these shapes:
+   * both relaxed when left out. Reads them, never keeps or changes them.
    */
-  update(transforms: WorldTransforms<StickPlusJointName>): void;
+  update(transforms: WorldTransforms<StickPlusJointName>, hands?: PoseHands): void;
   /** Recolours the figure's materials. */
   setColors(colors: FigureColorSet): void;
   /** Disposes every geometry and material of the figure. */
@@ -231,18 +228,19 @@ export function createFigure(
   face.position.copy(nose).addScaledVector(nose.clone().normalize(), -FACE_INSET);
   face.scale.set(FACE_RADII.x, FACE_RADII.y, FACE_RADII.z);
 
-  // Hands: two half-thickness blocks, the palm half towards the palm normal.
-  for (const side of SIDES) {
-    const wrist: StickPlusJointName = `${side}Wrist`;
-    const length = offset(`${side}HandTip`).length() - HAND_GAP;
-    const half = own(new BoxGeometry(HAND_THICKNESS / 2, length, HAND_WIDTH));
-    const palmNormal = toVector(skeleton.directions[`${side}Palm` as const].axis);
-    const centre = new Vector3(0, -(HAND_GAP + length / 2), 0);
-    const palm = addMesh(wrist, `${side}Palm`, half, jointMaterial);
-    palm.position.copy(centre).addScaledVector(palmNormal, HAND_THICKNESS / 4);
-    const back = addMesh(wrist, `${side}HandBack`, half, segmentMaterial);
-    back.position.copy(centre).addScaledVector(palmNormal, -HAND_THICKNESS / 4);
-  }
+  // Hands: both share their geometries, as their blocks are the same on either side.
+  const blocks = createHalfBlocks(own);
+  const hands = SIDES.map((side) => ({
+    side,
+    hand: createHand({
+      side,
+      palmSide: skeleton.directions[`${side}Palm` as const].axis.x < 0 ? -1 : 1,
+      wrist: frame(`${side}Wrist`),
+      blocks,
+      palmMaterial: jointMaterial,
+      backMaterial: segmentMaterial,
+    }),
+  }));
 
   // Feet: a side profile in the ankle's y-z plane, extruded across x.
   for (const side of SIDES) {
@@ -250,12 +248,16 @@ export function createFigure(
     addMesh(`${side}Ankle`, `${side}Foot`, own(footGeometry(toe)), segmentMaterial);
   }
 
-  const update = (transforms: WorldTransforms<StickPlusJointName>): void => {
+  const update = (
+    transforms: WorldTransforms<StickPlusJointName>,
+    shapes: PoseHands = RELAXED_HANDS,
+  ): void => {
     for (const [name, group] of frames) {
       const { position, rotation } = transforms[name];
       group.position.set(position.x, position.y, position.z);
       group.quaternion.set(rotation.x, rotation.y, rotation.z, rotation.w);
     }
+    for (const { side, hand } of hands) hand.setShape(shapes[side]);
   };
   update(rest);
 

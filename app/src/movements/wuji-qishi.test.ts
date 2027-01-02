@@ -1,9 +1,11 @@
 // @vitest-environment node
+
 import { describe, expect, it } from 'vitest';
 import { evaluate } from '../animation/evaluate';
 import { interpolateChannel } from '../animation/interpolate';
 import type { ChannelKey } from '../animation/types';
 import { quatRotate } from '../math/quat';
+import { handsOf } from '../skeleton/hands';
 import { directionVectors, forwardKinematics } from '../skeleton/skeleton';
 import { STICK_PLUS_SKELETON, STICK_PLUS_SOLE } from '../skeleton/stickplus';
 import { STICK_PLUS_JOINTS, type StickPlusJointName, type Vec3 } from '../skeleton/types';
@@ -11,9 +13,12 @@ import {
   distance,
   kneeFlexionDeg,
   type MovementSample,
+  maxHandDifference,
   maxPoseDifference,
   peakJointSpeed,
   sampleMovement,
+  seatOf,
+  weightsOf,
 } from '../testing/helpers';
 import { WUJI_QISHI, WUJI_QISHI_PHASES } from './wuji-qishi';
 
@@ -432,9 +437,10 @@ describe('Wuji to Qi Shi: the phases', () => {
     const world = worldAt(10);
     for (const side of SIDES) {
       const hand = world[`${side}HandTip`].position;
+      const wrist = world[`${side}Wrist`].position;
       const shoulder = world[`${side}Shoulder`].position;
       expect(hand.z - world.chest.position.z, side).toBeGreaterThanOrEqual(0.2);
-      expect(Math.abs(hand.y - shoulder.y), side).toBeLessThanOrEqual(0.05);
+      expect(Math.abs(wrist.y - shoulder.y), side).toBeLessThanOrEqual(0.05);
       expect(Math.abs(hand.x - shoulder.x), side).toBeLessThanOrEqual(0.15);
       expect(palmY(10, side), side).toBeLessThanOrEqual(-0.9);
     }
@@ -444,9 +450,10 @@ describe('Wuji to Qi Shi: the phases', () => {
     const world = worldAt(14);
     for (const side of SIDES) {
       const hand = world[`${side}HandTip`].position;
+      const wrist = world[`${side}Wrist`].position;
       const shoulder = world[`${side}Shoulder`].position;
-      expect(hand.y, side).toBeGreaterThanOrEqual(0.9);
-      expect(hand.y, side).toBeLessThanOrEqual(1.05);
+      expect(wrist.y, side).toBeGreaterThanOrEqual(0.9);
+      expect(wrist.y, side).toBeLessThanOrEqual(1.05);
       expect(hand.z - world.pelvis.position.z, side).toBeGreaterThanOrEqual(0.15);
       expect(Math.abs(hand.x - shoulder.x), side).toBeLessThanOrEqual(0.15);
       expect(palmY(14, side), side).toBeLessThanOrEqual(-0.9);
@@ -461,7 +468,7 @@ describe('Wuji to Qi Shi: the phases', () => {
 
   it('FIGURE-8.1: the hands rise by 10 s and fall by 14 s, and the knees do not bend in the rise', () => {
     for (const side of SIDES) {
-      const y = (t: number) => posAt(t, `${side}HandTip`).y;
+      const y = (t: number) => posAt(t, `${side}Wrist`).y;
       expect(y(10) - y(0), side).toBeGreaterThanOrEqual(0.3);
       expect(y(10) - y(14), side).toBeGreaterThanOrEqual(0.25);
       expect(flexion(10, side) - flexion(0, side), side).toBeLessThanOrEqual(5);
@@ -589,5 +596,97 @@ describe('Wuji to Qi Shi: the step to shoulder width', () => {
       }
     }
     expect(worst.off, `${worst.joint} at ${worst.t} s`).toBeLessThanOrEqual(1e-9);
+  });
+});
+
+describe('Wuji to Qi Shi: the palms', () => {
+  const seat = (world: World, side: 'left' | 'right'): number =>
+    seatOf(
+      directionVectors(SKELETON, world)[`${side}Palm`],
+      world[`${side}Elbow`].position,
+      world[`${side}Wrist`].position,
+    );
+
+  const both = (part: Parameters<typeof weightsOf>[0]) => ({
+    hands: { left: weightsOf(part), right: weightsOf(part) },
+  });
+
+  it('FIGURE-8.3 a: the palms are relaxed while the arms hang and rise, and the hands then hang a little', () => {
+    for (const t of [0, 1, 3, 5.5, 6, 8, 10]) {
+      expect(maxHandDifference(poseAt(t), both({ relaxed: 1 })), `at ${t}`).toBeLessThanOrEqual(
+        1e-9,
+      );
+      for (const side of SIDES) {
+        const bend = seat(worldAt(t), side);
+        expect(bend, `${side} at ${t}`).toBeLessThanOrEqual(0.05);
+        expect(bend, `${side} at ${t}`).toBeGreaterThanOrEqual(t <= 6 ? -0.05 : -0.26);
+      }
+    }
+    for (const side of SIDES) {
+      // sin(-15) cos(8): the fingers hang 15 degrees from the line of the forearm.
+      expect(Math.abs(seat(worldAt(10), side) + 0.256), side).toBeLessThanOrEqual(0.005);
+    }
+  });
+
+  it('FIGURE-8.3 b: the palms are settled, with the wrists bent, once the arms have pressed down', () => {
+    for (const t of [14, 15, 16]) {
+      expect(maxHandDifference(poseAt(t), both({ settled: 1 })), `at ${t}`).toBeLessThanOrEqual(
+        1e-9,
+      );
+      for (const side of SIDES) {
+        expect(seat(worldAt(t), side), `${side} at ${t}`).toBeGreaterThanOrEqual(0.5);
+      }
+    }
+  });
+
+  it('FIGURE-8.3 c: the palms settle gradually while the arms lower', () => {
+    for (const [t, settled] of [
+      [11, 0.15625],
+      [12, 0.5],
+      [13, 0.84375],
+    ]) {
+      const expected = both({ settled, relaxed: 1 - settled });
+      expect(maxHandDifference(poseAt(t), expected), `at ${t}`).toBeLessThanOrEqual(1e-9);
+    }
+  });
+
+  it('FIGURE-8.3 d: from 10 to 14 s the wrists only seat, the palms only settle, without a jump', () => {
+    const samples = between(10, 14);
+    expect(samples.length).toBe(4001);
+    let fall = 0;
+    let weight = 0;
+    let angle = 0;
+    for (let i = 1; i < samples.length; i += 1) {
+      const a = samples[i - 1];
+      const b = samples[i];
+      weight = Math.max(weight, maxHandDifference(a.pose, b.pose));
+      for (const side of SIDES) {
+        fall = Math.max(
+          fall,
+          seat(a.world, side) - seat(b.world, side),
+          handsOf(a.pose)[side].settled - handsOf(b.pose)[side].settled,
+        );
+        for (const axis of ['x', 'y', 'z'] as const) {
+          const turned =
+            (b.pose.rotations[`${side}Wrist`]?.[axis] ?? Number.NaN) -
+            (a.pose.rotations[`${side}Wrist`]?.[axis] ?? Number.NaN);
+          angle = Math.max(angle, Math.abs(turned));
+        }
+      }
+    }
+    expect(fall).toBeLessThanOrEqual(1e-12);
+    expect(weight).toBeLessThanOrEqual(0.001);
+    expect(angle).toBeLessThanOrEqual(0.045);
+  });
+
+  it('FIGURE-8.3 e: every keyframe that keys an arm names the shape of both hands', () => {
+    const arms = WUJI_QISHI.keyframes.filter((k) =>
+      Object.keys(k.rotations ?? {}).some((joint) => /Shoulder|Elbow|Wrist/.test(joint)),
+    );
+    expect(arms.length).toBeGreaterThan(0);
+    for (const { time, hands } of arms) {
+      expect(hands?.left, `left at ${time}`).toBeDefined();
+      expect(hands?.right, `right at ${time}`).toBeDefined();
+    }
   });
 });

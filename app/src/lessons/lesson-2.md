@@ -4,8 +4,8 @@ Part of the [Shifu documentation](../../../README.md#documentation). It
 describes [`lesson-2.ts`](lesson-2.ts), which teaches the movement in
 [`part-mane.ts`](../movements/part-mane.ts).
 
-This page says which published reference each phase of the movement and each
-cue of lesson 2 follows
+This page says which published reference each phase of the movement, each palm
+and each cue of lesson 2 follows
 ([LESSON-13](../../../docs/specs/lessons/spec.md#requirement-lesson-13-lesson-2)).
 
 To check the lesson, go through the tables below, row by row. Open the
@@ -17,7 +17,8 @@ here too: a test compares the texts with the lesson.
 
 ## References
 
-All were read on 2026-12-29. They are web pages, not official texts.
+Y was read on 2027-01-01, the others on 2026-12-29. They are web pages, not
+official texts.
 
 - **W:** Tai Chi Wuji,
   [24-step form](https://www.taichiwuji.com/forms/24-step-tai-chi/).
@@ -28,6 +29,9 @@ All were read on 2026-12-29. They are web pages, not official texts.
   Wild Mustang's Mane".
 - **C:** CUHK Physical Education Unit,
   [Tai Chi Chuan handout](https://www.cuhk.edu.hk/peu/Intranet/subjectmaterials/handouts/2025/NTC_e.pdf).
+- **Y:** Yang Zhenduo,
+  [Palm Methods](https://2009.yangfamilytaichi.com/articles/palm-methods/),
+  translated by Louis Swaim.
 
 ## The movement
 
@@ -36,7 +40,7 @@ left, right and left (G, E), in a straight line (G).
 
 | Phase | What the figure does | Follows |
 |---|---|---|
-| Sit back | The weight goes back, and the front foot turns out 45 degrees on its heel. Before the first step, the weight goes to the left foot while the right foot turns out. | G for the later steps, and E, which also turns the front foot. Before the first step it is Shifu's own choice: the references go straight to the right foot, but here the figure has not made the quarter turn, so that foot must first turn out without weight. No reference gives an angle for the turn: 45 degrees is Shifu's own choice, the angle E gives for the back foot. |
+| Sit back | The weight goes back, and the front foot turns out 45 degrees on its heel. Before the first step, the weight goes to the left foot while the right foot turns out. | G for the later steps, and E, which also turns the front foot. Before the first step it is Shifu's own choice: the references go straight to the right foot, but here the figure has not made the quarter turn, so that foot must first turn out without weight. None of W, E, G and C gives an angle for the turn: 45 degrees is Shifu's own choice, the angle E gives for the back foot. |
 | Hold the ball | The weight goes over the foot that turned. The other foot is drawn in beside it and touches the ground. The hands hold a ball, one palm down at chest height, the other palm up at the abdomen. | G, W, E (the ball of the drawn-in foot stays on the floor) |
 | Step | The free foot steps forward and a little to its own side, and lands on its heel. The heels end about 25 cm apart sideways. | W, C (heel first); G (diagonally forward); E (20 to 30 cm) |
 | Part | The foot comes down flat and the weight goes forward. The front hand moves out and up with the palm up, the other presses down beside the hip. The waist turns with the arms. | G, W, E; C (the foot touches before the weight moves, and the arms follow the waist) |
@@ -47,12 +51,20 @@ Also Shifu's own choices:
 - The figure walks straight ahead from where it stands, without the quarter turn
   the form makes before this movement, so that lesson 2 follows lesson 1 without
   a turn to learn.
-- Each foot lands about 0.6 m in front of the other. None of the references gives
+- Each foot lands about 0.6 m in front of the other. None of W, E, G and C gives
   a length.
 
 The references differ on the breath. G and E breathe in at the ball and out as
 the hands part. C calls opening an in-breath, but also breathes out during a
 movement. Shifu follows G and E.
+
+## The palms
+
+| Moment | Palm | Follows |
+|---|---|---|
+| Holding the ball, both hands | relaxed | Shifu's own choice |
+| The hand that presses down beside the hip | settled, with the wrist bent | Y, which names the lower palm of this movement |
+| The front hand, palm up | relaxed | Shifu's own choice, from Y's upward palm, which needs no seated wrist |
 
 ## The cues
 

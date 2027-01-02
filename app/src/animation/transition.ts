@@ -688,7 +688,8 @@ export const planTransition: PlanTransitionFn = <J extends string>(
     return { duration: 0, steps: [], poseAt: () => to };
   }
   const { steps = [] } = movement;
-  if (steps.length === 0) {
+  // Where only the hands differ the feet stay as they are, also a foot in the air.
+  if (steps.length === 0 || !posesDiffer({ ...from, hands: to.hands }, to)) {
     return {
       duration: BLEND_S,
       steps: [],
@@ -700,15 +701,9 @@ export const planTransition: PlanTransitionFn = <J extends string>(
   const strides = planStrides(ways, skeleton, from.root);
   const duration = strides.length === 0 ? BLEND_S : strides.length * STEP_S + SHIFT_S;
 
-  /** The blend at `t` with its root at `root`: every angle, and the plants. */
+  /** The blend at `t` with its root at `root`: every angle, the hands, and the plants. */
   const bodyAt = (root: Vec3, t: number): Pose<J> =>
-    blendPoses(
-      movement,
-      skeleton,
-      { root, rotations: from.rotations },
-      { root, rotations: to.rotations },
-      t / duration,
-    );
+    blendPoses(movement, skeleton, { ...from, root }, { ...to, root }, t / duration);
   const phases =
     strides.length === 0
       ? standStill(ways, from.root, to.root)
